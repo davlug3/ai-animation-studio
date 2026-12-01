@@ -51,3 +51,5 @@ inspection.
 See [Animation quality research](docs/animation-quality-research.md) for source-backed architecture, implementation order and proposed acceptance gates.
 
 Baseline numerical audit: [travel-baseline](docs/audits/travel-baseline.md). Sole contact failed the proposed gates; visual inspection remains pending.
+
+Heel/forefoot rocker prototype: 49-frame evaluated audit passes all five contact gates. See `docs/audits/travel-roll.json`. Independent toe articulation, anatomical shoe geometry, dynamic balance and visual approval remain pending.
