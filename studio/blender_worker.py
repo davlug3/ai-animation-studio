@@ -34,7 +34,14 @@ def build():
     for f,k in [(1,'camera_start'),(shot['frames'],'camera_end')]:
         cam.location=shot[k]; aim(cam,(0,0,1.1)); cam.keyframe_insert(data_path='location',frame=f); cam.keyframe_insert(data_path='rotation_euler',frame=f)
     sc.render.engine='CYCLES'; sc.cycles.samples=32; sc.cycles.use_denoising=getattr(bpy.app.build_options, "cycles", False) and getattr(bpy.app.build_options, "cycles_oidn", False); sc.render.resolution_x,sc.render.resolution_y=d['resolution']; sc.render.resolution_percentage=100; sc.render.fps=d['fps']; sc.frame_start=1; sc.frame_end=shot['frames']; sc.render.image_settings.file_format='PNG'; sc.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=str(blend))
-if action=='build': build()
+if action=='build':
+    if d.get('schema_version')==2:
+        sys.path.insert(0,str(Path(__file__).parent))
+        from spec import load_v2
+        from scene_v2 import build as build_v2
+        d,cat=load_v2(Path(spec))
+        build_v2(d,cat,shot,blend)
+    else: build()
 else:
     bpy.ops.wm.open_mainfile(filepath=str(blend)); sc=bpy.context.scene
     if device!='CPU':

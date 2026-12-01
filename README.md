@@ -15,3 +15,41 @@ Use `--blender /path/to/blender` (Windows executable paths also supported on Win
 Demo: two shots of a geometric robot in a studio. It demonstrates reusable geometry, lighting, camera animation and headless rendering, not finished film-quality acting. Voice generation, facial animation, motion retargeting, asset management, audio mixing and timeline export are planned interfaces, not implemented features.
 
 Colab is optional: open notebooks/production.ipynb, mount Drive if desired, install Blender, and invoke the same commands. Keep assets and outputs on persistent storage to survive session termination. Use Git for code and small specifications; do not commit large assets or renders.
+
+## Production specification v2
+
+The original v1 demo is retained for compatibility. New productions should use
+`projects/schema-demo/production.json` and its sibling `assets.json` as a starting point.
+
+```sh
+python -m studio validate projects/schema-demo/production.json
+python -m studio build projects/schema-demo/production.json --output output/schema-demo
+python -m studio render projects/schema-demo/production.json --output output/schema-demo
+python -m unittest discover -s tests
+```
+
+The JSON Schema Draft 2020-12 definitions live in `studio/schemas/`. The dependency-free
+runtime validator implements the subset used by these definitions, plus cross-reference,
+hierarchy and timing checks. It is not a general-purpose JSON Schema implementation.
+
+- Asset catalog: stable IDs, material definitions, licensing, procedural parts or a named
+  collection from a project-relative .blend file. Imported collections are instanced as
+  a whole; they are not yet internally rig-addressable.
+- Scene: reusable asset instances with independent transforms, area lights and world strength.
+- Shot: scene reference, duration in frames, camera focal length, camera keyframes and
+  object/part animation tracks. Each shot produces an editable Blender file.
+- Coordinates are Blender Z-up, metres, XYZ vectors; Euler rotations use degrees.
+  Primitive parts have unit dimensions before scale; their static scale describes mesh
+  dimensions, not pivot scale. Part positions and rotations are local to the parent pivot.
+  Animated part scale applies to the pivot and its descendants. Animation keys specify
+  absolute local values. Frames are 1-based.
+- Keep the catalog and referenced files beneath the production directory for portable
+  execution. Imported .blend files should be self-contained with packed textures.
+- Use a fresh output directory after changing production or asset content. Existing frame
+  cache invalidation is not automatic. Preview quality is intentionally low in the example.
+- Termux: install Blender in an Ubuntu PRoot container named `ubuntu`; the CLI
+  automatically uses it if native Blender is unavailable. Local desktops and Colab use
+  native Blender. The project does not depend on Colab.
+
+Current scope excludes skeletal rigs, constraints, animation clip retargeting, facial
+animation, dialogue, physics, texture cataloging and automated render approval.

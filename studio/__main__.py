@@ -2,7 +2,12 @@ import argparse, json, subprocess, sys, os, shutil
 from pathlib import Path
 
 def validate(p):
-    d=json.loads(p.read_text()); assert isinstance(d['fps'],int) and d['fps']>0
+    d=json.loads(p.read_text())
+    if d.get('schema_version') == 2:
+        from .spec import load_v2
+        return load_v2(p)[0]
+    if d.get('schema_version',1) != 1: raise ValueError('Unsupported schema version')
+    assert isinstance(d['fps'],int) and d['fps']>0
     assert len(d['resolution'])==2 and all(isinstance(x,int) and x>0 for x in d['resolution'])
     ids=set()
     for s in d['shots']:

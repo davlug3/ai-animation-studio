@@ -1,0 +1,117 @@
+"""Dependency-free validator for the JSON Schema subset used by our v2 files."""
+import json
+import math
+import re
+from pathlib import Path
+
+class SpecError(ValueError):
+    pass
+
+def require(ok, path, message):
+    if not ok:
+        raise SpecError(f"{path}: {message}")
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def check(value, schema, path="$"):
+    types = {"object": dict, "array": list, "string": str, "integer": int,
+             "number": (int, float), "boolean": bool}
+    t = schema.get("type")
+    if t:
+        require(isinstance(value, types[t]) and (t not in ("number", "integer") or type(value) is not bool), path, f"expected {t}")
+    if "const" in schema:
+        require(type(value) is type(schema["const"]) and value == schema["const"], path, f"expected {schema['const']}")
+    if "enum" in schema:
+        require(value in schema["enum"], path, f"expected one of {schema['enum']}")
+    if t in ("number", "integer"):
+        require(math.isfinite(value), path, "must be finite")
+        for key, op in (("minimum", lambda a,b:a>=b), ("maximum", lambda a,b:a<=b)):
+            if key in schema:
+                require(op(value,schema[key]), path, f"{key} {schema[key]}")
+    if t == "string":
+        require(len(value)>=schema.get("minLength",0),path,"string too short")
+        if "pattern" in schema:
+            require(re.fullmatch(schema["pattern"],value) is not None,path,"invalid identifier")
+    if t == "array":
+        require(schema.get("minItems",0)<=len(value)<=schema.get("maxItems",len(value)),path,"invalid array length")
+        for i,item in enumerate(value):
+            check(item,schema["items"],f"{path}[{i}]")
+    if t == "object":
+        props=schema["properties"]
+        require(not set(schema.get("required",[]))-value.keys(),path,"missing fields: "+str(sorted(set(schema.get("required",[]))-value.keys())))
+        require(not value.keys()-props.keys(),path,"unknown fields: "+str(sorted(value.keys()-props.keys())))
+        for k,v in value.items():
+            check(v,props[k],f"{path}.{k}")
+
+def schema_check(value,name):
+    check(value,read(Path(__file__).with_name("schemas")/(name+".schema.json")),name)
+
+def index(items,path):
+    result={}
+    for item in items:
+        k=item["id"]
+        require(k not in result,path,f"duplicate id {k}")
+        result[k]=item
+    return result
+
+def safe_path(root,value):
+    p=Path(value)
+    require(not p.is_absolute(),value,"must be relative")
+    result=(root/p).resolve()
+    require(result.is_relative_to(root.resolve()),value,"path escapes project")
+    require(result.is_file(),value,"file not found")
+    return result
+
+def ordered(keys,frames,path):
+    ns=[k["frame"] for k in keys]
+    require(ns==sorted(set(ns)) and ns[-1]<=frames,path,"frames must be unique, increasing and within shot")
+    require(ns[0]==1,path,"first key must be at frame 1")
+
+def load_v2(path):
+    path=Path(path).resolve()
+    d=read(path); schema_check(d,"production")
+    cat_path=safe_path(path.parent,d["asset_catalog"])
+    cat=read(cat_path); schema_check(cat,"assets")
+    materials=index(cat["materials"],"materials")
+    assets=index(cat["assets"],"assets")
+    for a in assets.values():
+        if a["kind"]=="blend_collection":
+            require("source" in a and "collection" in a and "parts" not in a,a["id"],"blend collection requires source and collection only")
+            a["_source_path"]=str(safe_path(cat_path.parent,a["source"]))
+            continue
+        require("parts" in a and "source" not in a and "collection" not in a,a["id"],"procedural asset requires parts only")
+        parts=index(a["parts"],a["id"])
+        for p in parts.values():
+            require(p["material"] in materials,p["id"],"unknown material")
+            seen={p["id"]}; parent=p.get("parent")
+            while parent is not None:
+                require(parent in parts and parent not in seen,p["id"],"unknown or cyclic parent")
+                seen.add(parent); parent=parts[parent].get("parent")
+    scenes=index(d["scenes"],"scenes")
+    for s in scenes.values():
+        instances=index(s["instances"],s["id"])
+        index(s["lights"],s["id"]+" lights")
+        for i in instances.values():
+            require(i["asset"] in assets,i["id"],"unknown asset")
+        for l in s["lights"]:
+            require(l["location"]!=l["target"],l["id"],"light target equals location")
+    for shot in index(d["shots"],"shots").values():
+        sid=shot["id"]; require(shot["scene"] in scenes,sid,"unknown scene")
+        instances=index(scenes[shot["scene"]]["instances"],sid)
+        ordered(shot["camera"]["keys"],shot["frames"],sid+" camera")
+        for k in shot["camera"]["keys"]:
+            require(k["location"]!=k["target"],sid,"camera target equals location")
+        targets=set()
+        for track in shot["animation"]:
+            target=(track["instance"],track.get("part"))
+            require(target not in targets,sid,"duplicate animation target")
+            targets.add(target)
+            require(target[0] in instances,sid,"unknown animation instance")
+            a=assets[instances[target[0]]["asset"]]
+            if target[1] is not None:
+                require(target[1] in {p["id"] for p in a.get("parts",[])},sid,"unknown procedural part")
+            ordered(track["keys"],shot["frames"],sid+" animation")
+            fields=set(track["keys"][0])-{"frame"}
+            require(bool(fields) and all(set(k)-{"frame"}==fields for k in track["keys"]),sid,"all track keys must use the same transform fields")
+    return d,cat
