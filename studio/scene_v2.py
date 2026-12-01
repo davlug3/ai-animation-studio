@@ -1,6 +1,7 @@
 """Build editable Blender scenes from validated asset and shot specifications."""
 import math
 import bpy
+import rigging
 from mathutils import Vector
 
 def transform(obj, spec):
@@ -32,6 +33,7 @@ def build(d, catalog, shot, path):
         materials[item["id"]]=m
     assets={a["id"]:a for a in catalog["assets"]}
     objects={}
+    rigs={}
     for inst in spec["instances"]:
         aid=inst["id"]; a=assets[inst["asset"]]
         root=bpy.data.objects.new(aid,None); scene.collection.objects.link(root)
@@ -44,6 +46,8 @@ def build(d, catalog, shot, path):
                 dst.collections=[a["collection"]]
             root.instance_type="COLLECTION"; root.instance_collection=dst.collections[0]
             continue
+        if "rig" in a:
+            rigs[aid]=rigging.create(root,a["rig"],scene)
         # Part origins are independent of mesh dimensions; parenting does not inherit mesh size.
         for p in a["parts"]:
             pivot=bpy.data.objects.new(aid+"."+p["id"],None); scene.collection.objects.link(pivot)
@@ -68,6 +72,14 @@ def build(d, catalog, shot, path):
             pivot=objects[(aid,p["id"])]
             pivot.parent=objects[(aid,p.get("parent"))]
             transform(pivot,{k:v for k,v in p["transform"].items() if k!="scale"})
+            if "bone" in p:
+                bpy.context.view_layer.update()
+                rigging.bind(pivot,rigs[aid][0],p["bone"])
+    for motion in shot.get("motions",[]):
+        aid=motion["instance"]
+        inst=next(i for i in spec["instances"] if i["id"]==aid)
+        clip=next(c for c in assets[inst["asset"]]["rig"]["clips"] if c["id"]==motion["clip"])
+        rigging.apply_clip(*rigs[aid],clip,motion["start_frame"])
     for track in shot["animation"]:
         ob=objects[(track["instance"],track.get("part"))]
         for key in track["keys"]:

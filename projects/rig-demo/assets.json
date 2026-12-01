@@ -1,0 +1,400 @@
+{
+  "schema_version": 2,
+  "materials": [
+    {
+      "id": "enamel",
+      "base_color": [
+        0.06,
+        0.22,
+        0.32
+      ],
+      "metallic": 0.65,
+      "roughness": 0.35
+    },
+    {
+      "id": "rubber",
+      "base_color": [
+        0.035,
+        0.04,
+        0.05
+      ],
+      "metallic": 0,
+      "roughness": 0.5
+    },
+    {
+      "id": "stage",
+      "base_color": [
+        0.09,
+        0.1,
+        0.12
+      ],
+      "metallic": 0.15,
+      "roughness": 0.5
+    }
+  ],
+  "assets": [
+    {
+      "id": "robot",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "enamel",
+          "transform": {
+            "location": [
+              0,
+              0,
+              1.05
+            ],
+            "scale": [
+              0.7,
+              0.45,
+              0.8
+            ]
+          },
+          "bevel": 0.03
+        },
+        {
+          "id": "head",
+          "primitive": "cube",
+          "material": "enamel",
+          "transform": {
+            "location": [
+              0,
+              0,
+              1.75
+            ],
+            "scale": [
+              0.62,
+              0.48,
+              0.48
+            ]
+          },
+          "bevel": 0.03
+        },
+        {
+          "id": "eye_l",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.17,
+              -0.255,
+              0.03
+            ],
+            "scale": [
+              0.12,
+              0.07,
+              0.1
+            ]
+          },
+          "bevel": 0.03,
+          "parent": "head"
+        },
+        {
+          "id": "eye_r",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.17,
+              -0.255,
+              0.03
+            ],
+            "scale": [
+              0.12,
+              0.07,
+              0.1
+            ]
+          },
+          "bevel": 0.03,
+          "parent": "head"
+        },
+        {
+          "id": "leg_l",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.2,
+              0,
+              0.35
+            ],
+            "scale": [
+              0.24,
+              0.28,
+              0.65
+            ]
+          },
+          "bevel": 0.03
+        },
+        {
+          "id": "leg_r",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.2,
+              0,
+              0.35
+            ],
+            "scale": [
+              0.24,
+              0.28,
+              0.65
+            ]
+          },
+          "bevel": 0.03
+        },
+        {
+          "id": "upper_l",
+          "primitive": "cube",
+          "material": "enamel",
+          "bone": "upper_l",
+          "transform": {
+            "location": [
+              -0.48,
+              0,
+              1.16
+            ],
+            "scale": [
+              0.18,
+              0.23,
+              0.44
+            ]
+          },
+          "bevel": 0.02
+        },
+        {
+          "id": "fore_l",
+          "primitive": "cube",
+          "material": "enamel",
+          "bone": "fore_l",
+          "transform": {
+            "location": [
+              -0.48,
+              -0.035,
+              0.76
+            ],
+            "scale": [
+              0.16,
+              0.2,
+              0.36
+            ]
+          },
+          "bevel": 0.02
+        },
+        {
+          "id": "upper_r",
+          "primitive": "cube",
+          "material": "enamel",
+          "bone": "upper_r",
+          "transform": {
+            "location": [
+              0.48,
+              0,
+              1.16
+            ],
+            "scale": [
+              0.18,
+              0.23,
+              0.44
+            ]
+          },
+          "bevel": 0.02
+        },
+        {
+          "id": "fore_r",
+          "primitive": "cube",
+          "material": "enamel",
+          "bone": "fore_r",
+          "transform": {
+            "location": [
+              0.48,
+              -0.035,
+              0.76
+            ],
+            "scale": [
+              0.16,
+              0.2,
+              0.36
+            ]
+          },
+          "bevel": 0.02
+        }
+      ],
+      "rig": {
+        "bones": [
+          {
+            "id": "upper_l",
+            "head": [
+              -0.48,
+              0,
+              1.38
+            ],
+            "tail": [
+              -0.48,
+              0,
+              0.94
+            ]
+          },
+          {
+            "id": "fore_l",
+            "head": [
+              -0.48,
+              0,
+              0.94
+            ],
+            "tail": [
+              -0.48,
+              -0.07,
+              0.58
+            ],
+            "parent": "upper_l"
+          },
+          {
+            "id": "upper_r",
+            "head": [
+              0.48,
+              0,
+              1.38
+            ],
+            "tail": [
+              0.48,
+              0,
+              0.94
+            ],
+            "limit_min_deg": [
+              -100,
+              -70,
+              -100
+            ],
+            "limit_max_deg": [
+              100,
+              70,
+              100
+            ]
+          },
+          {
+            "id": "fore_r",
+            "head": [
+              0.48,
+              0,
+              0.94
+            ],
+            "tail": [
+              0.48,
+              -0.07,
+              0.58
+            ],
+            "parent": "upper_r",
+            "limit_min_deg": [
+              -120,
+              -20,
+              -20
+            ],
+            "limit_max_deg": [
+              120,
+              20,
+              20
+            ]
+          }
+        ],
+        "ik": [
+          {
+            "id": "hand_l",
+            "bone": "fore_l",
+            "chain_length": 2,
+            "target": [
+              -0.48,
+              -0.15,
+              0.61
+            ],
+            "pole": [
+              -0.48,
+              -1,
+              1
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": "reach",
+            "frames": 12,
+            "tracks": [
+              {
+                "control": "hand_l",
+                "keys": [
+                  {
+                    "frame": 1,
+                    "location": [
+                      -0.48,
+                      -0.15,
+                      0.61
+                    ]
+                  },
+                  {
+                    "frame": 12,
+                    "location": [
+                      -0.65,
+                      -0.5,
+                      1.05
+                    ]
+                  }
+                ]
+              },
+              {
+                "bone": "upper_r",
+                "keys": [
+                  {
+                    "frame": 1,
+                    "rotation_deg": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "frame": 12,
+                    "rotation_deg": [
+                      30,
+                      0,
+                      20
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "floor",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "surface",
+          "primitive": "cube",
+          "material": "stage",
+          "transform": {
+            "location": [
+              0,
+              0,
+              -0.15
+            ],
+            "scale": [
+              30,
+              30,
+              0.3
+            ]
+          },
+          "bevel": 0.03
+        }
+      ]
+    }
+  ]
+}

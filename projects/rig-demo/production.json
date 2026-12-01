@@ -1,0 +1,307 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    480,
+    270
+  ],
+  "asset_catalog": "assets.json",
+  "render": {
+    "samples": 8,
+    "denoise": false
+  },
+  "scenes": [
+    {
+      "id": "studio_warm",
+      "instances": [
+        {
+          "id": "hero",
+          "asset": "robot",
+          "transform": {}
+        },
+        {
+          "id": "stage",
+          "asset": "floor",
+          "transform": {}
+        }
+      ],
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            3,
+            -4,
+            5
+          ],
+          "target": [
+            0,
+            0,
+            1.2
+          ],
+          "power_w": 850,
+          "size_m": 4,
+          "color": [
+            1,
+            0.82,
+            0.65
+          ]
+        },
+        {
+          "id": "fill",
+          "location": [
+            -4,
+            -2,
+            3
+          ],
+          "target": [
+            0,
+            0,
+            1.2
+          ],
+          "power_w": 450,
+          "size_m": 3,
+          "color": [
+            0.55,
+            0.75,
+            1
+          ]
+        },
+        {
+          "id": "rim",
+          "location": [
+            1,
+            3,
+            4
+          ],
+          "target": [
+            0,
+            0,
+            1.2
+          ],
+          "power_w": 1000,
+          "size_m": 3,
+          "color": [
+            0.7,
+            0.85,
+            1
+          ]
+        }
+      ],
+      "world_strength": 0.3
+    },
+    {
+      "id": "studio_cool",
+      "instances": [
+        {
+          "id": "hero",
+          "asset": "robot",
+          "transform": {}
+        },
+        {
+          "id": "stage",
+          "asset": "floor",
+          "transform": {}
+        }
+      ],
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            -3,
+            -4,
+            5
+          ],
+          "target": [
+            0,
+            0,
+            1.2
+          ],
+          "power_w": 850,
+          "size_m": 4,
+          "color": [
+            0.65,
+            0.8,
+            1
+          ]
+        },
+        {
+          "id": "fill",
+          "location": [
+            -4,
+            -2,
+            3
+          ],
+          "target": [
+            0,
+            0,
+            1.2
+          ],
+          "power_w": 450,
+          "size_m": 3,
+          "color": [
+            0.55,
+            0.75,
+            1
+          ]
+        },
+        {
+          "id": "rim",
+          "location": [
+            1,
+            3,
+            4
+          ],
+          "target": [
+            0,
+            0,
+            1.2
+          ],
+          "power_w": 1000,
+          "size_m": 3,
+          "color": [
+            0.7,
+            0.85,
+            1
+          ]
+        }
+      ],
+      "world_strength": 0.3
+    }
+  ],
+  "shots": [
+    {
+      "id": "shot_010",
+      "scene": "studio_warm",
+      "frames": 12,
+      "camera": {
+        "lens_mm": 50,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              4,
+              -6,
+              2.8
+            ],
+            "target": [
+              0,
+              0,
+              1.1
+            ]
+          },
+          {
+            "frame": 12,
+            "location": [
+              3,
+              -5,
+              2.3
+            ],
+            "target": [
+              0,
+              0,
+              1.1
+            ]
+          }
+        ]
+      },
+      "animation": [
+        {
+          "instance": "hero",
+          "part": "head",
+          "keys": [
+            {
+              "frame": 1,
+              "rotation_deg": [
+                0,
+                0,
+                -10
+              ]
+            },
+            {
+              "frame": 12,
+              "rotation_deg": [
+                0,
+                0,
+                15
+              ]
+            }
+          ]
+        }
+      ],
+      "motions": [
+        {
+          "instance": "hero",
+          "clip": "reach",
+          "start_frame": 1
+        }
+      ]
+    },
+    {
+      "id": "shot_020",
+      "scene": "studio_cool",
+      "frames": 12,
+      "camera": {
+        "lens_mm": 50,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              -3,
+              -5,
+              2.1
+            ],
+            "target": [
+              0,
+              0,
+              1.1
+            ]
+          },
+          {
+            "frame": 12,
+            "location": [
+              -2,
+              -4,
+              1.8
+            ],
+            "target": [
+              0,
+              0,
+              1.1
+            ]
+          }
+        ]
+      },
+      "animation": [
+        {
+          "instance": "hero",
+          "part": "head",
+          "keys": [
+            {
+              "frame": 1,
+              "rotation_deg": [
+                0,
+                0,
+                -10
+              ]
+            },
+            {
+              "frame": 12,
+              "rotation_deg": [
+                0,
+                0,
+                15
+              ]
+            }
+          ]
+        }
+      ],
+      "motions": [
+        {
+          "instance": "hero",
+          "clip": "reach",
+          "start_frame": 1
+        }
+      ]
+    }
+  ]
+}

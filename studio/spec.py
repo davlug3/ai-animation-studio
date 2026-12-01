@@ -75,7 +75,12 @@ def load_v2(path):
     cat=read(cat_path); schema_check(cat,"assets")
     materials=index(cat["materials"],"materials")
     assets=index(cat["assets"],"assets")
+    try:
+        from .rig_spec import validate_rig
+    except ImportError:
+        from rig_spec import validate_rig
     for a in assets.values():
+        validate_rig(a,require,index,ordered)
         if a["kind"]=="blend_collection":
             require("source" in a and "collection" in a and "parts" not in a,a["id"],"blend collection requires source and collection only")
             a["_source_path"]=str(safe_path(cat_path.parent,a["source"]))
@@ -102,6 +107,14 @@ def load_v2(path):
         ordered(shot["camera"]["keys"],shot["frames"],sid+" camera")
         for k in shot["camera"]["keys"]:
             require(k["location"]!=k["target"],sid,"camera target equals location")
+        motions=set()
+        for motion in shot.get("motions",[]):
+            i=motion["instance"]
+            require(i in instances and i not in motions,sid,"unknown or repeated motion instance")
+            motions.add(i)
+            clips=index(assets[instances[i]["asset"]].get("rig",{}).get("clips",[]),"clips")
+            require(motion["clip"] in clips,sid,"unknown motion clip")
+            require(motion["start_frame"]+clips[motion["clip"]]["frames"]-1<=shot["frames"],sid,"motion exceeds shot")
         targets=set()
         for track in shot["animation"]:
             target=(track["instance"],track.get("part"))
@@ -110,6 +123,7 @@ def load_v2(path):
             require(target[0] in instances,sid,"unknown animation instance")
             a=assets[instances[target[0]]["asset"]]
             if target[1] is not None:
+                require(target[1] not in {p["id"] for p in a.get("parts",[]) if "bone" in p},sid,"animate bound parts through rig")
                 require(target[1] in {p["id"] for p in a.get("parts",[])},sid,"unknown procedural part")
             ordered(track["keys"],shot["frames"],sid+" animation")
             fields=set(track["keys"][0])-{"frame"}

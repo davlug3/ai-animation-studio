@@ -53,3 +53,24 @@ hierarchy and timing checks. It is not a general-purpose JSON Schema implementat
 
 Current scope excludes skeletal rigs, constraints, animation clip retargeting, facial
 animation, dialogue, physics, texture cataloging and automated render approval.
+
+## Rigid skeletal animation
+
+See `projects/rig-demo/` for a reusable articulated character with four bones,
+FK rotation limits, a two-bone IK chain, a pole target, and a named motion clip.
+Bone rest coordinates and IK target positions are asset-local, in metres;
+rotation values are degrees in local XYZ bone axes. Rigid parts bind to a bone
+while retaining their authored rest pose. Each shot may select one named clip
+per character instance, with a 1-based start frame. Clips hold their endpoint
+poses outside their active interval. Motion blending, retargeting, weighted
+skin deformation and organic character rigs are not yet supported.
+
+```sh
+python -m studio validate projects/rig-demo/production.json
+python -m studio build projects/rig-demo/production.json --output output/rig-demo
+python -m studio render projects/rig-demo/production.json --output output/rig-demo
+```
+
+Run `scripts/check_rig.py` inside Blender against each generated rig-demo
+scene to verify IK tracking throughout the shot, authored FK limits and rigid
+part attachment. This is a numerical smoke test, not a visual quality test.
