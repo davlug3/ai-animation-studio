@@ -53,3 +53,8 @@ See [Animation quality research](docs/animation-quality-research.md) for source-
 Baseline numerical audit: [travel-baseline](docs/audits/travel-baseline.md). Sole contact failed the proposed gates; visual inspection remains pending.
 
 Heel/forefoot rocker prototype: 49-frame evaluated audit passes all five contact gates. See `docs/audits/travel-roll.json`. Independent toe articulation, anatomical shoe geometry, dynamic balance and visual approval remain pending.
+
+Articulated shoe prototype: independent toe bones, lateral sway and upper-body
+coordination; 49-frame numerical contact audit passes. The toe hinge is a
+mechanical sole-level pivot, not an anatomically accurate metatarsal joint.
+See docs/audits/travel-articulated.json. Visual review and dynamic balance remain open.
