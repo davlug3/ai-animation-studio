@@ -45,3 +45,7 @@ establish full sole contact, dynamic balance or visual realism.
 Keep Blender geometry and animations editable. Maintain local-first execution
 and avoid unnecessary downloads on mobile. Do not claim visual quality without
 inspection.
+
+## Research references
+
+See [Animation quality research](docs/animation-quality-research.md) for source-backed architecture, implementation order and proposed acceptance gates.
