@@ -10,7 +10,9 @@ def material(name,color,metal=0,rough=.4):
     m=bpy.data.materials.new(name); m.use_nodes=True; bs=m.node_tree.nodes.get('Principled BSDF'); bs.inputs['Base Color'].default_value=(*color,1); bs.inputs['Metallic'].default_value=metal; bs.inputs['Roughness'].default_value=rough; return m
 
 def cube(name,loc,scale,mat):
-    bpy.ops.mesh.primitive_cube_add(size=1,location=loc); ob=bpy.context.object; ob.name=name; ob.scale=scale; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); ob.data.materials.append(mat); b=ob.modifiers.new('Rounded edges','BEVEL'); b.width=.06; b.segments=4; ob.modifiers.new('Normals','WEIGHTED_NORMAL'); return ob
+    bpy.ops.mesh.primitive_cube_add(size=1,location=loc); ob=bpy.context.object; ob.name=name; ob.scale=scale; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); ob.data.materials.append(mat); b=ob.modifiers.new('Rounded edges','BEVEL'); b.width=.06; b.segments=4
+    if hasattr(ob.data, 'use_auto_smooth'): ob.data.use_auto_smooth = True
+    ob.modifiers.new('Normals','WEIGHTED_NORMAL'); return ob
 
 def aim(ob,p): ob.rotation_euler=(Vector(p)-ob.location).to_track_quat('-Z','Y').to_euler()
 def light(name,loc,power,size,color):
@@ -31,7 +33,7 @@ def build():
     bpy.ops.object.camera_add(); cam=bpy.context.object; cam.data.lens=50; sc.camera=cam
     for f,k in [(1,'camera_start'),(shot['frames'],'camera_end')]:
         cam.location=shot[k]; aim(cam,(0,0,1.1)); cam.keyframe_insert(data_path='location',frame=f); cam.keyframe_insert(data_path='rotation_euler',frame=f)
-    sc.render.engine='CYCLES'; sc.cycles.samples=32; sc.cycles.use_denoising=True; sc.render.resolution_x,sc.render.resolution_y=d['resolution']; sc.render.resolution_percentage=100; sc.render.fps=d['fps']; sc.frame_start=1; sc.frame_end=shot['frames']; sc.render.image_settings.file_format='PNG'; sc.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=str(blend))
+    sc.render.engine='CYCLES'; sc.cycles.samples=32; sc.cycles.use_denoising=getattr(bpy.app.build_options, "cycles", False) and getattr(bpy.app.build_options, "cycles_oidn", False); sc.render.resolution_x,sc.render.resolution_y=d['resolution']; sc.render.resolution_percentage=100; sc.render.fps=d['fps']; sc.frame_start=1; sc.frame_end=shot['frames']; sc.render.image_settings.file_format='PNG'; sc.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=str(blend))
 if action=='build': build()
 else:
     bpy.ops.wm.open_mainfile(filepath=str(blend)); sc=bpy.context.scene
