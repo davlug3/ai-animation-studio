@@ -76,3 +76,14 @@ def create_skin(root, arm, spec, material, scene):
     modifier.use_deform_preserve_volume=True
     for poly in data.polygons: poly.use_smooth=True
     return ob
+
+def apply_sequence(arm,controls,motions,clips,frames):
+    from motion import sequence,target
+    used={target(t) for m in motions for t in clips[m["clip"]]["tracks"]}
+    defaults={k:tuple(controls[k[1]].location) if k[0]=="control" else (0.,0.,0.) for k in used}
+    for f,pose in sequence(motions,clips,defaults,frames):
+        for (kind,name),value in pose.items():
+            ob=arm.pose.bones[name] if kind=="bone" else controls[name]
+            prop="rotation_euler" if kind=="bone" else "location"
+            setattr(ob,prop,radians(value) if kind=="bone" else value)
+            ob.keyframe_insert(data_path=prop,frame=f)

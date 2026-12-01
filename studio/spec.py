@@ -109,14 +109,21 @@ def load_v2(path):
         ordered(shot["camera"]["keys"],shot["frames"],sid+" camera")
         for k in shot["camera"]["keys"]:
             require(k["location"]!=k["target"],sid,"camera target equals location")
-        motions=set()
+        motions={}
         for motion in shot.get("motions",[]):
             i=motion["instance"]
-            require(i in instances and i not in motions,sid,"unknown or repeated motion instance")
-            motions.add(i)
+            require(i in instances,sid,"unknown motion instance")
+            motions.setdefault(i,[]).append(motion)
             clips=index(assets[instances[i]["asset"]].get("rig",{}).get("clips",[]),"clips")
             require(motion["clip"] in clips,sid,"unknown motion clip")
             require(motion["start_frame"]+clips[motion["clip"]]["frames"]-1<=shot["frames"],sid,"motion exceeds shot")
+        try:
+            from .motion import validate_sequence
+        except ImportError:
+            from motion import validate_sequence
+        for i,seq in motions.items():
+            clips=index(assets[instances[i]["asset"]]["rig"]["clips"],"clips")
+            validate_sequence(seq,clips,require,sid)
         targets=set()
         for track in shot["animation"]:
             target=(track["instance"],track.get("part"))

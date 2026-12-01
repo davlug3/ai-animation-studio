@@ -77,11 +77,15 @@ def build(d, catalog, shot, path):
             if "bone" in p:
                 bpy.context.view_layer.update()
                 rigging.bind(pivot,rigs[aid][0],p["bone"])
-    for motion in shot.get("motions",[]):
-        aid=motion["instance"]
+    for aid,(arm,controls) in rigs.items():
+        motions=[m for m in shot.get("motions",[]) if m["instance"]==aid]
+        if not motions: continue
         inst=next(i for i in spec["instances"] if i["id"]==aid)
-        clip=next(c for c in assets[inst["asset"]]["rig"]["clips"] if c["id"]==motion["clip"])
-        rigging.apply_clip(*rigs[aid],clip,motion["start_frame"])
+        clips={c["id"]:c for c in assets[inst["asset"]]["rig"]["clips"]}
+        if len(motions)==1:
+            m=motions[0]; rigging.apply_clip(arm,controls,clips[m["clip"]],m["start_frame"])
+        else:
+            rigging.apply_sequence(arm,controls,motions,clips,shot["frames"])
     for track in shot["animation"]:
         ob=objects[(track["instance"],track.get("part"))]
         for key in track["keys"]:

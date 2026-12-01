@@ -94,3 +94,19 @@ Run `scripts/check_skin.py` inside Blender on each humanoid-demo shot to check
 vertex motion, weight normalization, finite coordinates and rest-pose recovery.
 Use fresh output directories when modifying asset content. No new dependencies
 are required.
+
+## Motion sequencing and locomotion
+
+Multiple clips may be scheduled per character with `motions` entries. Overlapping
+pairs crossfade using smoothstep weights and frame-sampled Euler/IK channels.
+Three-way overlaps and nested intervals are rejected. Gaps hold the last pose;
+channels missing from a clip use their default rest values. This is not yet
+quaternion blending, retargeting or a physics-based gait solver.
+
+`projects/locomotion-demo` demonstrates idle, walk and run transitions in place.
+`projects/travel-demo` demonstrates flat-ground forward walking using synchronized
+root translation, vertical bob and stance ankle targets. Regenerate the examples
+with `scripts/generate_locomotion_demo.py` and `scripts/generate_travel_demo.py`.
+Run `scripts/check_travel.py` inside Blender on the travel-demo shot to measure
+IK accuracy and stance ankle displacement. This does not verify shoe orientation,
+sole contact, collision avoidance or dynamic balance.
