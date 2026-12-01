@@ -59,3 +59,20 @@ def apply_clip(arm,controls,clip,start):
             val=radians(key["rotation_deg"]) if "bone" in track else key["location"]
             setattr(ob,prop,val); ob.keyframe_insert(data_path=prop,frame=start+key["frame"]-1)
     # Keys outside the clip hold endpoint poses by Blender's constant extrapolation.
+
+def create_skin(root, arm, spec, material, scene):
+    """Create a mesh in armature rest space with explicitly normalized weights."""
+    data=bpy.data.meshes.new(root.name+"."+spec["id"]+".mesh")
+    data.from_pydata(spec["vertices"],[],spec["faces"]); data.update()
+    ob=bpy.data.objects.new(root.name+"."+spec["id"],data)
+    scene.collection.objects.link(ob); ob.parent=root
+    data.materials.append(material)
+    groups={b.name:ob.vertex_groups.new(name=b.name) for b in arm.data.bones}
+    for i,weights in enumerate(spec["weights"]):
+        for w in weights:
+            if w["weight"]>0: groups[w["bone"]].add([i],w["weight"],"REPLACE")
+    modifier=ob.modifiers.new("Skeleton deformation","ARMATURE")
+    modifier.object=arm; modifier.use_vertex_groups=True
+    modifier.use_deform_preserve_volume=True
+    for poly in data.polygons: poly.use_smooth=True
+    return ob

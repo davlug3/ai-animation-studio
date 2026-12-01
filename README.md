@@ -74,3 +74,23 @@ python -m studio render projects/rig-demo/production.json --output output/rig-de
 Run `scripts/check_rig.py` inside Blender against each generated rig-demo
 scene to verify IK tracking throughout the shot, authored FK limits and rigid
 part attachment. This is a numerical smoke test, not a visual quality test.
+
+## Weighted humanoid meshes
+
+The optional asset `skins` field defines mesh vertices, polygon faces, materials,
+and normalized per-vertex bone weights in asset-local rest coordinates. Blender
+creates vertex groups and a volume-preserving Armature modifier. Rigid and skinned
+geometry may coexist on one rig. The example has 16 bones and separate stylized
+body meshes; it is not a finished anatomical character or automatic skinning system.
+
+```sh
+python scripts/generate_humanoid_demo.py
+python -m studio validate projects/humanoid-demo/production.json
+python -m studio build projects/humanoid-demo/production.json --output output/humanoid-demo
+python -m studio render projects/humanoid-demo/production.json --output output/humanoid-demo
+```
+
+Run `scripts/check_skin.py` inside Blender on each humanoid-demo shot to check
+vertex motion, weight normalization, finite coordinates and rest-pose recovery.
+Use fresh output directories when modifying asset content. No new dependencies
+are required.

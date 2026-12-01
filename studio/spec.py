@@ -81,6 +81,8 @@ def load_v2(path):
         from rig_spec import validate_rig
     for a in assets.values():
         validate_rig(a,require,index,ordered)
+        for skin in a.get("skins",[]):
+            require(skin["material"] in materials,skin["id"],"unknown skin material")
         if a["kind"]=="blend_collection":
             require("source" in a and "collection" in a and "parts" not in a,a["id"],"blend collection requires source and collection only")
             a["_source_path"]=str(safe_path(cat_path.parent,a["source"]))

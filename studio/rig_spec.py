@@ -2,10 +2,20 @@
 def validate_rig(asset, require, index, ordered):
     rig=asset.get("rig")
     if not rig:
+        require(not asset.get("skins"),asset["id"],"skin requires rig")
         require(not any("bone" in p for p in asset.get("parts",[])),asset["id"],"bone binding requires rig")
         return
     require(asset["kind"]=="procedural",asset["id"],"rig requires procedural asset")
     bones=index(rig["bones"],"bones")
+    for skin in index(asset.get("skins",[]),"skins").values():
+        sid=skin["id"]; n=len(skin["vertices"])
+        require(len(skin["weights"])==n,sid,"one weight list per vertex")
+        for face in skin["faces"]:
+            require(len(set(face))==len(face) and all(i<n for i in face),sid,"invalid face indices")
+        for weights in skin["weights"]:
+            names=[w["bone"] for w in weights]
+            require(len(set(names))==len(names) and all(b in bones for b in names),sid,"invalid skin bone references")
+            require(abs(sum(w["weight"] for w in weights)-1)<1e-6,sid,"skin weights must sum to one")
     controls=index(rig.get("ik",[]),"IK controls")
     for b in bones.values():
         require(b["head"]!=b["tail"],b["id"],"zero length bone")

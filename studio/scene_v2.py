@@ -48,6 +48,8 @@ def build(d, catalog, shot, path):
             continue
         if "rig" in a:
             rigs[aid]=rigging.create(root,a["rig"],scene)
+            for skin in a.get("skins",[]):
+                rigging.create_skin(root,rigs[aid][0],skin,materials[skin["material"]],scene)
         # Part origins are independent of mesh dimensions; parenting does not inherit mesh size.
         for p in a["parts"]:
             pivot=bpy.data.objects.new(aid+"."+p["id"],None); scene.collection.objects.link(pivot)
