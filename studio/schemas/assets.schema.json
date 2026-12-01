@@ -195,6 +195,9 @@
                       },
                       "minItems": 3,
                       "maxItems": 3
+                    },
+                    "inherit_rotation": {
+                      "type": "boolean"
                     }
                   },
                   "required": [

@@ -15,6 +15,7 @@ def create(root, spec, scene):
     bpy.ops.object.mode_set(mode="EDIT")
     for b in spec["bones"]:
         bone=data.edit_bones.new(b["id"]); bone.head=b["head"]; bone.tail=b["tail"]
+        bone.use_inherit_rotation=b.get("inherit_rotation",True)
     for b in spec["bones"]:
         if "parent" in b:
             bone=data.edit_bones[b["id"]]; bone.parent=data.edit_bones[b["parent"]]

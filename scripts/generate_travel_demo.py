@@ -8,6 +8,8 @@ a=json.loads((root/'projects/locomotion-demo/assets.json').read_text())
 d=json.loads((root/'projects/locomotion-demo/production.json').read_text())
 r,feet,contacts=gait(49,24,.24)
 rig=a['assets'][0]['rig']
+for b in rig['bones']:
+    if b['id'].startswith('foot_'): b['inherit_rotation']=False
 rig['clips'].append(dict(id='travel',frames=49,tracks=[dict(control='ankle_'+s,keys=keys) for s,keys in feet.items()]))
 s=d['shots'][0]
 s['frames']=49;s['motions']=[dict(instance='hero',clip='travel',start_frame=1)]
