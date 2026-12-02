@@ -1,0 +1,36 @@
+{
+  "frames": 62,
+  "stance_intervals": {
+    "l": [
+      [
+        3,
+        14
+      ],
+      [
+        29,
+        40
+      ],
+      [
+        55,
+        62
+      ]
+    ],
+    "r": [
+      [
+        16,
+        27
+      ],
+      [
+        42,
+        53
+      ]
+    ]
+  },
+  "locked_samples": 56,
+  "max_ankle_target_error_mm": 0.007215009301673094,
+  "max_ankle_horizontal_step_mm": 0.001892638126478973,
+  "max_penetration_mm": 0.0011175870895385742,
+  "max_knee_plane_error_deg": 0.0,
+  "max_all_ankle_error_mm": 0.005366761346453914,
+  "max_local_leg_rotation_step_deg": 23.736604667803057
+}

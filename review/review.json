@@ -1,8 +1,21 @@
 {
-  "title": "Human walking \u00b7 Knee-plane and contact review",
-  "description": "Compare the analytic knee-plane solver with the prior IK and original FK retarget. Inspect knee transitions and limb orientation; a 47\u00b0 local leg rotation step remains under investigation.",
-  "current": "smooth",
+  "title": "Human walking \u00b7 Joint stability review",
+  "description": "Compare stabilized pelvis and knee transitions against the previous solver. Foot orientation still needs refinement.",
+  "current": "stable",
   "versions": [
+    {
+      "id": "stable",
+      "label": "Stabilized knee transitions",
+      "path": "retarget-stable",
+      "video": "demo.mp4",
+      "frames": [
+        1,
+        7,
+        13,
+        19,
+        25
+      ]
+    },
     {
       "id": "smooth",
       "label": "Analytic knee-plane \u00b7 Smoothed transitions",
@@ -31,29 +44,24 @@
   ],
   "metrics": [
     {
-      "label": "Stance ankle movement/frame",
-      "value": "0.002 mm",
-      "target": "\u2264 2 mm"
+      "label": "Peak thigh/shin local rotation",
+      "value": "23.74\u00b0",
+      "target": "Previous 47.03\u00b0"
     },
     {
-      "label": "Ankle tracking error",
-      "value": "0.007 mm",
+      "label": "Peak foot rotation",
+      "value": "28.25\u00b0",
+      "target": "Refinement pending"
+    },
+    {
+      "label": "Stance ankle movement/frame",
+      "value": "0.0019 mm",
       "target": "\u2264 2 mm"
     },
     {
       "label": "Ground penetration",
-      "value": "0.0003 mm",
+      "value": "0.0011 mm",
       "target": "\u2264 2 mm"
-    },
-    {
-      "label": "Knee-plane error",
-      "value": "0\u00b0",
-      "target": "Evaluated against transported plane"
-    },
-    {
-      "label": "Peak local leg rotation step",
-      "value": "47.0\u00b0",
-      "target": "Needs further inspection"
     }
   ]
 }
