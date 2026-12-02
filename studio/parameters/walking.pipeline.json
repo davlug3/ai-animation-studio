@@ -1,0 +1,82 @@
+{
+  "steps": [
+    {
+      "label": "Solve motion",
+      "args": [
+        "blender",
+        "-b",
+        "@root/output/retarget-grounded/grounded.blend",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "@root/scripts/lock_mocap_upright.py",
+        "--",
+        "@run/motion",
+        "@run/configuration.json"
+      ]
+    },
+    {
+      "label": "Build character",
+      "args": [
+        "blender",
+        "-b",
+        "@run/motion/locked.blend",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "@root/scripts/continuous_body_upright.py",
+        "--",
+        "@run/body",
+        "@run/configuration.json"
+      ]
+    },
+    {
+      "label": "Export interactive geometry",
+      "args": [
+        "blender",
+        "-b",
+        "@run/body/body.blend",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "@root/scripts/export_viewport.py",
+        "--",
+        "@run/viewport"
+      ]
+    },
+    {
+      "label": "Audit deformation",
+      "args": [
+        "blender",
+        "-b",
+        "@run/body/body.blend",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "@root/scripts/audit_deformation.py",
+        "--",
+        "@run/deformation.json"
+      ]
+    },
+    {
+      "label": "Render review",
+      "args": [
+        "blender",
+        "-b",
+        "@run/body/body.blend",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "@root/scripts/render_review.py",
+        "--",
+        "@run/preview"
+      ],
+      "video_only": true
+    }
+  ],
+  "views": [
+    "side",
+    "front",
+    "quarter"
+  ]
+}
