@@ -1,66 +1,36 @@
 {
-  "title": "Human walking \u00b7 Motion capture reference",
-  "description": "Compare the original CMU recorded human movement with our procedural posture prototype. The source mannequin is not yet retargeted.",
-  "current": "posture",
+  "title": "Human walking \u00b7 Foot-lock comparison",
+  "description": "Compare the original FK retarget with the new contact-aware IK pass. Inspect knee direction, transitions and arm swing. Ankle locking is verified; heel-to-toe contact is not.",
+  "current": "locked",
   "versions": [
     {
-      "id": "mocap",
-      "label": "CMU recorded walking \u00b7 Neutral diagnostic preview",
-      "path": "mocap-neutral",
+      "id": "locked",
+      "label": "Contact-aware IK",
+      "path": "retarget-lock",
       "video": "demo.mp4"
     },
     {
-      "id": "travel",
-      "label": "Earlier walking",
-      "path": "travel-demo",
+      "id": "retarget",
+      "label": "Original FK retarget",
+      "path": "retarget-grounded",
       "video": "demo.mp4"
-    },
-    {
-      "id": "articulated",
-      "label": "Articulated gait",
-      "path": "articulated-demo",
-      "frames": [
-        1,
-        7,
-        13,
-        19,
-        25
-      ]
-    },
-    {
-      "id": "posture",
-      "label": "Revised posture",
-      "path": "posture-demo",
-      "video": "demo.mp4",
-      "frames": [
-        1,
-        7,
-        13,
-        19,
-        25
-      ]
     }
   ],
   "metrics": [
     {
-      "label": "Ground penetration",
-      "value": "0.026 mm",
-      "target": "Target \u2264 2 mm"
-    },
-    {
-      "label": "Contact sliding/frame",
-      "value": "0.024 mm",
-      "target": "Target \u2264 2 mm"
-    },
-    {
-      "label": "Contact drift",
-      "value": "0.025 mm",
-      "target": "Target \u2264 5 mm"
-    },
-    {
       "label": "IK tracking error",
-      "value": "0.050 mm",
-      "target": "Target \u2264 2 mm"
+      "value": "0.015 mm",
+      "target": "\u2264 2 mm"
+    },
+    {
+      "label": "Locked ankle movement/frame",
+      "value": "0.004 mm",
+      "target": "\u2264 2 mm"
+    },
+    {
+      "label": "Ground penetration",
+      "value": "0.008 mm",
+      "target": "\u2264 2 mm"
     }
   ]
 }

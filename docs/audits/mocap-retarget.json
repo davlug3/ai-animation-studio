@@ -1,0 +1,10 @@
+{
+  "frames": 62,
+  "scale": 1.027744740871028,
+  "max_direction_error_deg": 0.0,
+  "vertical_offset_m": -0.07779112458229065,
+  "max_penetration_mm": 0,
+  "max_lowest_sole_height_mm": 92.48097985982895,
+  "max_near_ground_proxy_step_mm": 46.504491071776776,
+  "contact_locked": false
+}

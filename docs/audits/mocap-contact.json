@@ -1,0 +1,33 @@
+{
+  "frames": 62,
+  "stance_intervals": {
+    "l": [
+      [
+        3,
+        14
+      ],
+      [
+        29,
+        40
+      ],
+      [
+        55,
+        62
+      ]
+    ],
+    "r": [
+      [
+        16,
+        27
+      ],
+      [
+        42,
+        53
+      ]
+    ]
+  },
+  "locked_samples": 56,
+  "max_ankle_target_error_mm": 0.014845589862060575,
+  "max_ankle_horizontal_step_mm": 0.0040550944222643385,
+  "max_penetration_mm": 0.007677823305130005
+}
