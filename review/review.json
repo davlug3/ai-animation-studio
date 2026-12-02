@@ -1,8 +1,21 @@
 {
-  "title": "Human walking \u00b7 Joint stability review",
-  "description": "Compare stabilized pelvis and knee transitions against the previous solver. Foot orientation still needs refinement.",
-  "current": "stable",
+  "title": "Human walking \u00b7 Foot contact landmarks",
+  "description": "Compare the heel-to-ball rocker with the ankle-lock baseline. Look for heel strike, flat support and toe push-off. Peak knee rotation is still under review.",
+  "current": "rocker",
   "versions": [
+    {
+      "id": "rocker",
+      "label": "Heel-to-ball contact",
+      "path": "retarget-rocker",
+      "video": "demo.mp4",
+      "frames": [
+        1,
+        7,
+        13,
+        19,
+        25
+      ]
+    },
     {
       "id": "stable",
       "label": "Stabilized knee transitions",
@@ -44,24 +57,24 @@
   ],
   "metrics": [
     {
-      "label": "Peak thigh/shin local rotation",
-      "value": "23.74\u00b0",
-      "target": "Previous 47.03\u00b0"
+      "label": "Landmark error",
+      "value": "0.0098 mm",
+      "target": "\u2264 2 mm"
     },
     {
-      "label": "Peak foot rotation",
-      "value": "28.25\u00b0",
-      "target": "Refinement pending"
-    },
-    {
-      "label": "Stance ankle movement/frame",
-      "value": "0.0019 mm",
+      "label": "Landmark movement/frame",
+      "value": "0.0022 mm",
       "target": "\u2264 2 mm"
     },
     {
       "label": "Ground penetration",
-      "value": "0.0011 mm",
+      "value": "0.0005 mm",
       "target": "\u2264 2 mm"
+    },
+    {
+      "label": "Peak thigh/shin rotation",
+      "value": "26.95\u00b0",
+      "target": "Previous 23.74\u00b0; refinement needed"
     }
   ]
 }
