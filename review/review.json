@@ -1,8 +1,21 @@
 {
-  "title": "Human walking \u00b7 Foot-lock comparison",
-  "description": "Compare the original FK retarget with the new contact-aware IK pass. Inspect knee direction, transitions and arm swing. Ankle locking is verified; heel-to-toe contact is not.",
-  "current": "locked",
+  "title": "Human walking \u00b7 Knee-plane and contact review",
+  "description": "Compare the analytic knee-plane solver with the prior IK and original FK retarget. Inspect knee transitions and limb orientation; a 47\u00b0 local leg rotation step remains under investigation.",
+  "current": "smooth",
   "versions": [
+    {
+      "id": "smooth",
+      "label": "Analytic knee-plane \u00b7 Smoothed transitions",
+      "path": "retarget-smooth",
+      "video": "demo.mp4",
+      "frames": [
+        1,
+        7,
+        13,
+        19,
+        25
+      ]
+    },
     {
       "id": "locked",
       "label": "Contact-aware IK",
@@ -18,19 +31,29 @@
   ],
   "metrics": [
     {
-      "label": "IK tracking error",
-      "value": "0.015 mm",
+      "label": "Stance ankle movement/frame",
+      "value": "0.002 mm",
       "target": "\u2264 2 mm"
     },
     {
-      "label": "Locked ankle movement/frame",
-      "value": "0.004 mm",
+      "label": "Ankle tracking error",
+      "value": "0.007 mm",
       "target": "\u2264 2 mm"
     },
     {
       "label": "Ground penetration",
-      "value": "0.008 mm",
+      "value": "0.0003 mm",
       "target": "\u2264 2 mm"
+    },
+    {
+      "label": "Knee-plane error",
+      "value": "0\u00b0",
+      "target": "Evaluated against transported plane"
+    },
+    {
+      "label": "Peak local leg rotation step",
+      "value": "47.0\u00b0",
+      "target": "Needs further inspection"
     }
   ]
 }
