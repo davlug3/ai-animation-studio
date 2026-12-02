@@ -1,8 +1,33 @@
 {
-  "title": "Human walking \u00b7 Foot contact landmarks",
-  "description": "Compare the heel-to-ball rocker with the ankle-lock baseline. Look for heel strike, flat support and toe push-off. Peak knee rotation is still under review.",
-  "current": "rocker",
+  "title": "Human walking \u00b7 Motion review",
+  "description": "Full-body orthographic playback. Inspect the current animation from three angles at normal or slow speed, or compare with an earlier version.",
+  "current": "rocker-review",
   "versions": [
+    {
+      "id": "rocker-review",
+      "label": "Heel-to-ball \u00b7 High contrast",
+      "path": "review-rocker",
+      "views": {
+        "side": "side/demo.mp4",
+        "front": "front/demo.mp4",
+        "quarter": "quarter/demo.mp4"
+      },
+      "posters": {
+        "side": "side/poster.png",
+        "front": "front/poster.png",
+        "quarter": "quarter/poster.png"
+      },
+      "frames": [
+        1,
+        7,
+        13,
+        19,
+        25,
+        31,
+        43,
+        55
+      ]
+    },
     {
       "id": "rocker",
       "label": "Heel-to-ball contact",
