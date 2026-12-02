@@ -1,0 +1,4 @@
+
+# Preserve upstream motion capture and terms byte-for-byte.
+assets/mocap/raw/** -text -whitespace
+assets/mocap/licenses/** -text -whitespace

@@ -198,6 +198,11 @@
                     },
                     "inherit_rotation": {
                       "type": "boolean"
+                    },
+                    "roll_deg": {
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
                     }
                   },
                   "required": [
