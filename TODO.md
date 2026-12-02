@@ -31,10 +31,16 @@ Remaining open work — prioritize visual inspection and reproducible regression
 - Knee snapping remains unresolved: peak shin direction step 20.8 deg at F54, local step 34.4 deg. Temporal knee-plane smoothing had no measurable benefit; contact-release blending caused 40-59 mm ground penetration. Both were reverted.
 - New `clear-review` version prepared for visual comparison; approval pending.
 
-## Deferred: facial animation and dialogue
+## Facial animation — prototype built 2026-12-02 (pending visual review)
 
-- [ ] Facial shape keys and expression controls.
-- [ ] Eye movement and natural blinking.
+- [x] Facial shape keys and expression controls. Head and mouth shape keys are driven by validated `studio/parameters/facial.json` values; mouth and brow geometry makes expressions readable on the stylized head.
+- [x] Eye movement and natural blinking. Reuses the existing eye empties and meshes; blink is a raised-sine pulse and gaze is bounded by a parameter.
+- [ ] Approve the portrait review version before extending facial work.
+
+Voice, phonemes, lip-sync, dialogue timing and audio mixing remain deferred. Voice work requires an explicit source, consent record and license before any generation is wired in.
+
+### Deferred: dialogue and audio
+
 - [ ] AI-generated voice acting, with appropriate licensing and consent.
 - [ ] Phoneme and viseme extraction.
 - [ ] Automatic lip-sync.

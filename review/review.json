@@ -1,9 +1,32 @@
 {
-  "title": "Walking review \u00b7 Arm clearance and shoulder caps",
-  "description": "Compare the cleared arm swing and rounded shoulder caps with the previously approved version. Same mocap source and matched cameras.",
-  "current": "clear-review",
-  "compare": "upright-body",
+  "title": "Facial rig \u00b7 Expressions, blink and gaze",
+  "description": "Portrait views of the new facial rig on the approved walking character. Shape keys, blink and gaze are driven by validated runtime parameters.",
+  "current": "facial-review",
+  "compare": "",
   "versions": [
+    {
+      "id": "facial-review",
+      "label": "Facial rig \u00b7 Portrait",
+      "path": "facial-preview",
+      "views": {
+        "side": "side/demo.mp4",
+        "front": "front/demo.mp4",
+        "quarter": "quarter/demo.mp4"
+      },
+      "posters": {
+        "side": "side/poster.png",
+        "front": "front/poster.png",
+        "quarter": "quarter/poster.png"
+      },
+      "frames": [
+        1,
+        4,
+        16,
+        26,
+        37,
+        51
+      ]
+    },
     {
       "id": "clear-review",
       "label": "Clear arms \u00b7 Rounded shoulders",
@@ -161,50 +184,50 @@
   ],
   "metrics": [
     {
-      "label": "Self-overlap pairs",
-      "value": "0",
-      "target": "Previously 121"
+      "label": "Shape keys",
+      "value": "4 + Basis",
+      "target": "Head and mouth"
     },
     {
-      "label": "Ground penetration",
-      "value": "0 mm",
-      "target": "\u2264 2 mm"
+      "label": "Blink closure",
+      "value": "0.17 min scale",
+      "target": "\u2264 0.2"
     },
     {
-      "label": "Minimum knee flexion",
-      "value": "11.5\u00b0",
-      "target": "Unchanged"
+      "label": "Gaze range",
+      "value": "6.0\u00b0",
+      "target": "\u2264 20\u00b0"
     },
     {
-      "label": "Peak knee direction step",
-      "value": "20.8\u00b0",
-      "target": "Unresolved"
+      "label": "Max shape delta",
+      "value": "42.1 mm",
+      "target": "Editable geometry"
     }
   ],
   "review_checks": [
     {
-      "angle": "side",
-      "frame": 7,
-      "title": "Arm clearance",
-      "question": "Compare at half speed. Do the hands and forearms stay clear of the thighs throughout the stride?"
+      "angle": "front",
+      "frame": 4,
+      "title": "Blink",
+      "question": "At half speed, do the eyes close and reopen smoothly?"
     },
     {
       "angle": "front",
-      "frame": 13,
-      "title": "Shoulder cap",
-      "question": "Is the shoulder line smooth at the arm seam instead of lumpy?"
+      "frame": 16,
+      "title": "Smile",
+      "question": "Does the smile read clearly without distorting the head?"
     },
     {
-      "angle": "side",
-      "frame": 19,
-      "title": "Knee transition",
-      "question": "At 0.25\u00d7 speed, does the knee still snap near contact changes?"
+      "angle": "front",
+      "frame": 26,
+      "title": "Jaw and gaze",
+      "question": "Is the jaw opening and gaze shift readable, or distracting?"
     },
     {
-      "angle": "quarter",
-      "frame": 45,
-      "title": "Overall silhouette",
-      "question": "Check the hips, inner thighs and armpits for any remaining pinching or intersections."
+      "angle": "front",
+      "frame": 51,
+      "title": "Frown",
+      "question": "Does the mouth settle into a neutral or frown shape without pinching?"
     }
   ]
 }
