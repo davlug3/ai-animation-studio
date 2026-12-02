@@ -1,8 +1,60 @@
 {
-  "title": "Human walking \u00b7 Motion review",
-  "description": "Full-body orthographic playback. Inspect the current animation from three angles at normal or slow speed, or compare with an earlier version.",
-  "current": "rocker-review",
+  "title": "Walking review \u00b7 Upright knees and shoulders",
+  "description": "Compare the revised leg extension and smaller shoulder transition with the previous continuous body. Same mocap source and matched cameras.",
+  "current": "upright-body",
   "versions": [
+    {
+      "id": "upright-body",
+      "label": "Upright knees \u00b7 Smaller shoulders",
+      "path": "upright-body",
+      "views": {
+        "side": "side/demo.mp4",
+        "front": "front/demo.mp4",
+        "quarter": "quarter/demo.mp4"
+      },
+      "posters": {
+        "side": "side/poster.png",
+        "front": "front/poster.png",
+        "quarter": "quarter/poster.png"
+      },
+      "frames": [
+        1,
+        7,
+        13,
+        19,
+        25,
+        31,
+        43,
+        45,
+        55
+      ]
+    },
+    {
+      "id": "body-refined",
+      "label": "Refined continuous body",
+      "path": "continuous-refined-v3",
+      "views": {
+        "side": "side/demo.mp4",
+        "front": "front/demo.mp4",
+        "quarter": "quarter/demo.mp4"
+      },
+      "posters": {
+        "side": "side/poster.png",
+        "front": "front/poster.png",
+        "quarter": "quarter/poster.png"
+      },
+      "frames": [
+        1,
+        7,
+        13,
+        19,
+        25,
+        31,
+        43,
+        45,
+        55
+      ]
+    },
     {
       "id": "rocker-review",
       "label": "Heel-to-ball \u00b7 High contrast",
@@ -82,24 +134,50 @@
   ],
   "metrics": [
     {
-      "label": "Landmark error",
-      "value": "0.0098 mm",
-      "target": "\u2264 2 mm"
+      "label": "Minimum knee flexion",
+      "value": "11.5\u00b0",
+      "target": "Previously 34.5\u00b0"
     },
     {
-      "label": "Landmark movement/frame",
-      "value": "0.0022 mm",
-      "target": "\u2264 2 mm"
+      "label": "Median knee flexion",
+      "value": "39.0\u00b0",
+      "target": "Previously 55.7\u00b0"
     },
     {
       "label": "Ground penetration",
-      "value": "0.0005 mm",
+      "value": "0 mm",
       "target": "\u2264 2 mm"
     },
     {
-      "label": "Peak thigh/shin rotation",
-      "value": "26.95\u00b0",
-      "target": "Previous 23.74\u00b0; refinement needed"
+      "label": "Peak overlap pairs",
+      "value": "121",
+      "target": "Previously 130; unresolved"
+    }
+  ],
+  "review_checks": [
+    {
+      "angle": "side",
+      "frame": 7,
+      "title": "Knee extension",
+      "question": "Compare both versions at half speed. Does the supporting leg straighten naturally instead of remaining crouched?"
+    },
+    {
+      "angle": "front",
+      "frame": 13,
+      "title": "Shoulder bulges",
+      "question": "Compare the shoulder silhouette with the previous body. Look for swelling or pinching when the arms swing."
+    },
+    {
+      "angle": "side",
+      "frame": 19,
+      "title": "Knee transition",
+      "question": "Watch at 0.25\u00d7 speed for sudden knee extension or snapping."
+    },
+    {
+      "angle": "quarter",
+      "frame": 45,
+      "title": "Remaining surface overlap",
+      "question": "Check the inner thighs, armpits and elbows for pinching or intersections. This frame has the highest measured overlap count."
     }
   ]
 }

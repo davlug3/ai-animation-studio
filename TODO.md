@@ -1,21 +1,27 @@
 # Production engine roadmap
 
-## Current priority: rigging and animation quality
+## Rigging and animation quality — visual approval obtained (2026-12-02)
 
-Do not start the dialogue or facial animation milestone until the user approves the rigging and animation quality. Prioritize visual inspection, physically plausible movement, and reproducible regression tests over adding features.
+The user accepted the `upright-body` walking renders after review from side, front and three-quarter angles at normal and 0.25x speed, with a comparison against `body-refined` and the guided checks in `review/review.json`. This meets the gate that blocked dialogue and facial animation. Approval applies to that version only; it does not establish production realism or resolve the open items below.
 
-- [ ] Audit existing demo renders from multiple camera angles and at slow playback speed.
+Completed:
+
+- [x] Audit demo renders from multiple camera angles and at slow playback speed using the published review page.
+- [x] Add quantitative regression tests and side/front/three-quarter preview renders.
+- [x] Add ankle/foot orientation controls, heel-to-toe roll, toe articulation and sole contact checks.
+- [x] Obtain user approval of visual motion quality before moving to the next milestone.
+
+Remaining open work — prioritize visual inspection and reproducible regression tests over adding features:
+
 - [ ] Improve humanoid proportions, joint topology, continuous mesh connectivity and skin weights.
 - [ ] Improve skeleton anatomy, bone axes, rest pose, joint limits and IK pole stability.
-- [ ] Add ankle/foot orientation controls, heel-to-toe roll, toe articulation and sole contact checks.
 - [ ] Improve pelvis translation and rotation, center-of-mass transfer, arm swing and upper-body counterrotation.
 - [ ] Refine idle, walk, run and gesture timing, acceleration, easing and follow-through.
 - [ ] Improve transitions: quaternion rotation blending, phase matching and contact-aware blending.
 - [ ] Add motion retargeting between compatible rigs with different proportions.
-- [ ] Detect foot sliding, ground penetration, self-intersection, joint discontinuities and mesh distortion.
-- [ ] Verify multiple strides, speed changes, starts/stops, turns and different character proportions.
-- [ ] Add quantitative regression tests and side/front/three-quarter preview renders.
-- [ ] Obtain user approval of visual motion quality before moving to the next milestone.
+- [ ] Resolve detected self-intersection and mesh distortion: peak 121 nonadjacent overlap pairs at frames 45-46, worst edge ratio ~1.5, visible shoulder bulges, crotch pinch and hand-thigh intersection.
+- [ ] Detect and resolve foot sliding and joint discontinuities beyond the existing contact gates.
+- [ ] Verify speed changes, starts/stops, turns and different character proportions.
 
 ## Deferred: facial animation and dialogue
 
@@ -58,3 +64,7 @@ Articulated shoe prototype: independent toe bones, lateral sway and upper-body
 coordination; 49-frame numerical contact audit passes. The toe hinge is a
 mechanical sole-level pivot, not an anatomically accurate metatarsal joint.
 See docs/audits/travel-articulated.json. Visual review and dynamic balance remain open.
+
+Current status: `upright-body` is the approved visual baseline (see top of file).
+The prototype notes above remain scoped to their own audits; dynamic balance is
+still unverified.

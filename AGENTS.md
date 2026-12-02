@@ -3,3 +3,6 @@ Use real Blender geometry, rigs, materials, lighting, cameras and animation; nev
 
 ## Visual review handoff
 Whenever requesting visual approval, publish a neat browser review page using review/index.html and review.json in the served output root. Include completed looping MP4s with slow playback, previous/current comparisons where available, labeled camera-angle and frame galleries, measured QA results and review notes. Verify every referenced media file exists and the server responds before inviting review. Never present unfinished media as ready.
+
+## Runtime parameter editor
+All user-adjustable asset, motion, scene and render tuning must use reusable runtime parameter definitions and validated configuration, not per-project hardcoded editor controls. Generate controls from definitions; preserve approved values and version configurations. Agents and users must use the same configuration contract. Exported settings must be consumed by the actual Blender processors. Do not claim live previews or job execution until wired and verified.
