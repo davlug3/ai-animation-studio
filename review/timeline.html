@@ -1,1 +1,49 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio timeline</title><link rel="stylesheet" href="timeline.css"><main><a href="editor.html">Parameter editor</a><h1>Animation timeline</h1><section class="bar"><label>Frames <input id="frames" type="number" min="1" max="100000" value="62"></label><label>FPS <input id="fps" type="number" min="1" max="240" value="24"></label><button id="play">Play</button><input id="scrub" type="range" min="1" max="62" value="1"><span id="current">1</span></section><section><div class="bar"><input id="target" placeholder="Blender object name"><select id="property"><option>location</option><option>rotation_deg</option><option>scale</option><option>visibility</option></select><button id="add">Add track</button></div><div id="tracks"></div></section><section><h2>Selected keyframe</h2><div class="bar" id="inspector"></div></section><section class="bar"><button id="export">Export timeline</button><button id="import">Import timeline</button><input id="file" type="file" accept=".json" hidden><button id="apply" disabled>Apply to selected build</button><select id="builds"></select></section><p id="status" role="status"></p><section><h2>Geometry reference</h2><p id="reference">Reference build until timeline application completes.</p><iframe id="viewport" src="viewport.html?v=7" title="Geometry reference"></iframe></section></main><script type="module" src="timeline.js?v=7"></script></html>
+<!doctype html>
+<html lang="en" data-accent="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio timeline</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="timeline.css">
+</head>
+<body>
+<main>
+<a href="editor.html">Parameter editor</a>
+<h1>Animation timeline</h1>
+<section class="bar">
+  <label for="frames">Frames<input id="frames" type="number" min="1" max="100000" value="62"></label>
+  <label for="fps">FPS<input id="fps" type="number" min="1" max="240" value="24"></label>
+  <button type="button" id="play">Play</button>
+  <label for="scrub">Frame<input id="scrub" type="range" min="1" max="62" value="1"></label>
+  <span id="current">1</span>
+</section>
+<section>
+  <div class="bar">
+    <label for="target">Object<input id="target" placeholder="Blender object name"></label>
+    <label for="property">Property<select id="property"><option>location</option><option>rotation_deg</option><option>scale</option><option>visibility</option></select></label>
+    <button type="button" id="add">Add track</button>
+  </div>
+  <div id="tracks"></div>
+</section>
+<section>
+  <h2>Selected keyframe</h2>
+  <div class="bar" id="inspector"></div>
+</section>
+<section class="bar">
+  <button type="button" id="export">Export timeline</button>
+  <button type="button" id="import">Import timeline</button>
+  <input id="file" type="file" accept=".json" hidden>
+  <button type="button" id="apply" disabled>Apply to selected build</button>
+  <label for="builds">Build<select id="builds"></select></label>
+</section>
+<p id="status" role="status"></p>
+<section>
+  <h2>Geometry reference</h2>
+  <p id="reference">Reference build until timeline application completes.</p>
+  <iframe id="viewport" src="viewport.html?v=7" title="Geometry reference"></iframe>
+</section>
+</main>
+<script type="module" src="timeline.js?v=7"></script>
+</body>
+</html>

@@ -1,3 +1,42 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio · Geometry viewport</title><style>
-*{box-sizing:border-box}body{background:#101722;color:#e7edf5;font:15px system-ui;margin:0}main{max-width:1200px;margin:auto;padding:24px}a{color:#9dd4ff}canvas{display:block;width:100%;height:min(68vh,720px);background:#182332;border:1px solid #314056;border-radius:12px;touch-action:none}button,select{background:#273c56;color:white;border:1px solid #40536b;border-radius:8px;padding:10px}header,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}input{flex:1;accent-color:#9dd4ff}p,small{color:#aab8cb}h1{font-size:24px;margin:0}
-</style><main><a href="editor.html">← Parameter editor</a><header><h1>Evaluated geometry</h1><select id="jobs"></select><button id="open">Load build</button></header><canvas id="view"></canvas><div class="bar"><button id="play">Play</button><button id="side">Side</button><button id="front">Front</button><button id="quarter">Three-quarter</button><button id="reset">Reset camera</button></div><div class="bar"><input id="timeline" type="range" min="0" max="0" value="0"><span id="frame">Frame —</span><select id="speed"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></div><p id="status" role="status">Loading…</p><p>Drag to orbit · Shift-drag to pan · Scroll to zoom. Inspect actual deformed geometry, not rendered video. Simplified viewport lighting and colors.</p></main><script type="module" src="viewport.js?v=7"></script></html>
+<!doctype html>
+<html lang="en" data-accent="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio · Geometry viewport</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+main{max-width:1200px;margin:auto;padding:24px}
+h1{font-size:24px;margin:0}
+header,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+canvas{display:block;width:100%;height:min(68vh,720px);background:#182332;border:1px solid var(--line);border-radius:var(--radius);touch-action:none}
+input[type=range]{flex:1}
+</style>
+</head>
+<body>
+<main>
+<a href="editor.html">Parameter editor</a>
+<header>
+  <h1>Evaluated geometry</h1>
+  <label for="jobs" class="toolbar">Build<select id="jobs"></select></label>
+  <button type="button" id="open">Load build</button>
+</header>
+<canvas id="view" aria-label="Evaluated geometry viewport"></canvas>
+<div class="bar" role="group" aria-label="Camera views">
+  <button type="button" id="play">Play</button>
+  <button type="button" id="side">Side</button>
+  <button type="button" id="front">Front</button>
+  <button type="button" id="quarter">Three-quarter</button>
+  <button type="button" id="reset">Reset camera</button>
+</div>
+<div class="bar">
+  <label for="timeline">Frame<input id="timeline" type="range" min="0" max="0" value="0"></label>
+  <span id="frame">Frame —</span>
+  <label for="speed">Speed<select id="speed"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></label>
+</div>
+<p id="status" role="status">Loading…</p>
+<p>Drag to orbit · Shift-drag to pan · Scroll to zoom. Inspect actual deformed geometry, not rendered video. Simplified viewport lighting and colors.</p>
+</main>
+<script type="module" src="viewport.js?v=7"></script>
+</body>
+</html>
