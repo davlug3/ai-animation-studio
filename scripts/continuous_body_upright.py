@@ -44,6 +44,17 @@ for v in body.data.vertices:
     for i in range(3):
         v.co[i]+=d[i]*(ratios[i]-1)*influence
 body.data.update()
+# Round the shoulder cap locally: the joined arm tops otherwise form a ridge
+# above the torso seam. The region is a vertex group so the rest is untouched.
+if int(params["shoulder_smoothing"]):
+    region=body.vertex_groups.new(name='shoulder_region')
+    centers=(Vector((-.235,0,1.345)),Vector((.235,0,1.345)))
+    for v in body.data.vertices:
+        if any(((v.co-c).x/.16)**2+((v.co-c).y/.20)**2+((v.co-c).z/.16)**2<1.5 for c in centers):
+            region.add([v.index],1.,'REPLACE')
+    mod=body.modifiers.new('Shoulder cap smoothing','SMOOTH')
+    mod.vertex_group=region.name;mod.factor=1.;mod.iterations=int(params["shoulder_smoothing"])
+    bpy.ops.object.modifier_apply(modifier=mod.name)
 # Smooth voxel discretization before transferring original weights.
 mod=body.modifiers.new('Rest surface smoothing','SMOOTH');mod.factor=.65;mod.iterations=4
 bpy.ops.object.modifier_apply(modifier=mod.name)

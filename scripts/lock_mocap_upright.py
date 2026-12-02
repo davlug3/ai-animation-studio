@@ -150,6 +150,16 @@ for f in frames:
         actual=shin.head-hip;actual-=axis*actual.dot(axis)
         if actual.length>1e-5:plane_error=max(plane_error,math.degrees(actual.angle(bend)))
         all_error=max(all_error,(point(side)-targets[side][f]).length)
+# The two upper-arm local X axes are mirrored by the rig, so the same local
+# rotation abducts both arms and keeps swinging forearms clear of the thighs.
+for f in frames:
+    s.frame_set(f)
+    for side in sides:
+        pb=arm.pose.bones['upper_arm_'+side]
+        q=pb.rotation_quaternion.copy()
+        q.rotate(Quaternion(Vector((1,0,0)),math.radians(params["arm_clearance"])))
+        pb.rotation_quaternion=q
+        pb.keyframe_insert(data_path='rotation_quaternion',frame=f)
 # Evaluate actual ankle error and sole clearance (not merely desired targets).
 err=penetration=drift=0;count=0;prev={};marker_error=0.;marker_step=0.;marker_prev={}
 for f in frames:

@@ -23,6 +23,14 @@ Remaining open work — prioritize visual inspection and reproducible regression
 - [ ] Detect and resolve foot sliding and joint discontinuities beyond the existing contact gates.
 - [ ] Verify speed changes, starts/stops, turns and different character proportions.
 
+### 2026-12-02 quality iteration (pending visual review)
+
+- Self-intersection: 121 to 0 pairs across 62 frames, measured by `audit_deformation.py`. Cause was arm-to-thigh contact, not inner thighs; fixed with validated `arm_clearance` (5 deg upper-arm abduction). Shoulder and hip geometry were unchanged by this fix.
+- Shoulder cap: localized `shoulder_smoothing` (8 iterations) removes the ridge above the torso seam. Mesh remains one connected component with no nonmanifold edges and normalized weights.
+- Contact gates unchanged: 0 mm penetration, 0.009 mm landmark error, 0.007 mm ankle error. Worst edge ratio 1.50; p99 1.23.
+- Knee snapping remains unresolved: peak shin direction step 20.8 deg at F54, local step 34.4 deg. Temporal knee-plane smoothing had no measurable benefit; contact-release blending caused 40-59 mm ground penetration. Both were reverted.
+- New `clear-review` version prepared for visual comparison; approval pending.
+
 ## Deferred: facial animation and dialogue
 
 - [ ] Facial shape keys and expression controls.
