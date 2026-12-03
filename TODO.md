@@ -1,3 +1,58 @@
+# Session handoff — 2026-12-03
+
+## Resume here
+
+**Primary goal:** reusable AI-assisted production of complete, editable Blender scenes from natural-language briefs. Read AGENTS.md and ROADMAP.md first. Do not resume isolated rigging experiments unless the production roadmap requires them.
+
+**Last implementation baseline:** commit f55927b on main (pushed). Continue M2: reusable geometry, materials, asset import and layout. M1 is implemented as an externally authored specification workflow; automatic prompt compilation is not implemented.
+
+### Completed in this session
+
+- [x] Machine-readable capability registry: `python3 -m studio.capabilities`; exact v2 schemas and explicit unsupported-capability rejection.
+- [x] AI authoring guide: docs/ai-authoring.md.
+- [x] Reusable procedural material engine: studio/materials.py, 19 surface types, optional packed PBR image maps, roughness/normal/bump, transmission, coat, anisotropy, subsurface and emission. Blender 5.0.1 anisotropy socket compatibility fixed.
+- [x] Interior and workspace benchmark specifications using the shared v2 engine, without scene-specific Blender execution code.
+- [x] Low-key workspace revision: 90 instances, 36 asset definitions, all 19 procedural material types; hard window key, soft fill, warm practical and cool monitor bounce.
+- [x] All three low-key shots built and rendered, with native Blender files. 56 unit tests passed at f55927b.
+- [x] Browser review pages for interior, original workspace and low-key revision.
+
+### Next implementation — M2 advanced geometry (not started)
+
+- [ ] Inspect studio/scene_v2.py, studio/spec.py, studio/schemas/assets.schema.json, studio/capabilities.py and tests/test_v2.py. Preserve existing v2 contracts and parent pivot behavior.
+- [ ] Research official Blender API for target version and implement a reusable geometry module incrementally: lathe/revolved profiles (closed hollow vessels), curve extrusion (cables/pipes/handles), torus, then explicit custom mesh with validation.
+- [ ] Add declarative solidify, subdivision and boolean operations with explicit targets and operation order. Reject unsupported or invalid parameters before Blender execution.
+- [ ] Add mesh reuse/instancing where compatible with independent transforms, materials and rigging. Measure memory/build performance before and after.
+- [ ] Add schema and semantic tests plus actual Blender build/render integration tests; test all existing demos for regressions.
+- [ ] Replace approximate segmented mugs/glass/cables in the workspace with reusable geometry, not bespoke execution scripts. Preserve the previous rendered baseline and compare in browser.
+- [ ] Extend asset import and provenance tests; evaluate licensed high-detail assets and scanned PBR textures. Add triplanar mapping, layered wear and true displacement only with validated contracts and render checks.
+- [ ] Complete M2 clean-checkout reproducibility and visual review gate before M3 environments, lighting and cameras.
+
+### Review and reproducibility
+
+Local repo: ~/ai-animation-studio on JBL-IHO-PC014 (WSL); use Local Commander for this device. Blender 5.0.1 native Linux was used for the verified renders. No API key is needed for shell-based execution.
+
+```sh
+cd ~/ai-animation-studio
+git status -sb
+python3 -m unittest discover -s tests
+python3 -m studio validate benchmarks/workspace-low-key/production.json
+python3 -m studio build benchmarks/workspace-low-key/production.json --output output/benchmark-workspace-low-key
+python3 -m studio render benchmarks/workspace-low-key/production.json --output output/benchmark-workspace-low-key
+cp review/*.html review/theme.css output/
+python3 -m studio.editor_server
+```
+
+Review server binds to 127.0.0.1:8088. Check whether it is already running before launching it. Render outputs are local, not committed.
+
+- http://localhost:8088/workspace-low-key.html — latest workspace, three shots (overview, desk_detail, shelf_detail).
+- http://localhost:8088/workspace-benchmark.html — original 43-instance workspace.
+- http://localhost:8088/benchmark.html — first interior benchmark.
+- Each shot output directory contains scene.blend and 000001.png.
+
+**Open quality gates:** low-key renders exist but visual approval is not recorded. Models remain primitive-based approximations; collision-free clutter, photorealism, texture-map rendering integration and the dedicated material gallery's completed render are not verified. Review page availability was verified, not browser visual quality. No advanced geometry implementation yet. Keep all visual reviews in the web interface with explicit inspection criteria. Do not claim quality or completion without evidence.
+
+---
+
 # Specialist backlog and historical audits
 
 **Priority reset:** [ROADMAP.md](ROADMAP.md) is the authoritative general-purpose roadmap. Character-specific work is preserved but deferred unless a benchmark requires it. V3 rig and body correctives are committed at `99ab84d`; 52 tests passed, but extreme-pose deformation and visual approval remain open.
