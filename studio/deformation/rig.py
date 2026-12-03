@@ -21,7 +21,7 @@ def build_deform_rig(control,segments=3):
                 b=bones.new(f'{limb}_twist_{side}_{i}')
                 b.head=parent.head.lerp(parent.tail,i/segments)
                 b.tail=parent.head.lerp(parent.tail,(i+1)/segments)
-                b.parent=parent
+                b.parent=parent;b.roll=parent.roll
     bpy.ops.object.mode_set(mode='OBJECT')
     # Copy evaluated source transforms in armature space, avoiding extra
     # animation baking and preserving the approved control rig action.
@@ -29,9 +29,26 @@ def build_deform_rig(control,segments=3):
         pb=arm.pose.bones[name]
         c=pb.constraints.new('COPY_TRANSFORMS');c.target=control;c.subtarget=name
         c.target_space='POSE';c.owner_space='POSE'
+    # Each twist helper inherits the full swing of its source. Counter-rotate
+    # its local Y axis by a fraction of the source's isolated axial twist.
+    # Blender transform-channel drivers expose swing/twist decomposition.
+    for side in ('l','r'):
+        for limb in ('upper_arm','forearm'):
+            source=f'{limb}_{side}'
+            for i in range(segments):
+                pb=arm.pose.bones[f'{limb}_twist_{side}_{i}']
+                pb.rotation_mode='XYZ'
+                drv=pb.driver_add('rotation_euler',1).driver
+                drv.type='SCRIPTED'
+                var=drv.variables.new();var.name='twist';var.type='TRANSFORMS'
+                target=var.targets[0];target.id=control;target.bone_target=source
+                target.transform_type='ROT_Y';target.transform_space='LOCAL_SPACE'
+                target.rotation_mode='SWING_TWIST_Y'
+                fraction=(i+.5)/segments
+                drv.expression=f'-twist*{1-fraction:.9f}'
     return arm
 
-def rebind(mesh,control,deform,segments=3,shoulder_fraction=.25,twist_fraction=.5,method='dqs',smoothing=0):
+def rebind(mesh,control,deform,segments=3,shoulder_fraction=.25,twist_fraction=.5,method='dqs',smoothing=0,influence_limit=8):
     groups={g.name:g for g in mesh.vertex_groups}
     for b in deform.data.bones:
         if b.name not in groups:groups[b.name]=mesh.vertex_groups.new(name=b.name)
@@ -46,8 +63,9 @@ def rebind(mesh,control,deform,segments=3,shoulder_fraction=.25,twist_fraction=.
             for limb in ('upper_arm','forearm'):
                 name=limb+'_'+side;b=control.data.bones[name];d=b.tail_local-b.head_local
                 t=(v.co-b.head_local).dot(d)/d.length_squared
-                w=redistribute(w,name,{f'{limb}_twist_{side}_{i}':x for i,x in segment_weights(t,segments).items()},twist_fraction)
-        w=normalize(w)
+                envelope=smoothstep(t/.22)*smoothstep((1-t)/.22)
+                w=redistribute(w,name,{f'{limb}_twist_{side}_{i}':x for i,x in segment_weights(t,segments).items()},twist_fraction*envelope)
+        w=normalize(w,influence_limit)
         for g in list(v.groups):mesh.vertex_groups[g.group].remove([v.index])
         for k,x in w.items():groups[k].add([v.index],x,'REPLACE')
     mod=next(m for m in mesh.modifiers if m.type=='ARMATURE');mod.object=deform

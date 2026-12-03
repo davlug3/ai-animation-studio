@@ -1,0 +1,89 @@
+{
+  "id": "correctives",
+  "groups": [
+    {
+      "id": "shoulder",
+      "label": "Shoulder",
+      "fields": [
+        {
+          "id": "shoulder_radius_mm",
+          "label": "Correction radius",
+          "unit": "mm",
+          "min": 50,
+          "max": 250,
+          "step": 5,
+          "default": 180
+        },
+        {
+          "id": "shoulder_strength",
+          "label": "Radial correction",
+          "unit": "ratio",
+          "min": -0.5,
+          "max": 0.5,
+          "step": 0.05,
+          "default": -0.15
+        },
+        {
+          "id": "shoulder_onset_deg",
+          "label": "Activation onset",
+          "unit": "deg",
+          "min": 0,
+          "max": 45,
+          "step": 5,
+          "default": 15
+        },
+        {
+          "id": "shoulder_full_deg",
+          "label": "Full activation",
+          "unit": "deg",
+          "min": 50,
+          "max": 150,
+          "step": 5,
+          "default": 75
+        }
+      ]
+    },
+    {
+      "id": "elbow",
+      "label": "Elbow",
+      "fields": [
+        {
+          "id": "elbow_radius_mm",
+          "label": "Correction radius",
+          "unit": "mm",
+          "min": 50,
+          "max": 250,
+          "step": 5,
+          "default": 130
+        },
+        {
+          "id": "elbow_strength",
+          "label": "Radial correction",
+          "unit": "ratio",
+          "min": -0.5,
+          "max": 0.5,
+          "step": 0.05,
+          "default": 0.2
+        },
+        {
+          "id": "elbow_onset_deg",
+          "label": "Activation onset",
+          "unit": "deg",
+          "min": 0,
+          "max": 45,
+          "step": 5,
+          "default": 25
+        },
+        {
+          "id": "elbow_full_deg",
+          "label": "Full activation",
+          "unit": "deg",
+          "min": 50,
+          "max": 150,
+          "step": 5,
+          "default": 120
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,81 @@
 {
-  "title": "Facial rig \u00b7 Expressions, blink and gaze",
-  "description": "Portrait views of the new facial rig on the approved walking character. Shape keys, blink and gaze are driven by validated runtime parameters.",
-  "current": "facial-review",
-  "compare": "",
+  "title": "Deformation rig V3 \u00b7 joint stress review",
+  "description": "Compare the six isolated stress poses and inspect the V3 walking cycle. The approved original assets remain unchanged.",
+  "current": "stress-v3",
+  "compare": "stress-clear",
   "versions": [
+    {
+      "id": "stress-clear",
+      "label": "Clear baseline \u00b7 stress poses",
+      "path": "stress-clear/preview",
+      "views": {
+        "side": "side/demo.mp4",
+        "front": "front/demo.mp4",
+        "quarter": "quarter/demo.mp4"
+      },
+      "posters": {
+        "side": "side/poster.png",
+        "front": "front/poster.png",
+        "quarter": "quarter/poster.png"
+      },
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "id": "stress-v3",
+      "label": "34-bone rig V3 \u00b7 stress poses",
+      "path": "stress-deform-rig-v3/preview",
+      "views": {
+        "side": "side/demo.mp4",
+        "front": "front/demo.mp4",
+        "quarter": "quarter/demo.mp4"
+      },
+      "posters": {
+        "side": "side/poster.png",
+        "front": "front/poster.png",
+        "quarter": "quarter/poster.png"
+      },
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "id": "deform-v3",
+      "label": "34-bone rig V3 \u00b7 walking",
+      "path": "deform-rig-v3/preview",
+      "views": {
+        "side": "side/demo.mp4",
+        "front": "front/demo.mp4",
+        "quarter": "quarter/demo.mp4"
+      },
+      "posters": {
+        "side": "side/poster.png",
+        "front": "front/poster.png",
+        "quarter": "quarter/poster.png"
+      },
+      "frames": [
+        1,
+        7,
+        13,
+        19,
+        25,
+        31,
+        43,
+        45,
+        55
+      ]
+    },
     {
       "id": "facial-review",
       "label": "Facial rig \u00b7 Portrait",
@@ -184,50 +256,56 @@
   ],
   "metrics": [
     {
-      "label": "Shape keys",
-      "value": "4 + Basis",
-      "target": "Head and mouth"
+      "label": "Walking overlaps",
+      "value": "0",
+      "target": "0"
     },
     {
-      "label": "Blink closure",
-      "value": "0.17 min scale",
-      "target": "\u2264 0.2"
+      "label": "Walking edge stretch",
+      "value": "1.4997\u00d7",
+      "target": "Match clear baseline"
     },
     {
-      "label": "Gaze range",
-      "value": "6.0\u00b0",
-      "target": "\u2264 20\u00b0"
+      "label": "Stress overlaps",
+      "value": "39",
+      "target": "Reduce below baseline"
     },
     {
-      "label": "Max shape delta",
-      "value": "42.1 mm",
-      "target": "Editable geometry"
+      "label": "Control / deform bones",
+      "value": "18 / 34",
+      "target": "Motion preserved"
     }
   ],
   "review_checks": [
     {
       "angle": "front",
+      "frame": 2,
+      "title": "Shoulders lowered",
+      "question": "Check the shoulder caps and armpit surface."
+    },
+    {
+      "angle": "front",
+      "frame": 3,
+      "title": "Shoulders raised",
+      "question": "Check pinching and intersections."
+    },
+    {
+      "angle": "quarter",
       "frame": 4,
-      "title": "Blink",
-      "question": "At half speed, do the eyes close and reopen smoothly?"
+      "title": "Elbows",
+      "question": "Check the inner elbow and outer elbow stretch."
     },
     {
-      "angle": "front",
-      "frame": 16,
-      "title": "Smile",
-      "question": "Does the smile read clearly without distorting the head?"
+      "angle": "quarter",
+      "frame": 5,
+      "title": "Twist",
+      "question": "Check forearm shape and volume."
     },
     {
-      "angle": "front",
-      "frame": 26,
-      "title": "Jaw and gaze",
-      "question": "Is the jaw opening and gaze shift readable, or distracting?"
-    },
-    {
-      "angle": "front",
-      "frame": 51,
-      "title": "Frown",
-      "question": "Does the mouth settle into a neutral or frown shape without pinching?"
+      "angle": "side",
+      "frame": 6,
+      "title": "Knee flexion",
+      "question": "Check knee folding."
     }
   ]
 }
