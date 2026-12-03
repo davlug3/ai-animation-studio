@@ -1,0 +1,915 @@
+{
+  "schema_version": 2,
+  "materials": [
+    {
+      "id": "wood",
+      "base_color": [
+        0.24,
+        0.105,
+        0.045
+      ],
+      "roughness": 0.36,
+      "metallic": 0,
+      "surface": {
+        "kind": "wood",
+        "scale": [
+          5,
+          80,
+          8
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "marble",
+      "base_color": [
+        0.68,
+        0.65,
+        0.59
+      ],
+      "roughness": 0.22,
+      "metallic": 0,
+      "surface": {
+        "kind": "marble",
+        "scale": [
+          2,
+          5,
+          2
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "stone",
+      "base_color": [
+        0.28,
+        0.25,
+        0.22
+      ],
+      "roughness": 0.76,
+      "metallic": 0,
+      "surface": {
+        "kind": "stone",
+        "scale": [
+          28,
+          28,
+          28
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "concrete",
+      "base_color": [
+        0.35,
+        0.34,
+        0.32
+      ],
+      "roughness": 0.85,
+      "metallic": 0,
+      "surface": {
+        "kind": "concrete",
+        "scale": [
+          55,
+          55,
+          55
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "plaster",
+      "base_color": [
+        0.68,
+        0.62,
+        0.51
+      ],
+      "roughness": 0.8,
+      "metallic": 0,
+      "surface": {
+        "kind": "plaster",
+        "scale": [
+          45,
+          45,
+          45
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "brick",
+      "base_color": [
+        0.4,
+        0.12,
+        0.055
+      ],
+      "roughness": 0.75,
+      "metallic": 0,
+      "surface": {
+        "kind": "brick",
+        "scale": [
+          12,
+          12,
+          12
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "tile",
+      "base_color": [
+        0.12,
+        0.26,
+        0.31
+      ],
+      "roughness": 0.22,
+      "metallic": 0,
+      "surface": {
+        "kind": "tile",
+        "scale": [
+          8,
+          8,
+          8
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "fabric",
+      "base_color": [
+        0.08,
+        0.22,
+        0.19
+      ],
+      "roughness": 0.85,
+      "metallic": 0,
+      "surface": {
+        "kind": "fabric",
+        "scale": [
+          130,
+          130,
+          130
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "leather",
+      "base_color": [
+        0.23,
+        0.07,
+        0.035
+      ],
+      "roughness": 0.42,
+      "metallic": 0,
+      "surface": {
+        "kind": "leather",
+        "scale": [
+          100,
+          100,
+          100
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "rubber",
+      "base_color": [
+        0.025,
+        0.025,
+        0.025
+      ],
+      "roughness": 0.78,
+      "metallic": 0,
+      "surface": {
+        "kind": "rubber",
+        "scale": [
+          150,
+          150,
+          150
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "brushed_metal",
+      "base_color": [
+        0.65,
+        0.68,
+        0.7
+      ],
+      "roughness": 0.28,
+      "metallic": 1,
+      "surface": {
+        "kind": "brushed_metal",
+        "scale": [
+          8,
+          220,
+          220
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "paint",
+      "base_color": [
+        0.18,
+        0.025,
+        0.035
+      ],
+      "roughness": 0.22,
+      "metallic": 0,
+      "surface": {
+        "kind": "paint",
+        "scale": [
+          100,
+          100,
+          100
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "ceramic",
+      "base_color": [
+        0.7,
+        0.6,
+        0.45
+      ],
+      "roughness": 0.2,
+      "metallic": 0,
+      "surface": {
+        "kind": "ceramic",
+        "scale": [
+          25,
+          25,
+          25
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "plastic",
+      "base_color": [
+        0.03,
+        0.18,
+        0.45
+      ],
+      "roughness": 0.3,
+      "metallic": 0,
+      "surface": {
+        "kind": "plastic",
+        "scale": [
+          90,
+          90,
+          90
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "glass",
+      "base_color": [
+        0.95,
+        0.98,
+        1
+      ],
+      "roughness": 0.04,
+      "metallic": 0,
+      "surface": {
+        "kind": "glass",
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.05,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.01
+      }
+    },
+    {
+      "id": "water",
+      "base_color": [
+        0.97,
+        0.99,
+        1
+      ],
+      "roughness": 0.025,
+      "metallic": 0,
+      "surface": {
+        "kind": "water",
+        "scale": [
+          12,
+          12,
+          12
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.05,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.01
+      }
+    },
+    {
+      "id": "skin",
+      "base_color": [
+        0.55,
+        0.26,
+        0.14
+      ],
+      "roughness": 0.48,
+      "metallic": 0,
+      "surface": {
+        "kind": "skin",
+        "scale": [
+          130,
+          130,
+          130
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "wax",
+      "base_color": [
+        0.85,
+        0.62,
+        0.31
+      ],
+      "roughness": 0.45,
+      "metallic": 0,
+      "surface": {
+        "kind": "wax",
+        "scale": [
+          18,
+          18,
+          18
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "emissive",
+      "base_color": [
+        1,
+        0.24,
+        0.045
+      ],
+      "roughness": 0.3,
+      "metallic": 0,
+      "surface": {
+        "kind": "emissive",
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "stage",
+      "base_color": [
+        0.13,
+        0.14,
+        0.15
+      ],
+      "metallic": 0,
+      "roughness": 0.72
+    }
+  ],
+  "assets": [
+    {
+      "id": "wood",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "marble",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "marble",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stone",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "stone",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "concrete",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "concrete",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "plaster",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "plaster",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "brick",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "brick",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tile",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "tile",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fabric",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "leather",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "leather",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rubber",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "brushed_metal",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "paint",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "paint",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ceramic",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "plastic",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "glass",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "water",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "skin",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wax",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "wax",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "emissive",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sample",
+          "primitive": "sphere",
+          "material": "emissive",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.38
+            ],
+            "scale": [
+              0.68,
+              0.68,
+              0.68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "base",
+          "primitive": "cube",
+          "material": "stage",
+          "transform": {
+            "location": [
+              0,
+              0,
+              -0.055
+            ],
+            "scale": [
+              7,
+              6,
+              0.11
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

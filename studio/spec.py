@@ -74,6 +74,9 @@ def load_v2(path):
     cat_path=safe_path(path.parent,d["asset_catalog"])
     cat=read(cat_path); schema_check(cat,"assets")
     materials=index(cat["materials"],"materials")
+    for material in materials.values():
+        if "maps" in material:
+            material["_map_paths"]={k:str(safe_path(cat_path.parent,v)) for k,v in material["maps"].items()}
     assets=index(cat["assets"],"assets")
     try:
         from .rig_spec import validate_rig

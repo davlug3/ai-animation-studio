@@ -1,0 +1,303 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    1280,
+    960
+  ],
+  "asset_catalog": "assets.json",
+  "render": {
+    "samples": 48,
+    "denoise": true
+  },
+  "scenes": [
+    {
+      "id": "samples",
+      "instances": [
+        {
+          "id": "wood",
+          "asset": "wood",
+          "transform": {
+            "location": [
+              -1.84,
+              1.3800000000000001,
+              0
+            ]
+          }
+        },
+        {
+          "id": "marble",
+          "asset": "marble",
+          "transform": {
+            "location": [
+              -0.92,
+              1.3800000000000001,
+              0
+            ]
+          }
+        },
+        {
+          "id": "stone",
+          "asset": "stone",
+          "transform": {
+            "location": [
+              0.0,
+              1.3800000000000001,
+              0
+            ]
+          }
+        },
+        {
+          "id": "concrete",
+          "asset": "concrete",
+          "transform": {
+            "location": [
+              0.92,
+              1.3800000000000001,
+              0
+            ]
+          }
+        },
+        {
+          "id": "plaster",
+          "asset": "plaster",
+          "transform": {
+            "location": [
+              1.84,
+              1.3800000000000001,
+              0
+            ]
+          }
+        },
+        {
+          "id": "brick",
+          "asset": "brick",
+          "transform": {
+            "location": [
+              -1.84,
+              0.46,
+              0
+            ]
+          }
+        },
+        {
+          "id": "tile",
+          "asset": "tile",
+          "transform": {
+            "location": [
+              -0.92,
+              0.46,
+              0
+            ]
+          }
+        },
+        {
+          "id": "fabric",
+          "asset": "fabric",
+          "transform": {
+            "location": [
+              0.0,
+              0.46,
+              0
+            ]
+          }
+        },
+        {
+          "id": "leather",
+          "asset": "leather",
+          "transform": {
+            "location": [
+              0.92,
+              0.46,
+              0
+            ]
+          }
+        },
+        {
+          "id": "rubber",
+          "asset": "rubber",
+          "transform": {
+            "location": [
+              1.84,
+              0.46,
+              0
+            ]
+          }
+        },
+        {
+          "id": "brushed_metal",
+          "asset": "brushed_metal",
+          "transform": {
+            "location": [
+              -1.84,
+              -0.46,
+              0
+            ]
+          }
+        },
+        {
+          "id": "paint",
+          "asset": "paint",
+          "transform": {
+            "location": [
+              -0.92,
+              -0.46,
+              0
+            ]
+          }
+        },
+        {
+          "id": "ceramic",
+          "asset": "ceramic",
+          "transform": {
+            "location": [
+              0.0,
+              -0.46,
+              0
+            ]
+          }
+        },
+        {
+          "id": "plastic",
+          "asset": "plastic",
+          "transform": {
+            "location": [
+              0.92,
+              -0.46,
+              0
+            ]
+          }
+        },
+        {
+          "id": "glass",
+          "asset": "glass",
+          "transform": {
+            "location": [
+              1.84,
+              -0.46,
+              0
+            ]
+          }
+        },
+        {
+          "id": "water",
+          "asset": "water",
+          "transform": {
+            "location": [
+              -1.84,
+              -1.3800000000000001,
+              0
+            ]
+          }
+        },
+        {
+          "id": "skin",
+          "asset": "skin",
+          "transform": {
+            "location": [
+              -0.92,
+              -1.3800000000000001,
+              0
+            ]
+          }
+        },
+        {
+          "id": "wax",
+          "asset": "wax",
+          "transform": {
+            "location": [
+              0.0,
+              -1.3800000000000001,
+              0
+            ]
+          }
+        },
+        {
+          "id": "emissive",
+          "asset": "emissive",
+          "transform": {
+            "location": [
+              0.92,
+              -1.3800000000000001,
+              0
+            ]
+          }
+        },
+        {
+          "id": "stage",
+          "asset": "stage",
+          "transform": {}
+        }
+      ],
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            -3,
+            -4,
+            6
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "power_w": 1600,
+          "size_m": 3,
+          "color": [
+            1,
+            0.9,
+            0.8
+          ]
+        },
+        {
+          "id": "rim",
+          "location": [
+            3,
+            3,
+            5
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "power_w": 1800,
+          "size_m": 3,
+          "color": [
+            0.8,
+            0.9,
+            1
+          ]
+        }
+      ],
+      "world_strength": 0.45
+    }
+  ],
+  "shots": [
+    {
+      "id": "gallery",
+      "scene": "samples",
+      "frames": 1,
+      "camera": {
+        "lens_mm": 44,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0,
+              -4.5,
+              7.8
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "animation": []
+    }
+  ]
+}

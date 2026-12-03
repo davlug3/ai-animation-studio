@@ -1,0 +1,1637 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    1280,
+    720
+  ],
+  "asset_catalog": "assets.json",
+  "render": {
+    "samples": 64,
+    "denoise": true
+  },
+  "scenes": [
+    {
+      "id": "workspace",
+      "instances": [
+        {
+          "id": "room",
+          "asset": "room",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "rug",
+          "asset": "rug",
+          "transform": {
+            "location": [
+              0,
+              0.25,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "desk",
+          "asset": "desk",
+          "transform": {
+            "location": [
+              0,
+              1.1,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "chair",
+          "asset": "chair",
+          "transform": {
+            "location": [
+              0,
+              0.2,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -12
+            ]
+          }
+        },
+        {
+          "id": "monitor",
+          "asset": "monitor",
+          "transform": {
+            "location": [
+              0,
+              1.31,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "keyboard",
+          "asset": "keyboard",
+          "transform": {
+            "location": [
+              -0.02,
+              0.9,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              6
+            ]
+          }
+        },
+        {
+          "id": "mouse",
+          "asset": "mouse",
+          "transform": {
+            "location": [
+              0.35,
+              0.88,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -15
+            ]
+          }
+        },
+        {
+          "id": "notebook",
+          "asset": "notebook",
+          "transform": {
+            "location": [
+              -0.63,
+              0.93,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -12
+            ]
+          }
+        },
+        {
+          "id": "lamp",
+          "asset": "lamp",
+          "transform": {
+            "location": [
+              -0.94,
+              1.36,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "coaster",
+          "asset": "coaster",
+          "transform": {
+            "location": [
+              0.64,
+              1.27,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "mug",
+          "asset": "mug",
+          "transform": {
+            "location": [
+              0.64,
+              1.27,
+              0.807
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -20
+            ]
+          }
+        },
+        {
+          "id": "water",
+          "asset": "tumbler",
+          "transform": {
+            "location": [
+              0.9,
+              1.31,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "weight",
+          "asset": "paperweight",
+          "transform": {
+            "location": [
+              -0.33,
+              1.38,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "candle",
+          "asset": "candle",
+          "transform": {
+            "location": [
+              0.86,
+              0.83,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "plant",
+          "asset": "plant",
+          "transform": {
+            "location": [
+              -1.0,
+              0.86,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "sheet",
+          "asset": "paper",
+          "transform": {
+            "location": [
+              0.62,
+              0.86,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              18
+            ]
+          }
+        },
+        {
+          "id": "shelf",
+          "asset": "shelf",
+          "transform": {
+            "location": [
+              1.92,
+              2.22,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "bust",
+          "asset": "bust",
+          "transform": {
+            "location": [
+              2.22,
+              2.2,
+              1.257
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "shelf_plant",
+          "asset": "plant",
+          "transform": {
+            "location": [
+              1.42,
+              2.2,
+              1.837
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "book0",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.35,
+              2.22,
+              0.098
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              2.23082877532614
+            ]
+          }
+        },
+        {
+          "id": "book1",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.57,
+              2.22,
+              0.098
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -7.599827916437329
+            ]
+          }
+        },
+        {
+          "id": "book2",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.79,
+              2.22,
+              0.098
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -3.599530906094092
+            ]
+          }
+        },
+        {
+          "id": "book3",
+          "asset": "book",
+          "transform": {
+            "location": [
+              2.0100000000000002,
+              2.22,
+              0.098
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -4.428628189618836
+            ]
+          }
+        },
+        {
+          "id": "book4",
+          "asset": "book",
+          "transform": {
+            "location": [
+              2.23,
+              2.22,
+              0.098
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              3.7835394266241984
+            ]
+          }
+        },
+        {
+          "id": "book5",
+          "asset": "book",
+          "transform": {
+            "location": [
+              2.45,
+              2.22,
+              0.098
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              2.827191798766581
+            ]
+          }
+        },
+        {
+          "id": "book6",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.35,
+              2.22,
+              0.6779999999999999
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              6.274873083277527
+            ]
+          }
+        },
+        {
+          "id": "book7",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.57,
+              2.22,
+              0.6779999999999999
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -6.608978677929342
+            ]
+          }
+        },
+        {
+          "id": "book8",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.79,
+              2.22,
+              0.6779999999999999
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -1.2492508850356732
+            ]
+          }
+        },
+        {
+          "id": "book9",
+          "asset": "book",
+          "transform": {
+            "location": [
+              2.0100000000000002,
+              2.22,
+              0.6779999999999999
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -7.5232444889908745
+            ]
+          }
+        },
+        {
+          "id": "book10",
+          "asset": "book",
+          "transform": {
+            "location": [
+              2.23,
+              2.22,
+              0.6779999999999999
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -4.501792403142346
+            ]
+          }
+        },
+        {
+          "id": "book11",
+          "asset": "book",
+          "transform": {
+            "location": [
+              2.45,
+              2.22,
+              0.6779999999999999
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0.0856846096537982
+            ]
+          }
+        },
+        {
+          "id": "book12",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.35,
+              2.22,
+              1.258
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -7.575424485058182
+            ]
+          }
+        },
+        {
+          "id": "book13",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.57,
+              2.22,
+              1.258
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -4.818597589013624
+            ]
+          }
+        },
+        {
+          "id": "book14",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.79,
+              2.22,
+              1.258
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              2.3981510044723713
+            ]
+          }
+        },
+        {
+          "id": "book15",
+          "asset": "book",
+          "transform": {
+            "location": [
+              2.0100000000000002,
+              2.22,
+              1.258
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0.7190636896514668
+            ]
+          }
+        },
+        {
+          "id": "book16",
+          "asset": "book",
+          "transform": {
+            "location": [
+              2.23,
+              2.22,
+              1.258
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -4.472950047348853
+            ]
+          }
+        },
+        {
+          "id": "book17",
+          "asset": "book",
+          "transform": {
+            "location": [
+              2.45,
+              2.22,
+              1.258
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              1.4282509420145395
+            ]
+          }
+        },
+        {
+          "id": "stack0",
+          "asset": "book",
+          "transform": {
+            "location": [
+              -0.45,
+              1.32,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              6.1886091335565325
+            ]
+          }
+        },
+        {
+          "id": "stack1",
+          "asset": "book",
+          "transform": {
+            "location": [
+              -0.45,
+              1.32,
+              0.8530000000000001
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -9.87002480643878
+            ]
+          }
+        },
+        {
+          "id": "stack2",
+          "asset": "book",
+          "transform": {
+            "location": [
+              -0.45,
+              1.32,
+              0.911
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              6.116385036656158
+            ]
+          }
+        },
+        {
+          "id": "art0",
+          "asset": "frame",
+          "transform": {
+            "location": [
+              -1.8,
+              2.35,
+              2.0237767273985874
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "art1",
+          "asset": "frame",
+          "transform": {
+            "location": [
+              -1.1800000000000002,
+              2.35,
+              1.980830061982159
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "art2",
+          "asset": "frame",
+          "transform": {
+            "location": [
+              -0.56,
+              2.35,
+              1.9586575399774138
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "phone",
+          "asset": "phone",
+          "transform": {
+            "location": [
+              0.47,
+              0.78,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -12
+            ]
+          }
+        },
+        {
+          "id": "drive",
+          "asset": "drive",
+          "transform": {
+            "location": [
+              0.42,
+              1.43,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              9
+            ]
+          }
+        },
+        {
+          "id": "hub",
+          "asset": "hub",
+          "transform": {
+            "location": [
+              0.4,
+              1.58,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "sticky_pad",
+          "asset": "sticky_pad",
+          "transform": {
+            "location": [
+              -0.36,
+              0.82,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -8
+            ]
+          }
+        },
+        {
+          "id": "pen1",
+          "asset": "pen",
+          "transform": {
+            "location": [
+              -0.62,
+              0.8,
+              0.83
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              15
+            ]
+          }
+        },
+        {
+          "id": "pen2",
+          "asset": "pen",
+          "transform": {
+            "location": [
+              -0.7,
+              1.1,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -32
+            ]
+          }
+        },
+        {
+          "id": "note1",
+          "asset": "note_yellow",
+          "transform": {
+            "location": [
+              -0.12,
+              0.72,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              18
+            ]
+          }
+        },
+        {
+          "id": "note2",
+          "asset": "note_pink",
+          "transform": {
+            "location": [
+              0.2,
+              1.54,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -5
+            ]
+          }
+        },
+        {
+          "id": "note3",
+          "asset": "note_yellow",
+          "transform": {
+            "location": [
+              0.25,
+              0.71,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -12
+            ]
+          }
+        },
+        {
+          "id": "cable1",
+          "asset": "cable_coil",
+          "transform": {
+            "location": [
+              0.77,
+              1.49,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              35
+            ]
+          }
+        },
+        {
+          "id": "paper2",
+          "asset": "paper",
+          "transform": {
+            "location": [
+              -0.77,
+              1.19,
+              0.795
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -13
+            ]
+          }
+        },
+        {
+          "id": "paper3",
+          "asset": "paper",
+          "transform": {
+            "location": [
+              0.1,
+              0.7,
+              0.797
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              28
+            ]
+          }
+        },
+        {
+          "id": "paper4",
+          "asset": "paper",
+          "transform": {
+            "location": [
+              0.63,
+              0.81,
+              0.798
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -18
+            ]
+          }
+        },
+        {
+          "id": "pen3",
+          "asset": "pen",
+          "transform": {
+            "location": [
+              0.69,
+              0.75,
+              0.801
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              38
+            ]
+          }
+        },
+        {
+          "id": "box1",
+          "asset": "box",
+          "transform": {
+            "location": [
+              1.45,
+              2.22,
+              1.84
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "box2",
+          "asset": "box",
+          "transform": {
+            "location": [
+              2.4,
+              2.22,
+              0.677
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "binder1",
+          "asset": "binder",
+          "transform": {
+            "location": [
+              2.46,
+              2.22,
+              1.257
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "binder2",
+          "asset": "binder",
+          "transform": {
+            "location": [
+              2.55,
+              2.22,
+              1.257
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "binder3",
+          "asset": "binder",
+          "transform": {
+            "location": [
+              2.37,
+              2.22,
+              1.257
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "shelf_mug",
+          "asset": "mug",
+          "transform": {
+            "location": [
+              1.82,
+              2.2,
+              1.837
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "shelf_candle",
+          "asset": "candle",
+          "transform": {
+            "location": [
+              2.39,
+              2.2,
+              1.837
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "trash",
+          "asset": "trash",
+          "transform": {
+            "location": [
+              -1.62,
+              0.79,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "bag",
+          "asset": "bag",
+          "transform": {
+            "location": [
+              1.36,
+              0.2,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -20
+            ]
+          }
+        },
+        {
+          "id": "floor_box",
+          "asset": "box",
+          "transform": {
+            "location": [
+              2.15,
+              -0.12,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              12
+            ]
+          }
+        },
+        {
+          "id": "floor_book1",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.72,
+              -0.41,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              24
+            ]
+          }
+        },
+        {
+          "id": "floor_book2",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.72,
+              -0.41,
+              0.058
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -6
+            ]
+          }
+        },
+        {
+          "id": "strip",
+          "asset": "power_strip",
+          "transform": {
+            "location": [
+              0.72,
+              1.77,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              5
+            ]
+          }
+        },
+        {
+          "id": "floor_cable",
+          "asset": "cable_coil",
+          "transform": {
+            "location": [
+              0.46,
+              1.64,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "board",
+          "asset": "board",
+          "transform": {
+            "location": [
+              -1.65,
+              2.28,
+              1.2
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "drawer",
+          "asset": "drawer",
+          "transform": {
+            "location": [
+              -1.58,
+              1.6,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "drawer_book",
+          "asset": "book",
+          "transform": {
+            "location": [
+              -1.59,
+              1.6,
+              0.64
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              8
+            ]
+          }
+        },
+        {
+          "id": "drawer_plant",
+          "asset": "plant",
+          "transform": {
+            "location": [
+              -1.7,
+              1.78,
+              0.64
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "trash_paper0",
+          "asset": "crumpled_paper",
+          "transform": {
+            "location": [
+              -1.58257184466865,
+              0.7826141250336168,
+              0.03
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              257.9466429548729
+            ]
+          }
+        },
+        {
+          "id": "trash_paper1",
+          "asset": "crumpled_paper",
+          "transform": {
+            "location": [
+              -1.564533648030305,
+              0.7610597385045177,
+              0.065
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              331.9094126485031
+            ]
+          }
+        },
+        {
+          "id": "trash_paper2",
+          "asset": "crumpled_paper",
+          "transform": {
+            "location": [
+              -1.658034139602839,
+              0.7810931848070978,
+              0.1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              262.07077452907447
+            ]
+          }
+        },
+        {
+          "id": "trash_paper3",
+          "asset": "crumpled_paper",
+          "transform": {
+            "location": [
+              -1.5671834661981805,
+              0.8078257887957687,
+              0.135
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              325.1749263661464
+            ]
+          }
+        },
+        {
+          "id": "trash_paper4",
+          "asset": "crumpled_paper",
+          "transform": {
+            "location": [
+              -1.6355845471352377,
+              0.7533503932483954,
+              0.17
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              308.3894180362813
+            ]
+          }
+        },
+        {
+          "id": "floor_paper0",
+          "asset": "crumpled_paper",
+          "transform": {
+            "location": [
+              -1.55,
+              0.45,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              52.68912465708055
+            ]
+          }
+        },
+        {
+          "id": "floor_paper1",
+          "asset": "crumpled_paper",
+          "transform": {
+            "location": [
+              1.32,
+              -0.31,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              329.9330512065568
+            ]
+          }
+        },
+        {
+          "id": "floor_paper2",
+          "asset": "crumpled_paper",
+          "transform": {
+            "location": [
+              -0.92,
+              -0.65,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              33.18070650158098
+            ]
+          }
+        },
+        {
+          "id": "floor_paper3",
+          "asset": "crumpled_paper",
+          "transform": {
+            "location": [
+              2.05,
+              0.45,
+              0
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              162.44291580491063
+            ]
+          }
+        },
+        {
+          "id": "topbook0",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.3,
+              2.22,
+              2.417
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0.9318107265499727
+            ]
+          }
+        },
+        {
+          "id": "topbook1",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.52,
+              2.22,
+              2.417
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              6.72710181520366
+            ]
+          }
+        },
+        {
+          "id": "topbook2",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.74,
+              2.22,
+              2.417
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              2.2026744177595674
+            ]
+          }
+        },
+        {
+          "id": "topbook3",
+          "asset": "book",
+          "transform": {
+            "location": [
+              1.96,
+              2.22,
+              2.417
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -6.024166010642409
+            ]
+          }
+        },
+        {
+          "id": "topbook4",
+          "asset": "book",
+          "transform": {
+            "location": [
+              2.18,
+              2.22,
+              2.417
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -7.583621796805462
+            ]
+          }
+        },
+        {
+          "id": "topbook5",
+          "asset": "book",
+          "transform": {
+            "location": [
+              2.4000000000000004,
+              2.22,
+              2.417
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              -9.10681847455278
+            ]
+          }
+        }
+      ],
+      "lights": [
+        {
+          "id": "hard_window",
+          "location": [
+            -3.7,
+            -0.35,
+            2.35
+          ],
+          "target": [
+            0.3,
+            1.15,
+            0.75
+          ],
+          "power_w": 1300,
+          "size_m": 0.48,
+          "color": [
+            1,
+            0.82,
+            0.62
+          ]
+        },
+        {
+          "id": "soft_window",
+          "location": [
+            -3.65,
+            0.35,
+            1.95
+          ],
+          "target": [
+            0,
+            1.15,
+            0.85
+          ],
+          "power_w": 210,
+          "size_m": 2.2,
+          "color": [
+            0.7,
+            0.82,
+            1
+          ]
+        },
+        {
+          "id": "soft_fill",
+          "location": [
+            1,
+            -2,
+            2.5
+          ],
+          "target": [
+            0,
+            1,
+            0.9
+          ],
+          "power_w": 70,
+          "size_m": 3,
+          "color": [
+            0.55,
+            0.68,
+            1
+          ]
+        },
+        {
+          "id": "desk_practical",
+          "location": [
+            -0.86,
+            1.36,
+            1.18
+          ],
+          "target": [
+            -0.55,
+            0.96,
+            0.8
+          ],
+          "power_w": 35,
+          "size_m": 0.1,
+          "color": [
+            1,
+            0.48,
+            0.22
+          ]
+        },
+        {
+          "id": "monitor_bounce",
+          "location": [
+            0,
+            1.22,
+            1.2
+          ],
+          "target": [
+            0,
+            0.65,
+            0.8
+          ],
+          "power_w": 7,
+          "size_m": 0.42,
+          "color": [
+            0.3,
+            0.65,
+            1
+          ]
+        }
+      ],
+      "world_strength": 0.045
+    }
+  ],
+  "shots": [
+    {
+      "id": "overview",
+      "scene": "workspace",
+      "frames": 1,
+      "camera": {
+        "lens_mm": 28,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              2.6,
+              -3.5,
+              1.85
+            ],
+            "target": [
+              0,
+              1.25,
+              1.1
+            ]
+          }
+        ]
+      },
+      "animation": []
+    },
+    {
+      "id": "desk_detail",
+      "scene": "workspace",
+      "frames": 1,
+      "camera": {
+        "lens_mm": 48,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              1.45,
+              -0.95,
+              1.65
+            ],
+            "target": [
+              0,
+              1.13,
+              1.02
+            ]
+          }
+        ]
+      },
+      "animation": []
+    },
+    {
+      "id": "shelf_detail",
+      "scene": "workspace",
+      "frames": 1,
+      "camera": {
+        "lens_mm": 55,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0.3,
+              -0.45,
+              1.65
+            ],
+            "target": [
+              1.85,
+              2.2,
+              1.35
+            ]
+          }
+        ]
+      },
+      "animation": []
+    }
+  ]
+}

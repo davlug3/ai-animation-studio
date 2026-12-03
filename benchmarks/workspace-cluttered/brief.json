@@ -1,0 +1,15 @@
+{
+  "prompt": "Create a lived-in cluttered workspace with every supported procedural material, warm daylight, computer, papers, bookshelves and desk accessories.",
+  "required_capabilities": [
+    "geometry.primitives",
+    "materials.procedural_surfaces",
+    "lighting.area",
+    "camera.perspective",
+    "render.cycles"
+  ],
+  "limitations": [
+    "Primitive-based modeled assets",
+    "Procedural approximations rather than scanned surfaces",
+    "Open front and ceiling for camera access"
+  ]
+}

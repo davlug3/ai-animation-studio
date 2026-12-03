@@ -23,14 +23,8 @@ def build(d, catalog, shot, path):
     scene.world.use_nodes=True
     spec=next(s for s in d["scenes"] if s["id"]==shot["scene"])
     scene.world.node_tree.nodes.get("Background").inputs["Strength"].default_value=spec.get("world_strength",.3)
-    materials={}
-    for item in catalog["materials"]:
-        m=bpy.data.materials.new(item["id"]); m.use_nodes=True
-        bs=m.node_tree.nodes.get("Principled BSDF")
-        bs.inputs["Base Color"].default_value=(*item["base_color"],1)
-        bs.inputs["Metallic"].default_value=item["metallic"]
-        bs.inputs["Roughness"].default_value=item["roughness"]
-        materials[item["id"]]=m
+    from materials import create_material
+    materials={item["id"]:create_material(item) for item in catalog["materials"]}
     assets={a["id"]:a for a in catalog["assets"]}
     objects={}
     rigs={}

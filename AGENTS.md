@@ -1,4 +1,12 @@
 # Production agent contract
+
+## Primary objective
+Create complete, editable Blender scenes and productions from natural-language instructions using a reusable, provider-independent execution framework. Character rigging, animation, materials, physics, cameras and rendering are independent capabilities, not separate project goals. Read [ROADMAP.md](ROADMAP.md) before choosing work. Prioritize diverse end-to-end scene benchmarks over perfection of any single asset. Preserve approved walking assets and specialist experiments.
+
+## Architecture and execution rules
+Separate AI planning from deterministic validation and Blender execution. Prefer declarative specifications, registered reusable capabilities, stable IDs and explicit units. Do not hardcode a new engine for each prompt. Report unsupported capabilities explicitly. Keep shell-only operation functional. Record dependencies, asset provenance, licenses and parameters. Clean checkout plus documented inputs must reproduce benchmarks; ignored outputs are caches, not authoritative inputs. Extend existing schemas incrementally with compatibility tests. Require actual scene outputs and rendered reviews, with visual approval separate from numerical checks.
+
+## Existing production rules
 Use real Blender geometry, rigs, materials, lighting, cameras and animation; never substitute generated video. Read the production specification and existing assets before editing. Preserve stable character and asset IDs across scenes. Research official Blender and dependency documentation before changing integrations. Separate story, shot planning, asset creation, animation, cinematography, audio and QA. Build reusable modules rather than per-film hardcoded engines. Validate all specs, render representative preview frames, inspect temporal motion and collisions, then approve final renders. Do not claim visual quality or GPU performance without measured evidence. Use local or Colab execution interchangeably; no Drive or paid API dependency in core. Preserve user files. Track asset licensing and voice consent. Never silently overwrite approved output. Use package managers for dependencies. Test before committing.
 
 ## Visual review handoff

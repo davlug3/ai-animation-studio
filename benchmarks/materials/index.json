@@ -1,0 +1,24 @@
+{
+  "columns": 5,
+  "materials": [
+    "wood",
+    "marble",
+    "stone",
+    "concrete",
+    "plaster",
+    "brick",
+    "tile",
+    "fabric",
+    "leather",
+    "rubber",
+    "brushed_metal",
+    "paint",
+    "ceramic",
+    "plastic",
+    "glass",
+    "water",
+    "skin",
+    "wax",
+    "emissive"
+  ]
+}

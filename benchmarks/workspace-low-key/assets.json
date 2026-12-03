@@ -1,0 +1,8412 @@
+{
+  "schema_version": 2,
+  "materials": [
+    {
+      "id": "wood",
+      "base_color": [
+        0.19,
+        0.085,
+        0.035
+      ],
+      "roughness": 0.36,
+      "metallic": 0,
+      "surface": {
+        "kind": "wood",
+        "scale": [
+          5,
+          80,
+          8
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "marble",
+      "base_color": [
+        0.68,
+        0.65,
+        0.59
+      ],
+      "roughness": 0.22,
+      "metallic": 0,
+      "surface": {
+        "kind": "marble",
+        "scale": [
+          2,
+          5,
+          2
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "stone",
+      "base_color": [
+        0.28,
+        0.25,
+        0.22
+      ],
+      "roughness": 0.76,
+      "metallic": 0,
+      "surface": {
+        "kind": "stone",
+        "scale": [
+          28,
+          28,
+          28
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "concrete",
+      "base_color": [
+        0.35,
+        0.34,
+        0.32
+      ],
+      "roughness": 0.85,
+      "metallic": 0,
+      "surface": {
+        "kind": "concrete",
+        "scale": [
+          55,
+          55,
+          55
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "plaster",
+      "base_color": [
+        0.65,
+        0.59,
+        0.49
+      ],
+      "roughness": 0.8,
+      "metallic": 0,
+      "surface": {
+        "kind": "plaster",
+        "scale": [
+          45,
+          45,
+          45
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "brick",
+      "base_color": [
+        0.4,
+        0.12,
+        0.055
+      ],
+      "roughness": 0.75,
+      "metallic": 0,
+      "surface": {
+        "kind": "brick",
+        "scale": [
+          12,
+          12,
+          12
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "tile",
+      "base_color": [
+        0.12,
+        0.26,
+        0.31
+      ],
+      "roughness": 0.22,
+      "metallic": 0,
+      "surface": {
+        "kind": "tile",
+        "scale": [
+          8,
+          8,
+          8
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "fabric",
+      "base_color": [
+        0.075,
+        0.15,
+        0.13
+      ],
+      "roughness": 0.85,
+      "metallic": 0,
+      "surface": {
+        "kind": "fabric",
+        "scale": [
+          130,
+          130,
+          130
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "leather",
+      "base_color": [
+        0.23,
+        0.07,
+        0.035
+      ],
+      "roughness": 0.42,
+      "metallic": 0,
+      "surface": {
+        "kind": "leather",
+        "scale": [
+          100,
+          100,
+          100
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "rubber",
+      "base_color": [
+        0.025,
+        0.025,
+        0.025
+      ],
+      "roughness": 0.78,
+      "metallic": 0,
+      "surface": {
+        "kind": "rubber",
+        "scale": [
+          150,
+          150,
+          150
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "brushed_metal",
+      "base_color": [
+        0.65,
+        0.68,
+        0.7
+      ],
+      "roughness": 0.28,
+      "metallic": 1,
+      "surface": {
+        "kind": "brushed_metal",
+        "scale": [
+          8,
+          220,
+          220
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "paint",
+      "base_color": [
+        0.045,
+        0.08,
+        0.085
+      ],
+      "roughness": 0.22,
+      "metallic": 0,
+      "surface": {
+        "kind": "paint",
+        "scale": [
+          100,
+          100,
+          100
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "ceramic",
+      "base_color": [
+        0.8,
+        0.75,
+        0.61
+      ],
+      "roughness": 0.2,
+      "metallic": 0,
+      "surface": {
+        "kind": "ceramic",
+        "scale": [
+          25,
+          25,
+          25
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "plastic",
+      "base_color": [
+        0.035,
+        0.04,
+        0.05
+      ],
+      "roughness": 0.3,
+      "metallic": 0,
+      "surface": {
+        "kind": "plastic",
+        "scale": [
+          90,
+          90,
+          90
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "glass",
+      "base_color": [
+        0.95,
+        0.98,
+        1
+      ],
+      "roughness": 0.04,
+      "metallic": 0,
+      "surface": {
+        "kind": "glass",
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.05,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.01
+      }
+    },
+    {
+      "id": "water",
+      "base_color": [
+        0.97,
+        0.99,
+        1
+      ],
+      "roughness": 0.025,
+      "metallic": 0,
+      "surface": {
+        "kind": "water",
+        "scale": [
+          12,
+          12,
+          12
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.05,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.01
+      }
+    },
+    {
+      "id": "skin",
+      "base_color": [
+        0.55,
+        0.26,
+        0.14
+      ],
+      "roughness": 0.48,
+      "metallic": 0,
+      "surface": {
+        "kind": "skin",
+        "scale": [
+          130,
+          130,
+          130
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "wax",
+      "base_color": [
+        0.85,
+        0.62,
+        0.31
+      ],
+      "roughness": 0.45,
+      "metallic": 0,
+      "surface": {
+        "kind": "wax",
+        "scale": [
+          18,
+          18,
+          18
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05
+      }
+    },
+    {
+      "id": "emissive",
+      "base_color": [
+        0.09,
+        0.31,
+        0.42
+      ],
+      "roughness": 0.3,
+      "metallic": 0,
+      "surface": {
+        "kind": "emissive",
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "contrast": 0.35,
+        "bump_strength": 0.2,
+        "bump_distance_m": 0.0008,
+        "roughness_variation": 0.05,
+        "emission_strength": 2.2
+      }
+    },
+    {
+      "id": "paper",
+      "base_color": [
+        0.76,
+        0.72,
+        0.62
+      ],
+      "metallic": 0,
+      "roughness": 0.5
+    },
+    {
+      "id": "ink",
+      "base_color": [
+        0.025,
+        0.04,
+        0.05
+      ],
+      "metallic": 0,
+      "roughness": 0.5
+    },
+    {
+      "id": "leaf",
+      "base_color": [
+        0.06,
+        0.22,
+        0.045
+      ],
+      "metallic": 0,
+      "roughness": 0.5
+    },
+    {
+      "id": "soil",
+      "base_color": [
+        0.065,
+        0.035,
+        0.02
+      ],
+      "metallic": 0,
+      "roughness": 0.5
+    },
+    {
+      "id": "keycap",
+      "base_color": [
+        0.18,
+        0.19,
+        0.2
+      ],
+      "metallic": 0,
+      "roughness": 0.5
+    },
+    {
+      "id": "screen_line",
+      "base_color": [
+        0.22,
+        0.58,
+        0.47
+      ],
+      "metallic": 0,
+      "roughness": 0.5
+    },
+    {
+      "id": "brass",
+      "base_color": [
+        0.48,
+        0.29,
+        0.1
+      ],
+      "metallic": 0.8,
+      "roughness": 0.5
+    },
+    {
+      "id": "sticky_yellow",
+      "base_color": [
+        0.76,
+        0.55,
+        0.12
+      ],
+      "metallic": 0,
+      "roughness": 0.78
+    },
+    {
+      "id": "sticky_pink",
+      "base_color": [
+        0.55,
+        0.18,
+        0.19
+      ],
+      "metallic": 0,
+      "roughness": 0.78
+    },
+    {
+      "id": "cardboard",
+      "base_color": [
+        0.29,
+        0.17,
+        0.075
+      ],
+      "metallic": 0,
+      "roughness": 0.78
+    },
+    {
+      "id": "blue_cover",
+      "base_color": [
+        0.025,
+        0.085,
+        0.19
+      ],
+      "metallic": 0,
+      "roughness": 0.78
+    },
+    {
+      "id": "red_cover",
+      "base_color": [
+        0.24,
+        0.035,
+        0.02
+      ],
+      "metallic": 0,
+      "roughness": 0.78
+    },
+    {
+      "id": "dark_cloth",
+      "base_color": [
+        0.045,
+        0.05,
+        0.065
+      ],
+      "metallic": 0,
+      "roughness": 0.78
+    },
+    {
+      "id": "cork",
+      "base_color": [
+        0.3,
+        0.17,
+        0.07
+      ],
+      "metallic": 0,
+      "roughness": 0.78
+    }
+  ],
+  "assets": [
+    {
+      "id": "room",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "floor",
+          "primitive": "cube",
+          "material": "concrete",
+          "transform": {
+            "location": [
+              0,
+              0,
+              -0.09
+            ],
+            "scale": [
+              6,
+              5,
+              0.18
+            ]
+          }
+        },
+        {
+          "id": "back",
+          "primitive": "cube",
+          "material": "plaster",
+          "transform": {
+            "location": [
+              0,
+              2.5,
+              1.5
+            ],
+            "scale": [
+              6,
+              0.16,
+              3
+            ]
+          }
+        },
+        {
+          "id": "right",
+          "primitive": "cube",
+          "material": "paint",
+          "transform": {
+            "location": [
+              3,
+              0,
+              1.5
+            ],
+            "scale": [
+              0.16,
+              5,
+              3
+            ]
+          }
+        },
+        {
+          "id": "left_bottom",
+          "primitive": "cube",
+          "material": "plaster",
+          "transform": {
+            "location": [
+              -3,
+              0,
+              0.48
+            ],
+            "scale": [
+              0.16,
+              5,
+              0.96
+            ]
+          }
+        },
+        {
+          "id": "left_top",
+          "primitive": "cube",
+          "material": "plaster",
+          "transform": {
+            "location": [
+              -3,
+              0,
+              2.72
+            ],
+            "scale": [
+              0.16,
+              5,
+              0.56
+            ]
+          }
+        },
+        {
+          "id": "left_front",
+          "primitive": "cube",
+          "material": "plaster",
+          "transform": {
+            "location": [
+              -3,
+              -1.9,
+              1.7
+            ],
+            "scale": [
+              0.16,
+              1.2,
+              1.48
+            ]
+          }
+        },
+        {
+          "id": "left_back",
+          "primitive": "cube",
+          "material": "plaster",
+          "transform": {
+            "location": [
+              -3,
+              1.9,
+              1.7
+            ],
+            "scale": [
+              0.16,
+              1.2,
+              1.48
+            ]
+          }
+        },
+        {
+          "id": "glass",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -3,
+              0,
+              1.7
+            ],
+            "scale": [
+              0.018,
+              2.6,
+              1.48
+            ]
+          }
+        },
+        {
+          "id": "sill",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              -2.87,
+              0,
+              0.98
+            ],
+            "scale": [
+              0.38,
+              2.7,
+              0.07
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "mullion",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              -2.96,
+              0,
+              1.7
+            ],
+            "scale": [
+              0.09,
+              0.07,
+              1.48
+            ]
+          }
+        },
+        {
+          "id": "header",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              -2.96,
+              0,
+              2.42
+            ],
+            "scale": [
+              0.09,
+              2.65,
+              0.08
+            ]
+          }
+        },
+        {
+          "id": "skirting",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              2.38,
+              0.075
+            ],
+            "scale": [
+              5.84,
+              0.07,
+              0.15
+            ]
+          }
+        },
+        {
+          "id": "brick_panel",
+          "primitive": "cube",
+          "material": "brick",
+          "transform": {
+            "location": [
+              -1.65,
+              2.39,
+              1.65
+            ],
+            "scale": [
+              2.2,
+              0.08,
+              2.35
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "tile_panel",
+          "primitive": "cube",
+          "material": "tile",
+          "transform": {
+            "location": [
+              2.0,
+              2.38,
+              1.03
+            ],
+            "scale": [
+              1.5,
+              0.04,
+              0.75
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "top",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.76
+            ],
+            "scale": [
+              2.4,
+              0.85,
+              0.07
+            ]
+          },
+          "bevel": 0.018
+        },
+        {
+          "id": "leg0",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -1.1,
+              -0.34,
+              0.36
+            ],
+            "scale": [
+              0.06,
+              0.06,
+              0.72
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "leg1",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -1.1,
+              0.34,
+              0.36
+            ],
+            "scale": [
+              0.06,
+              0.06,
+              0.72
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "leg2",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              1.1,
+              -0.34,
+              0.36
+            ],
+            "scale": [
+              0.06,
+              0.06,
+              0.72
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "leg3",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              1.1,
+              0.34,
+              0.36
+            ],
+            "scale": [
+              0.06,
+              0.06,
+              0.72
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "brace",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0,
+              0.33,
+              0.55
+            ],
+            "scale": [
+              2.2,
+              0.05,
+              0.06
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "chair",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "seat",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.49
+            ],
+            "scale": [
+              0.52,
+              0.52,
+              0.13
+            ]
+          },
+          "bevel": 0.06
+        },
+        {
+          "id": "back",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0,
+              -0.24,
+              0.88
+            ],
+            "scale": [
+              0.51,
+              0.13,
+              0.55
+            ]
+          },
+          "bevel": 0.06
+        },
+        {
+          "id": "post",
+          "primitive": "cylinder",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.25
+            ],
+            "scale": [
+              0.07,
+              0.07,
+              0.4
+            ]
+          }
+        },
+        {
+          "id": "spoke0",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0.16,
+              0.0,
+              0.07
+            ],
+            "scale": [
+              0.36,
+              0.05,
+              0.04
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "spoke1",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0.049442719099991594,
+              0.15216904260722458,
+              0.07
+            ],
+            "scale": [
+              0.36,
+              0.05,
+              0.04
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              72
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "spoke2",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              -0.12944271909999158,
+              0.09404564036679572,
+              0.07
+            ],
+            "scale": [
+              0.36,
+              0.05,
+              0.04
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              144
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "spoke3",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              -0.1294427190999916,
+              -0.09404564036679569,
+              0.07
+            ],
+            "scale": [
+              0.36,
+              0.05,
+              0.04
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              216
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "spoke4",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0.04944271909999156,
+              -0.15216904260722458,
+              0.07
+            ],
+            "scale": [
+              0.36,
+              0.05,
+              0.04
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              288
+            ]
+          },
+          "bevel": 0.01
+        }
+      ]
+    },
+    {
+      "id": "monitor",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.43
+            ],
+            "scale": [
+              0.73,
+              0.075,
+              0.44
+            ]
+          },
+          "bevel": 0.018
+        },
+        {
+          "id": "screen",
+          "primitive": "cube",
+          "material": "emissive",
+          "transform": {
+            "location": [
+              0,
+              -0.041,
+              0.43
+            ],
+            "scale": [
+              0.68,
+              0.012,
+              0.385
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "stand",
+          "primitive": "cylinder",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0,
+              0.04,
+              0.17
+            ],
+            "scale": [
+              0.065,
+              0.065,
+              0.29
+            ]
+          }
+        },
+        {
+          "id": "base",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0,
+              0.02,
+              0.015
+            ],
+            "scale": [
+              0.27,
+              0.2,
+              0.03
+            ]
+          },
+          "bevel": 0.012
+        },
+        {
+          "id": "line0",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.11163439209252697,
+              -0.05,
+              0.29
+            ],
+            "scale": [
+              0.11425182838785339,
+              0.005,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "line1",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.13349824089785284,
+              -0.05,
+              0.314
+            ],
+            "scale": [
+              0.1479458254852999,
+              0.005,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "line2",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.10581172715015925,
+              -0.05,
+              0.33799999999999997
+            ],
+            "scale": [
+              0.22503891286189495,
+              0.005,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "line3",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.09646922593770926,
+              -0.05,
+              0.362
+            ],
+            "scale": [
+              0.12477960154700075,
+              0.005,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "line4",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.12468469081888377,
+              -0.05,
+              0.386
+            ],
+            "scale": [
+              0.11506552730447196,
+              0.005,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "line5",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.1368817215117838,
+              -0.05,
+              0.41
+            ],
+            "scale": [
+              0.19591039897757162,
+              0.005,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "line6",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.14840784181896818,
+              -0.05,
+              0.434
+            ],
+            "scale": [
+              0.14380240061673025,
+              0.005,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "line7",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.1110069337332286,
+              -0.05,
+              0.45799999999999996
+            ],
+            "scale": [
+              0.20264005170254684,
+              0.005,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "line8",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.1367735626775582,
+              -0.05,
+              0.482
+            ],
+            "scale": [
+              0.2101751662589045,
+              0.005,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "line9",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.1014341725993304,
+              -0.05,
+              0.506
+            ],
+            "scale": [
+              0.11110478914527037,
+              0.005,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "line10",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.10165084489003152,
+              -0.05,
+              0.53
+            ],
+            "scale": [
+              0.22868369714799858,
+              0.005,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "line11",
+          "primitive": "cube",
+          "material": "screen_line",
+          "transform": {
+            "location": [
+              -0.12958496900892047,
+              -0.05,
+              0.554
+            ],
+            "scale": [
+              0.13643151496800288,
+              0.005,
+              0.008
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "base",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.014
+            ],
+            "scale": [
+              0.45,
+              0.17,
+              0.028
+            ]
+          },
+          "bevel": 0.008
+        },
+        {
+          "id": "key_0_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.189,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_0_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.189,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_0_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.189,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_0_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.189,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_0_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.189,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_1_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.162,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_1_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.162,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_1_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.162,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_1_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.162,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_1_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.162,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_2_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.135,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_2_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.135,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_2_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.135,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_2_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.135,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_2_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.135,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_3_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.108,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_3_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.108,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_3_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.108,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_3_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.108,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_3_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.108,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_4_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.081,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_4_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.081,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_4_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.081,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_4_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.081,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_4_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.081,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_5_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.054,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_5_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.054,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_5_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.054,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_5_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.054,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_5_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.054,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_6_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.027,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_6_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.027,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_6_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.027,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_6_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.027,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_6_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              -0.027,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_7_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.0,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_7_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.0,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_7_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.0,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_7_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.0,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_7_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.0,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_8_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.027,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_8_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.027,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_8_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.027,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_8_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.027,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_8_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.027,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_9_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.054,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_9_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.054,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_9_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.054,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_9_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.054,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_9_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.054,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_10_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.081,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_10_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.081,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_10_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.081,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_10_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.081,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_10_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.081,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_11_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.108,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_11_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.108,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_11_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.108,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_11_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.108,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_11_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.108,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_12_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.135,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_12_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.135,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_12_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.135,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_12_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.135,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_12_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.135,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_13_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.162,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_13_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.162,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_13_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.162,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_13_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.162,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_13_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.162,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_14_0",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.189,
+              -0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_14_1",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.189,
+              -0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_14_2",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.189,
+              0.0,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_14_3",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.189,
+              0.029,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "key_14_4",
+          "primitive": "cube",
+          "material": "keycap",
+          "transform": {
+            "location": [
+              0.189,
+              0.058,
+              0.033
+            ],
+            "scale": [
+              0.023,
+              0.024,
+              0.012
+            ]
+          },
+          "bevel": 0.003
+        }
+      ]
+    },
+    {
+      "id": "mouse",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "sphere",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.025
+            ],
+            "scale": [
+              0.066,
+              0.108,
+              0.05
+            ]
+          }
+        },
+        {
+          "id": "wheel",
+          "primitive": "sphere",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0,
+              0.02,
+              0.047
+            ],
+            "scale": [
+              0.014,
+              0.024,
+              0.014
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notebook",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "pages",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.012
+            ],
+            "scale": [
+              0.19,
+              0.25,
+              0.024
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "cover",
+          "primitive": "cube",
+          "material": "leather",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.027
+            ],
+            "scale": [
+              0.202,
+              0.262,
+              0.007
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "bottom",
+          "primitive": "cube",
+          "material": "leather",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.004
+            ],
+            "scale": [
+              0.202,
+              0.262,
+              0.007
+            ]
+          },
+          "bevel": 0.003
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "pages",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.025
+            ],
+            "scale": [
+              0.185,
+              0.245,
+              0.045
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "cover",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.051
+            ],
+            "scale": [
+              0.2,
+              0.26,
+              0.008
+            ]
+          },
+          "bevel": 0.004
+        },
+        {
+          "id": "bottom",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.004
+            ],
+            "scale": [
+              0.2,
+              0.26,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "spine",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              -0.096,
+              0,
+              0.027
+            ],
+            "scale": [
+              0.012,
+              0.26,
+              0.05
+            ]
+          },
+          "bevel": 0.003
+        }
+      ]
+    },
+    {
+      "id": "shelf",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "board0",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.07
+            ],
+            "scale": [
+              1.6,
+              0.32,
+              0.055
+            ]
+          },
+          "bevel": 0.008
+        },
+        {
+          "id": "board1",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.65
+            ],
+            "scale": [
+              1.6,
+              0.32,
+              0.055
+            ]
+          },
+          "bevel": 0.008
+        },
+        {
+          "id": "board2",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              1.23
+            ],
+            "scale": [
+              1.6,
+              0.32,
+              0.055
+            ]
+          },
+          "bevel": 0.008
+        },
+        {
+          "id": "board3",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              1.81
+            ],
+            "scale": [
+              1.6,
+              0.32,
+              0.055
+            ]
+          },
+          "bevel": 0.008
+        },
+        {
+          "id": "board4",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              2.39
+            ],
+            "scale": [
+              1.6,
+              0.32,
+              0.055
+            ]
+          },
+          "bevel": 0.008
+        },
+        {
+          "id": "side0",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              -0.79,
+              0,
+              1.23
+            ],
+            "scale": [
+              0.06,
+              0.32,
+              2.46
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "side1",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0.79,
+              0,
+              1.23
+            ],
+            "scale": [
+              0.06,
+              0.32,
+              2.46
+            ]
+          },
+          "bevel": 0.005
+        }
+      ]
+    },
+    {
+      "id": "mug",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "bottom",
+          "primitive": "cylinder",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.007
+            ],
+            "scale": [
+              0.088,
+              0.088,
+              0.014
+            ]
+          }
+        },
+        {
+          "id": "wall0",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.039,
+              0.0,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall1",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.038250625935725986,
+              0.007608522558629002,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              11.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall2",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.036031301767940185,
+              0.0149246538622385,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              22.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall3",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.03242731487979927,
+              0.021667239087764485,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              33.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall4",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.027577164466275356,
+              0.02757716446627535,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              45.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall5",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.021667239087764488,
+              0.03242731487979927,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              56.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall6",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.014924653862238504,
+              0.036031301767940185,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              67.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall7",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.0076085225586290045,
+              0.038250625935725986,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              78.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall8",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              2.388061258337339e-18,
+              0.039,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              90.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall9",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.007608522558628999,
+              0.038250625935725986,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              101.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall10",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.014924653862238499,
+              0.036031301767940185,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              112.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall11",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.021667239087764478,
+              0.032427314879799274,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              123.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall12",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.02757716446627535,
+              0.027577164466275356,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              135.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall13",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.03242731487979927,
+              0.021667239087764485,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              146.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall14",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.036031301767940185,
+              0.014924653862238506,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              157.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall15",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.038250625935725986,
+              0.007608522558629016,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              168.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall16",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.039,
+              4.776122516674678e-18,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              180.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall17",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.038250625935725986,
+              -0.007608522558629006,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              191.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall18",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.036031301767940185,
+              -0.014924653862238497,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              202.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall19",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.032427314879799274,
+              -0.021667239087764478,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              213.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall20",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.02757716446627536,
+              -0.02757716446627535,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              225.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall21",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.021667239087764485,
+              -0.03242731487979927,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              236.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall22",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.014924653862238523,
+              -0.03603130176794017,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              247.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall23",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -0.0076085225586290176,
+              -0.03825062593572598,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              258.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall24",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              -7.164183775012016e-18,
+              -0.039,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              270.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall25",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.007608522558629004,
+              -0.038250625935725986,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              281.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall26",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.01492465386223851,
+              -0.03603130176794018,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              292.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall27",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.02166723908776447,
+              -0.032427314879799274,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              303.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall28",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.027577164466275346,
+              -0.02757716446627536,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              315.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall29",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.03242731487979927,
+              -0.021667239087764485,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              326.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall30",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.03603130176794017,
+              -0.014924653862238525,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              337.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall31",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.03825062593572598,
+              -0.00760852255862902,
+              0.0475
+            ],
+            "scale": [
+              0.01,
+              0.009019999999999999,
+              0.095
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              348.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "coffee",
+          "primitive": "cylinder",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.078
+            ],
+            "scale": [
+              0.07,
+              0.07,
+              0.004
+            ]
+          }
+        },
+        {
+          "id": "handle_top",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.049,
+              0,
+              0.072
+            ],
+            "scale": [
+              0.032,
+              0.014,
+              0.016
+            ]
+          },
+          "bevel": 0.006
+        },
+        {
+          "id": "handle_side",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.064,
+              0,
+              0.05
+            ],
+            "scale": [
+              0.014,
+              0.014,
+              0.048
+            ]
+          },
+          "bevel": 0.006
+        },
+        {
+          "id": "handle_bottom",
+          "primitive": "cube",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0.049,
+              0,
+              0.028
+            ],
+            "scale": [
+              0.032,
+              0.014,
+              0.016
+            ]
+          },
+          "bevel": 0.006
+        }
+      ]
+    },
+    {
+      "id": "tumbler",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "bottom",
+          "primitive": "cylinder",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.007
+            ],
+            "scale": [
+              0.08,
+              0.08,
+              0.014
+            ]
+          }
+        },
+        {
+          "id": "wall0",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.035,
+              0.0,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall1",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.03432748481411307,
+              0.006828161270564489,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              11.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall2",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.03233578363789504,
+              0.013393920132778143,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              22.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall3",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.029101436430589087,
+              0.019444958155686077,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              33.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall4",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.024748737341529166,
+              0.024748737341529162,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              45.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall5",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.01944495815568608,
+              0.029101436430589087,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              56.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall6",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.013393920132778146,
+              0.03233578363789504,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              67.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall7",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.006828161270564492,
+              0.03432748481411307,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              78.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall8",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              2.1431318985078684e-18,
+              0.035,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              90.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall9",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.006828161270564488,
+              0.03432748481411307,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              101.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall10",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.013393920132778141,
+              0.03233578363789504,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              112.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall11",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.01944495815568607,
+              0.029101436430589094,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              123.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall12",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.024748737341529162,
+              0.024748737341529166,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              135.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall13",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.02910143643058909,
+              0.019444958155686077,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              146.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall14",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.03233578363789504,
+              0.013393920132778148,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              157.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall15",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.03432748481411307,
+              0.006828161270564502,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              168.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall16",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.035,
+              4.286263797015737e-18,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              180.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall17",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.03432748481411307,
+              -0.006828161270564493,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              191.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall18",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.03233578363789504,
+              -0.01339392013277814,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              202.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall19",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.029101436430589094,
+              -0.01944495815568607,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              213.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall20",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.024748737341529173,
+              -0.024748737341529162,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              225.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall21",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.019444958155686077,
+              -0.029101436430589087,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              236.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall22",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.013393920132778164,
+              -0.03233578363789503,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              247.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall23",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -0.006828161270564504,
+              -0.03432748481411307,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              258.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall24",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              -6.429395695523605e-18,
+              -0.035,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              270.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall25",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.006828161270564491,
+              -0.03432748481411307,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              281.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall26",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.013393920132778151,
+              -0.032335783637895035,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              292.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall27",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.019444958155686067,
+              -0.029101436430589094,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              303.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall28",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.02474873734152916,
+              -0.024748737341529173,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              315.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall29",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.029101436430589087,
+              -0.019444958155686077,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              326.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall30",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.03233578363789503,
+              -0.013393920132778165,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              337.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "wall31",
+          "primitive": "cube",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.03432748481411307,
+              -0.006828161270564506,
+              0.07
+            ],
+            "scale": [
+              0.01,
+              0.008199999999999999,
+              0.14
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              348.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "water",
+          "primitive": "cylinder",
+          "material": "water",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.045
+            ],
+            "scale": [
+              0.068,
+              0.068,
+              0.08
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lamp",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "base",
+          "primitive": "cylinder",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.018
+            ],
+            "scale": [
+              0.17,
+              0.17,
+              0.036
+            ]
+          }
+        },
+        {
+          "id": "stem",
+          "primitive": "cylinder",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.26
+            ],
+            "scale": [
+              0.025,
+              0.025,
+              0.48
+            ]
+          }
+        },
+        {
+          "id": "shade",
+          "primitive": "cylinder",
+          "material": "paint",
+          "transform": {
+            "location": [
+              0.08,
+              0,
+              0.49
+            ],
+            "scale": [
+              0.21,
+              0.21,
+              0.13
+            ]
+          },
+          "bevel": 0.025
+        },
+        {
+          "id": "bulb",
+          "primitive": "sphere",
+          "material": "emissive",
+          "transform": {
+            "location": [
+              0.08,
+              0,
+              0.415
+            ],
+            "scale": [
+              0.065,
+              0.065,
+              0.035
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "plant",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "pot",
+          "primitive": "cylinder",
+          "material": "ceramic",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.065
+            ],
+            "scale": [
+              0.14,
+              0.14,
+              0.13
+            ]
+          },
+          "bevel": 0.008
+        },
+        {
+          "id": "soil",
+          "primitive": "cylinder",
+          "material": "soil",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.134
+            ],
+            "scale": [
+              0.125,
+              0.125,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "leaf0",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              0.07,
+              0.0,
+              0.30529343794274594
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              0
+            ]
+          }
+        },
+        {
+          "id": "leaf1",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              0.037821161410769785,
+              0.05890296893655276,
+              0.23702539996238897
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              57
+            ]
+          }
+        },
+        {
+          "id": "leaf2",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              -0.02913027855829997,
+              0.06365081987779772,
+              0.21020204277181628
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              114
+            ]
+          }
+        },
+        {
+          "id": "leaf3",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              -0.06929947476203119,
+              0.009878400564190705,
+              0.21063880145168104
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              171
+            ]
+          }
+        },
+        {
+          "id": "leaf4",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              -0.04575505346045284,
+              -0.05297617467155498,
+              0.2932243802982206
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              228
+            ]
+          }
+        },
+        {
+          "id": "leaf5",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              0.01985635298242584,
+              -0.0671246992264197,
+              0.266409863450358
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              285
+            ]
+          }
+        },
+        {
+          "id": "leaf6",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              0.06721192006552562,
+              -0.019559084873924812,
+              0.28878411006018184
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              342
+            ]
+          }
+        },
+        {
+          "id": "leaf7",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              0.05277315780403133,
+              0.04598906191031524,
+              0.28027049653631997
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              399
+            ]
+          }
+        },
+        {
+          "id": "leaf8",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              -0.010185002366602948,
+              0.06925507726363674,
+              0.2589850900600171
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              456
+            ]
+          }
+        },
+        {
+          "id": "leaf9",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              -0.0637791183319274,
+              0.028848293966922966,
+              0.30704273403773075
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              513
+            ]
+          }
+        },
+        {
+          "id": "leaf10",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              -0.05873500703535168,
+              -0.038081477762255886,
+              0.2416387814929189
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              570
+            ]
+          }
+        },
+        {
+          "id": "leaf11",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              0.000309798859163555,
+              -0.06999931445854925,
+              0.260724469440055
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              627
+            ]
+          }
+        },
+        {
+          "id": "leaf12",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              0.05906977711127445,
+              -0.03756010426003045,
+              0.29123451306782944
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              684
+            ]
+          }
+        },
+        {
+          "id": "leaf13",
+          "primitive": "sphere",
+          "material": "leaf",
+          "transform": {
+            "location": [
+              0.06352127470151374,
+              0.029411692577864867,
+              0.2680371727600671
+            ],
+            "scale": [
+              0.055,
+              0.15,
+              0.018
+            ],
+            "rotation_deg": [
+              25,
+              45,
+              741
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "candle",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "wax",
+          "primitive": "cylinder",
+          "material": "wax",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.045
+            ],
+            "scale": [
+              0.065,
+              0.065,
+              0.09
+            ]
+          }
+        },
+        {
+          "id": "wick",
+          "primitive": "cylinder",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.095
+            ],
+            "scale": [
+              0.006,
+              0.006,
+              0.018
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "coaster",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "disc",
+          "primitive": "cylinder",
+          "material": "marble",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.006
+            ],
+            "scale": [
+              0.12,
+              0.12,
+              0.012
+            ]
+          },
+          "bevel": 0.002
+        }
+      ]
+    },
+    {
+      "id": "paperweight",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "rock",
+          "primitive": "sphere",
+          "material": "stone",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.025
+            ],
+            "scale": [
+              0.085,
+              0.07,
+              0.05
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bust",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "base",
+          "primitive": "cube",
+          "material": "brass",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.025
+            ],
+            "scale": [
+              0.15,
+              0.12,
+              0.05
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "shoulders",
+          "primitive": "sphere",
+          "material": "skin",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.1
+            ],
+            "scale": [
+              0.17,
+              0.1,
+              0.12
+            ]
+          }
+        },
+        {
+          "id": "neck",
+          "primitive": "cylinder",
+          "material": "skin",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.18
+            ],
+            "scale": [
+              0.05,
+              0.05,
+              0.13
+            ]
+          }
+        },
+        {
+          "id": "head",
+          "primitive": "sphere",
+          "material": "skin",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.28
+            ],
+            "scale": [
+              0.115,
+              0.1,
+              0.15
+            ]
+          }
+        },
+        {
+          "id": "nose",
+          "primitive": "sphere",
+          "material": "skin",
+          "transform": {
+            "location": [
+              0,
+              -0.048,
+              0.28
+            ],
+            "scale": [
+              0.025,
+              0.03,
+              0.045
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "paper",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sheet",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.001
+            ],
+            "scale": [
+              0.21,
+              0.297,
+              0.002
+            ]
+          }
+        },
+        {
+          "id": "text0",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              -0.1,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "text1",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              -0.083,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "text2",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              -0.066,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "text3",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              -0.049,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "text4",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              -0.032,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "text5",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              -0.015,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "text6",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              0.0020000000000000018,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "text7",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              0.019000000000000003,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "text8",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              0.036000000000000004,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "text9",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              0.05300000000000002,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "text10",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              0.07,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "text11",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              0.087,
+              0.0025
+            ],
+            "scale": [
+              0.14,
+              0.002,
+              0.001
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rug",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "rug",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.012
+            ],
+            "scale": [
+              3.2,
+              2.5,
+              0.024
+            ]
+          },
+          "bevel": 0.01
+        }
+      ]
+    },
+    {
+      "id": "frame",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "border",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.48,
+              0.04,
+              0.64
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "print",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0,
+              -0.025,
+              0
+            ],
+            "scale": [
+              0.43,
+              0.014,
+              0.59
+            ]
+          }
+        },
+        {
+          "id": "art",
+          "primitive": "cube",
+          "material": "paint",
+          "transform": {
+            "location": [
+              0.03,
+              -0.035,
+              0.04
+            ],
+            "scale": [
+              0.26,
+              0.008,
+              0.32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pen",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "shaft",
+          "primitive": "cylinder",
+          "material": "blue_cover",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.004
+            ],
+            "scale": [
+              0.145,
+              0.009,
+              0.009
+            ],
+            "rotation_deg": [
+              0,
+              90,
+              0
+            ]
+          }
+        },
+        {
+          "id": "tip",
+          "primitive": "cylinder",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.076,
+              0,
+              0.004
+            ],
+            "scale": [
+              0.012,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              90,
+              0
+            ]
+          }
+        },
+        {
+          "id": "cap",
+          "primitive": "cylinder",
+          "material": "ink",
+          "transform": {
+            "location": [
+              -0.06,
+              0,
+              0.005
+            ],
+            "scale": [
+              0.04,
+              0.011,
+              0.011
+            ],
+            "rotation_deg": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "case",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.006
+            ],
+            "scale": [
+              0.075,
+              0.15,
+              0.012
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "screen",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.013
+            ],
+            "scale": [
+              0.066,
+              0.137,
+              0.002
+            ]
+          },
+          "bevel": 0.004
+        },
+        {
+          "id": "camera",
+          "primitive": "cylinder",
+          "material": "glass",
+          "transform": {
+            "location": [
+              0.023,
+              0.058,
+              0.014
+            ],
+            "scale": [
+              0.01,
+              0.01,
+              0.003
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "case",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.012
+            ],
+            "scale": [
+              0.08,
+              0.115,
+              0.024
+            ]
+          },
+          "bevel": 0.008
+        },
+        {
+          "id": "end",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0,
+              0.056,
+              0.012
+            ],
+            "scale": [
+              0.08,
+              0.006,
+              0.02
+            ]
+          }
+        },
+        {
+          "id": "led",
+          "primitive": "cube",
+          "material": "emissive",
+          "transform": {
+            "location": [
+              0.022,
+              -0.035,
+              0.025
+            ],
+            "scale": [
+              0.006,
+              0.008,
+              0.002
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "hub",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "case",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.015
+            ],
+            "scale": [
+              0.16,
+              0.04,
+              0.03
+            ]
+          },
+          "bevel": 0.004
+        },
+        {
+          "id": "port0",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              -0.055,
+              -0.021,
+              0.016
+            ],
+            "scale": [
+              0.021,
+              0.003,
+              0.012
+            ]
+          }
+        },
+        {
+          "id": "port1",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              -0.018000000000000002,
+              -0.021,
+              0.016
+            ],
+            "scale": [
+              0.021,
+              0.003,
+              0.012
+            ]
+          }
+        },
+        {
+          "id": "port2",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0.018999999999999996,
+              -0.021,
+              0.016
+            ],
+            "scale": [
+              0.021,
+              0.003,
+              0.012
+            ]
+          }
+        },
+        {
+          "id": "port3",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0.05599999999999999,
+              -0.021,
+              0.016
+            ],
+            "scale": [
+              0.021,
+              0.003,
+              0.012
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sticky_pad",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "pad",
+          "primitive": "cube",
+          "material": "sticky_yellow",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.005
+            ],
+            "scale": [
+              0.075,
+              0.075,
+              0.01
+            ]
+          },
+          "bevel": 0.001
+        }
+      ]
+    },
+    {
+      "id": "note_yellow",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sheet",
+          "primitive": "cube",
+          "material": "sticky_yellow",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.001
+            ],
+            "scale": [
+              0.08,
+              0.08,
+              0.002
+            ]
+          }
+        },
+        {
+          "id": "mark1",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              0.012,
+              0.0025
+            ],
+            "scale": [
+              0.045,
+              0.002,
+              0.001
+            ]
+          }
+        },
+        {
+          "id": "mark2",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              -0.008,
+              -0.009,
+              0.0025
+            ],
+            "scale": [
+              0.03,
+              0.002,
+              0.001
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "note_pink",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "sheet",
+          "primitive": "cube",
+          "material": "sticky_pink",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.001
+            ],
+            "scale": [
+              0.08,
+              0.08,
+              0.002
+            ]
+          }
+        },
+        {
+          "id": "mark",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              0.012,
+              0.0025
+            ],
+            "scale": [
+              0.048,
+              0.002,
+              0.001
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "box",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "cardboard",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.12
+            ],
+            "scale": [
+              0.35,
+              0.26,
+              0.24
+            ]
+          },
+          "bevel": 0.008
+        },
+        {
+          "id": "lid",
+          "primitive": "cube",
+          "material": "cardboard",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.245
+            ],
+            "scale": [
+              0.365,
+              0.275,
+              0.018
+            ]
+          },
+          "bevel": 0.006
+        },
+        {
+          "id": "label",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0,
+              -0.133,
+              0.15
+            ],
+            "scale": [
+              0.13,
+              0.003,
+              0.07
+            ]
+          }
+        },
+        {
+          "id": "handle",
+          "primitive": "cube",
+          "material": "ink",
+          "transform": {
+            "location": [
+              0,
+              -0.135,
+              0.2
+            ],
+            "scale": [
+              0.085,
+              0.005,
+              0.018
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "binder",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "pages",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.15
+            ],
+            "scale": [
+              0.075,
+              0.25,
+              0.3
+            ]
+          },
+          "bevel": 0.003
+        },
+        {
+          "id": "left",
+          "primitive": "cube",
+          "material": "blue_cover",
+          "transform": {
+            "location": [
+              -0.04,
+              0,
+              0.15
+            ],
+            "scale": [
+              0.008,
+              0.27,
+              0.31
+            ]
+          }
+        },
+        {
+          "id": "right",
+          "primitive": "cube",
+          "material": "blue_cover",
+          "transform": {
+            "location": [
+              0.04,
+              0,
+              0.15
+            ],
+            "scale": [
+              0.008,
+              0.27,
+              0.31
+            ]
+          }
+        },
+        {
+          "id": "spine",
+          "primitive": "cube",
+          "material": "blue_cover",
+          "transform": {
+            "location": [
+              0,
+              -0.135,
+              0.15
+            ],
+            "scale": [
+              0.085,
+              0.016,
+              0.31
+            ]
+          }
+        },
+        {
+          "id": "label",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0,
+              -0.145,
+              0.19
+            ],
+            "scale": [
+              0.05,
+              0.004,
+              0.12
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "trash",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "base",
+          "primitive": "cylinder",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.009
+            ],
+            "scale": [
+              0.25,
+              0.25,
+              0.018
+            ]
+          }
+        },
+        {
+          "id": "slat0",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.122,
+              0.0,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat1",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.11784295080726633,
+              0.03157592350250753,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              15
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat2",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.10565509926170152,
+              0.06099999999999999,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              30
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat3",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.0862670273047588,
+              0.08626702730475878,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              45
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat4",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.06100000000000001,
+              0.10565509926170151,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              60
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat5",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.03157592350250753,
+              0.11784295080726633,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat6",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              7.470345474798855e-18,
+              0.122,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              90
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat7",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -0.031575923502507514,
+              0.11784295080726633,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              105
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat8",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -0.06099999999999997,
+              0.10565509926170152,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              120
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat9",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -0.08626702730475878,
+              0.0862670273047588,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              135
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat10",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -0.10565509926170152,
+              0.06099999999999999,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              150
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat11",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -0.11784295080726631,
+              0.03157592350250756,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              165
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat12",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -0.122,
+              1.494069094959771e-17,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              180
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat13",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -0.11784295080726633,
+              -0.031575923502507534,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              195
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat14",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -0.10565509926170154,
+              -0.060999999999999964,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              210
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat15",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -0.08626702730475884,
+              -0.08626702730475874,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              225
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat16",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -0.061000000000000054,
+              -0.10565509926170148,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              240
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat17",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -0.031575923502507514,
+              -0.11784295080726633,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              255
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat18",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              -2.241103642439656e-17,
+              -0.122,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              270
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat19",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.03157592350250747,
+              -0.11784295080726634,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              285
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat20",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.06100000000000001,
+              -0.10565509926170151,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              300
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat21",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.08626702730475877,
+              -0.08626702730475881,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              315
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat22",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.10565509926170148,
+              -0.061000000000000054,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              330
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "slat23",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0.11784295080726631,
+              -0.03157592350250763,
+              0.17
+            ],
+            "scale": [
+              0.012,
+              0.034,
+              0.33
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              345
+            ]
+          },
+          "bevel": 0.002
+        }
+      ]
+    },
+    {
+      "id": "crumpled_paper",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "fold0",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              -0.026661608052522587,
+              0.00017610286618754273,
+              0.03181921324487291
+            ],
+            "scale": [
+              0.06,
+              0.045,
+              0.025
+            ],
+            "rotation_deg": [
+              32.400052888434786,
+              -35.762683454373615,
+              40.191220202038316
+            ]
+          }
+        },
+        {
+          "id": "fold1",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0.007072145666956062,
+              0.003959131534718323,
+              0.03915108132704614
+            ],
+            "scale": [
+              0.06,
+              0.045,
+              0.025
+            ],
+            "rotation_deg": [
+              4.303030936540331,
+              20.748509316828333,
+              138.26075813444547
+            ]
+          }
+        },
+        {
+          "id": "fold2",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0.01757181707110326,
+              0.006056459254597496,
+              0.024478220142934028
+            ],
+            "scale": [
+              0.06,
+              0.045,
+              0.025
+            ],
+            "rotation_deg": [
+              10.278385261186429,
+              -35.0337110768883,
+              147.01704351342684
+            ]
+          }
+        },
+        {
+          "id": "fold3",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              -0.0035241617202444522,
+              0.022033388185258636,
+              0.036499807821495395
+            ],
+            "scale": [
+              0.06,
+              0.045,
+              0.025
+            ],
+            "rotation_deg": [
+              16.145004840798535,
+              -26.0797804910722,
+              45.27235867514023
+            ]
+          }
+        },
+        {
+          "id": "fold4",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0.03359386436584326,
+              0.0300522108745912,
+              0.039738669329593336
+            ],
+            "scale": [
+              0.06,
+              0.045,
+              0.025
+            ],
+            "rotation_deg": [
+              44.969051160941206,
+              1.222879196662987,
+              13.737582193018161
+            ]
+          }
+        },
+        {
+          "id": "fold5",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              -0.011172379953588937,
+              0.00402153758454718,
+              0.025887290610114126
+            ],
+            "scale": [
+              0.06,
+              0.045,
+              0.025
+            ],
+            "rotation_deg": [
+              -3.8296981701258446,
+              33.88273289823199,
+              126.71559742804439
+            ]
+          }
+        },
+        {
+          "id": "fold6",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0.005419635114296592,
+              -0.03326824889074565,
+              0.03719328301369253
+            ],
+            "scale": [
+              0.06,
+              0.045,
+              0.025
+            ],
+            "rotation_deg": [
+              -12.281199086483369,
+              -7.000425322640112,
+              71.7791987983463
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bag",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "dark_cloth",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.24
+            ],
+            "scale": [
+              0.34,
+              0.19,
+              0.46
+            ]
+          },
+          "bevel": 0.07
+        },
+        {
+          "id": "pocket",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0,
+              -0.1,
+              0.17
+            ],
+            "scale": [
+              0.27,
+              0.08,
+              0.24
+            ]
+          },
+          "bevel": 0.035
+        },
+        {
+          "id": "zip",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0,
+              -0.145,
+              0.26
+            ],
+            "scale": [
+              0.22,
+              0.008,
+              0.008
+            ]
+          }
+        },
+        {
+          "id": "handle",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.47
+            ],
+            "scale": [
+              0.1,
+              0.035,
+              0.045
+            ]
+          },
+          "bevel": 0.012
+        }
+      ]
+    },
+    {
+      "id": "cable_coil",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "seg0",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.065,
+              0.0,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              90.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg1",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.06375104322620997,
+              0.012680870931048336,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              101.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg2",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.06005216961323364,
+              0.024874423103730836,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              112.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg3",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.05404552479966544,
+              0.036112065146274144,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              123.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg4",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.04596194077712559,
+              0.045961940777125586,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              135.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg5",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.03611206514627415,
+              0.05404552479966544,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              146.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg6",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.02487442310373084,
+              0.06005216961323364,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              157.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg7",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.012680870931048341,
+              0.06375104322620997,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              168.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg8",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              3.980102097228898e-18,
+              0.065,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              180.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg9",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.012680870931048333,
+              0.06375104322620997,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              191.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg10",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.024874423103730833,
+              0.06005216961323364,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              202.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg11",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.03611206514627413,
+              0.054045524799665456,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              213.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg12",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.045961940777125586,
+              0.04596194077712559,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              225.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg13",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.05404552479966545,
+              0.036112065146274144,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              236.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg14",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.06005216961323364,
+              0.024874423103730843,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              247.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg15",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.06375104322620997,
+              0.01268087093104836,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              258.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg16",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.065,
+              7.960204194457797e-18,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              270.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg17",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.06375104322620997,
+              -0.012680870931048343,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              281.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg18",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.06005216961323365,
+              -0.02487442310373083,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              292.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg19",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.054045524799665456,
+              -0.03611206514627413,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              303.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg20",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.0459619407771256,
+              -0.045961940777125586,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              315.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg21",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.036112065146274144,
+              -0.05404552479966544,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              326.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg22",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.024874423103730874,
+              -0.060052169613233626,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              337.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg23",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.012680870931048364,
+              -0.06375104322620997,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              348.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg24",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -1.1940306291686694e-17,
+              -0.065,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              360.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg25",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.01268087093104834,
+              -0.06375104322620997,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              371.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg26",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.02487442310373085,
+              -0.06005216961323363,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              382.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg27",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.036112065146274124,
+              -0.054045524799665456,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              393.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg28",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.04596194077712558,
+              -0.0459619407771256,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              405.0
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg29",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.05404552479966544,
+              -0.036112065146274144,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              416.25
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg30",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.060052169613233626,
+              -0.024874423103730878,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              427.5
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "seg31",
+          "primitive": "cube",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.06375104322620997,
+              -0.012680870931048367,
+              0.008
+            ],
+            "scale": [
+              0.018,
+              0.006,
+              0.006
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              438.75
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "plug",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0.09,
+              0.01,
+              0.01
+            ],
+            "scale": [
+              0.045,
+              0.016,
+              0.02
+            ]
+          },
+          "bevel": 0.004
+        }
+      ]
+    },
+    {
+      "id": "power_strip",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "plastic",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.025
+            ],
+            "scale": [
+              0.28,
+              0.065,
+              0.05
+            ]
+          },
+          "bevel": 0.009
+        },
+        {
+          "id": "socket0",
+          "primitive": "cylinder",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.095,
+              0,
+              0.051
+            ],
+            "scale": [
+              0.035,
+              0.035,
+              0.004
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "socket1",
+          "primitive": "cylinder",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              -0.032,
+              0,
+              0.051
+            ],
+            "scale": [
+              0.035,
+              0.035,
+              0.004
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "socket2",
+          "primitive": "cylinder",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.031,
+              0,
+              0.051
+            ],
+            "scale": [
+              0.035,
+              0.035,
+              0.004
+            ]
+          },
+          "bevel": 0.002
+        },
+        {
+          "id": "socket3",
+          "primitive": "cylinder",
+          "material": "rubber",
+          "transform": {
+            "location": [
+              0.094,
+              0,
+              0.051
+            ],
+            "scale": [
+              0.035,
+              0.035,
+              0.004
+            ]
+          },
+          "bevel": 0.002
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "panel",
+          "primitive": "cube",
+          "material": "cork",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.12,
+              0.055,
+              0.72
+            ]
+          }
+        },
+        {
+          "id": "top",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.36
+            ],
+            "scale": [
+              1.18,
+              0.065,
+              0.035
+            ]
+          }
+        },
+        {
+          "id": "bottom",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              -0.36
+            ],
+            "scale": [
+              1.18,
+              0.065,
+              0.035
+            ]
+          }
+        },
+        {
+          "id": "left",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              -0.57,
+              0,
+              0
+            ],
+            "scale": [
+              0.035,
+              0.065,
+              0.72
+            ]
+          }
+        },
+        {
+          "id": "right",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0.57,
+              0,
+              0
+            ],
+            "scale": [
+              0.035,
+              0.065,
+              0.72
+            ]
+          }
+        },
+        {
+          "id": "note0",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              0.0771460346803376,
+              -0.035,
+              -0.0008033563870404326
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              -2.3858138307669776,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note1",
+          "primitive": "cube",
+          "material": "sticky_yellow",
+          "transform": {
+            "location": [
+              0.272294323706121,
+              -0.035,
+              0.1907124634987557
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              -3.2592506607163827,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note2",
+          "primitive": "cube",
+          "material": "sticky_pink",
+          "transform": {
+            "location": [
+              0.022187442576729333,
+              -0.035,
+              0.1791284085689664
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              13.639459844175207,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note3",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              -0.01872903062660647,
+              -0.035,
+              0.009353362163082024
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              2.4165196954071178,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note4",
+          "primitive": "cube",
+          "material": "sticky_pink",
+          "transform": {
+            "location": [
+              0.2392436907894832,
+              -0.035,
+              0.16542874384985568
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              0.7429294316350585,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note5",
+          "primitive": "cube",
+          "material": "sticky_yellow",
+          "transform": {
+            "location": [
+              0.15343474814533248,
+              -0.035,
+              0.11299991431535061
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              -0.9587096828430788,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note6",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              -0.016098196835253153,
+              -0.035,
+              -0.14095782040203397
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              4.053456235100583,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note7",
+          "primitive": "cube",
+          "material": "sticky_pink",
+          "transform": {
+            "location": [
+              -0.03888328889852133,
+              -0.035,
+              -0.015908861074208358
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              -7.967792615939128,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note8",
+          "primitive": "cube",
+          "material": "sticky_pink",
+          "transform": {
+            "location": [
+              -0.08812771437482142,
+              -0.035,
+              0.25907296985362605
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              9.593664085117108,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note9",
+          "primitive": "cube",
+          "material": "sticky_yellow",
+          "transform": {
+            "location": [
+              0.0017096514142393437,
+              -0.035,
+              -0.01097568885575953
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              -2.141861390463987,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note10",
+          "primitive": "cube",
+          "material": "paper",
+          "transform": {
+            "location": [
+              -0.18506327011691187,
+              -0.035,
+              -0.12010131355506198
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              -11.205000005807232,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note11",
+          "primitive": "cube",
+          "material": "sticky_pink",
+          "transform": {
+            "location": [
+              0.34383752075989454,
+              -0.035,
+              0.23954903035073183
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              13.662646648768789,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note12",
+          "primitive": "cube",
+          "material": "sticky_pink",
+          "transform": {
+            "location": [
+              -0.12605772220076067,
+              -0.035,
+              -0.15608446497278314
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              -0.461787589393591,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note13",
+          "primitive": "cube",
+          "material": "sticky_yellow",
+          "transform": {
+            "location": [
+              0.010140103027470426,
+              -0.035,
+              0.1696102253982552
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              1.8508161697143386,
+              0
+            ]
+          }
+        },
+        {
+          "id": "note14",
+          "primitive": "cube",
+          "material": "sticky_yellow",
+          "transform": {
+            "location": [
+              0.36653959997190494,
+              -0.035,
+              0.17232951962080567
+            ],
+            "scale": [
+              0.12,
+              0.008,
+              0.13
+            ],
+            "rotation_deg": [
+              0,
+              -1.3550214965792442,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "drawer",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "case",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.32
+            ],
+            "scale": [
+              0.42,
+              0.58,
+              0.64
+            ]
+          },
+          "bevel": 0.012
+        },
+        {
+          "id": "front0",
+          "primitive": "cube",
+          "material": "paint",
+          "transform": {
+            "location": [
+              0,
+              -0.299,
+              0.12
+            ],
+            "scale": [
+              0.39,
+              0.035,
+              0.18
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "front1",
+          "primitive": "cube",
+          "material": "paint",
+          "transform": {
+            "location": [
+              0,
+              -0.299,
+              0.32
+            ],
+            "scale": [
+              0.39,
+              0.035,
+              0.18
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "front2",
+          "primitive": "cube",
+          "material": "paint",
+          "transform": {
+            "location": [
+              0,
+              -0.299,
+              0.52
+            ],
+            "scale": [
+              0.39,
+              0.035,
+              0.18
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "handle0",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0,
+              -0.326,
+              0.12
+            ],
+            "scale": [
+              0.13,
+              0.025,
+              0.025
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "handle1",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0,
+              -0.326,
+              0.32
+            ],
+            "scale": [
+              0.13,
+              0.025,
+              0.025
+            ]
+          },
+          "bevel": 0.005
+        },
+        {
+          "id": "handle2",
+          "primitive": "cube",
+          "material": "brushed_metal",
+          "transform": {
+            "location": [
+              0,
+              -0.326,
+              0.52
+            ],
+            "scale": [
+              0.13,
+              0.025,
+              0.025
+            ]
+          },
+          "bevel": 0.005
+        }
+      ]
+    }
+  ]
+}

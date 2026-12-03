@@ -1,0 +1,32 @@
+"""Machine-readable authoring contract for the supported v2 execution path."""
+import json
+from pathlib import Path
+
+CAPABILITIES = {
+    "geometry.primitives": {"status":"supported","values":["cube","sphere","cylinder"]},
+    "geometry.hierarchy": {"status":"supported"},
+    "assets.blend_collection": {"status":"supported","limitations":["Collection-level instancing; internal rig targets unavailable"]},
+    "materials.principled": {"status":"supported","fields":["base_color","metallic","roughness"]},
+    "lighting.area": {"status":"supported"},
+    "lighting.world_strength": {"status":"supported"},
+    "camera.perspective": {"status":"supported"},
+    "animation.transforms": {"status":"supported"},
+    "animation.rig_clips": {"status":"supported"},
+    "render.cycles": {"status":"supported","devices":["CPU","CUDA","OPTIX"]},
+    "materials.procedural_surfaces": {"status":"supported","values":['wood', 'fabric', 'plaster', 'glass', 'stone', 'marble', 'concrete', 'brick', 'tile', 'leather', 'rubber', 'brushed_metal', 'paint', 'ceramic', 'water', 'skin', 'wax', 'plastic', 'emissive']},
+    "materials.pbr_textures": {"status":"supported","maps":["base_color","roughness","metallic","normal","height"],"limitations":["UV maps required","Height uses bump, not geometric displacement"]},
+    "environment.terrain": {"status":"planned"},
+    "physics.simulation": {"status":"planned"},
+    "director.prompt_compiler": {"status":"planned"},
+}
+def describe():
+    root=Path(__file__).with_name("schemas")
+    return {"schema_version":2,"units":{"length":"metre","rotation":"degree","up_axis":"Z"},"capabilities":CAPABILITIES,"schemas":{n:json.loads((root/(n+".schema.json")).read_text()) for n in ("production","assets")}}
+
+def require_capabilities(names):
+    for name in names:
+        if CAPABILITIES.get(name,{}).get("status")!="supported":
+            raise ValueError("Unsupported capability: "+name)
+
+if __name__=="__main__":
+    print(json.dumps(describe(),indent=2))

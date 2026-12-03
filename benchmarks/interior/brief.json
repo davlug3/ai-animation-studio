@@ -1,0 +1,17 @@
+{
+  "prompt": "Create a cinematic furnished reading lounge with a green sofa, timber coffee table, books, warm plaster walls, a floor lamp, framed artwork, and warm side-window light. Use a wide establishing shot.",
+  "required_capabilities": [
+    "geometry.primitives",
+    "geometry.hierarchy",
+    "materials.principled",
+    "lighting.area",
+    "camera.perspective",
+    "render.cycles"
+  ],
+  "limitations": [
+    "Primitive-based furniture",
+    "Open window without glass",
+    "No procedural wood grain or fabric texture",
+    "Externally authored specification, not an automatic prompt compiler"
+  ]
+}

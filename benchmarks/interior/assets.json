@@ -1,0 +1,691 @@
+{
+  "schema_version": 2,
+  "materials": [
+    {
+      "id": "plaster",
+      "base_color": [
+        0.53,
+        0.45,
+        0.34
+      ],
+      "metallic": 0,
+      "roughness": 0.88,
+      "surface": {
+        "kind": "plaster",
+        "scale": [
+          38,
+          38,
+          38
+        ],
+        "contrast": 0.09,
+        "bump_strength": 0.18,
+        "bump_distance_m": 0.0015
+      }
+    },
+    {
+      "id": "wood",
+      "base_color": [
+        0.18,
+        0.075,
+        0.028
+      ],
+      "metallic": 0,
+      "roughness": 0.38,
+      "surface": {
+        "kind": "wood",
+        "scale": [
+          6,
+          90,
+          12
+        ],
+        "contrast": 0.5,
+        "bump_strength": 0.22,
+        "bump_distance_m": 0.0007
+      }
+    },
+    {
+      "id": "fabric",
+      "base_color": [
+        0.1,
+        0.23,
+        0.2
+      ],
+      "metallic": 0,
+      "roughness": 0.85,
+      "surface": {
+        "kind": "fabric",
+        "scale": [
+          180,
+          180,
+          180
+        ],
+        "contrast": 0.17,
+        "bump_strength": 0.18,
+        "bump_distance_m": 0.0004
+      }
+    },
+    {
+      "id": "metal",
+      "base_color": [
+        0.09,
+        0.09,
+        0.08
+      ],
+      "metallic": 0.8,
+      "roughness": 0.32
+    },
+    {
+      "id": "cream",
+      "base_color": [
+        0.76,
+        0.66,
+        0.48
+      ],
+      "metallic": 0,
+      "roughness": 0.85
+    },
+    {
+      "id": "rug",
+      "base_color": [
+        0.25,
+        0.12,
+        0.07
+      ],
+      "metallic": 0,
+      "roughness": 0.92,
+      "surface": {
+        "kind": "fabric",
+        "scale": [
+          110,
+          110,
+          110
+        ],
+        "contrast": 0.3,
+        "bump_distance_m": 0.001
+      }
+    },
+    {
+      "id": "dark",
+      "base_color": [
+        0.025,
+        0.035,
+        0.035
+      ],
+      "metallic": 0,
+      "roughness": 0.65
+    }
+  ],
+  "assets": [
+    {
+      "id": "room",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "floor",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              -0.08
+            ],
+            "scale": [
+              7,
+              6,
+              0.16
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "back",
+          "primitive": "cube",
+          "material": "plaster",
+          "transform": {
+            "location": [
+              0,
+              3,
+              1.6
+            ],
+            "scale": [
+              7,
+              0.16,
+              3.2
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "left_lower",
+          "primitive": "cube",
+          "material": "plaster",
+          "transform": {
+            "location": [
+              -3.5,
+              0,
+              0.45
+            ],
+            "scale": [
+              0.16,
+              6,
+              0.9
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "left_upper",
+          "primitive": "cube",
+          "material": "plaster",
+          "transform": {
+            "location": [
+              -3.5,
+              0,
+              2.85
+            ],
+            "scale": [
+              0.16,
+              6,
+              0.7
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "left_front",
+          "primitive": "cube",
+          "material": "plaster",
+          "transform": {
+            "location": [
+              -3.5,
+              -2.45,
+              1.65
+            ],
+            "scale": [
+              0.16,
+              1.1,
+              1.5
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "left_back",
+          "primitive": "cube",
+          "material": "plaster",
+          "transform": {
+            "location": [
+              -3.5,
+              2.45,
+              1.65
+            ],
+            "scale": [
+              0.16,
+              1.1,
+              1.5
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "window_post",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              -3.42,
+              0,
+              1.65
+            ],
+            "scale": [
+              0.12,
+              0.07,
+              1.5
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "window_sill",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              -3.4,
+              0,
+              0.92
+            ],
+            "scale": [
+              0.36,
+              3.8,
+              0.09
+            ]
+          },
+          "bevel": 0.01
+        }
+      ]
+    },
+    {
+      "id": "sofa",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "base",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.26
+            ],
+            "scale": [
+              2.65,
+              0.93,
+              0.34
+            ]
+          },
+          "bevel": 0.09
+        },
+        {
+          "id": "back",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0,
+              0.37,
+              0.76
+            ],
+            "scale": [
+              2.65,
+              0.23,
+              0.8
+            ]
+          },
+          "bevel": 0.1
+        },
+        {
+          "id": "seat0",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              -0.79,
+              -0.06,
+              0.49
+            ],
+            "scale": [
+              0.78,
+              0.75,
+              0.22
+            ]
+          },
+          "bevel": 0.09
+        },
+        {
+          "id": "seat1",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0,
+              -0.06,
+              0.49
+            ],
+            "scale": [
+              0.78,
+              0.75,
+              0.22
+            ]
+          },
+          "bevel": 0.09
+        },
+        {
+          "id": "seat2",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0.79,
+              -0.06,
+              0.49
+            ],
+            "scale": [
+              0.78,
+              0.75,
+              0.22
+            ]
+          },
+          "bevel": 0.09
+        },
+        {
+          "id": "arm0",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              -1.28,
+              0,
+              0.62
+            ],
+            "scale": [
+              0.22,
+              0.95,
+              0.55
+            ]
+          },
+          "bevel": 0.09
+        },
+        {
+          "id": "arm1",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              1.28,
+              0,
+              0.62
+            ],
+            "scale": [
+              0.22,
+              0.95,
+              0.55
+            ]
+          },
+          "bevel": 0.09
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "top",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.46
+            ],
+            "scale": [
+              1.3,
+              0.68,
+              0.09
+            ]
+          },
+          "bevel": 0.035
+        },
+        {
+          "id": "leg0",
+          "primitive": "cube",
+          "material": "metal",
+          "transform": {
+            "location": [
+              -0.53,
+              -0.25,
+              0.22
+            ],
+            "scale": [
+              0.07,
+              0.07,
+              0.44
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "leg1",
+          "primitive": "cube",
+          "material": "metal",
+          "transform": {
+            "location": [
+              -0.53,
+              0.25,
+              0.22
+            ],
+            "scale": [
+              0.07,
+              0.07,
+              0.44
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "leg2",
+          "primitive": "cube",
+          "material": "metal",
+          "transform": {
+            "location": [
+              0.53,
+              -0.25,
+              0.22
+            ],
+            "scale": [
+              0.07,
+              0.07,
+              0.44
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "leg3",
+          "primitive": "cube",
+          "material": "metal",
+          "transform": {
+            "location": [
+              0.53,
+              0.25,
+              0.22
+            ],
+            "scale": [
+              0.07,
+              0.07,
+              0.44
+            ]
+          },
+          "bevel": 0.01
+        }
+      ]
+    },
+    {
+      "id": "rug",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "surface",
+          "primitive": "cube",
+          "material": "rug",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.018
+            ],
+            "scale": [
+              3.4,
+              2.2,
+              0.035
+            ]
+          },
+          "bevel": 0.015
+        }
+      ]
+    },
+    {
+      "id": "lamp",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "base",
+          "primitive": "cylinder",
+          "material": "metal",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.04
+            ],
+            "scale": [
+              0.38,
+              0.38,
+              0.08
+            ]
+          },
+          "bevel": 0.02
+        },
+        {
+          "id": "stem",
+          "primitive": "cylinder",
+          "material": "metal",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.85
+            ],
+            "scale": [
+              0.035,
+              0.035,
+              1.7
+            ]
+          },
+          "bevel": 0
+        },
+        {
+          "id": "shade",
+          "primitive": "cylinder",
+          "material": "cream",
+          "transform": {
+            "location": [
+              0,
+              0,
+              1.66
+            ],
+            "scale": [
+              0.44,
+              0.44,
+              0.32
+            ]
+          },
+          "bevel": 0.025
+        }
+      ]
+    },
+    {
+      "id": "picture",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "frame",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.1,
+              0.065,
+              0.75
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "canvas",
+          "primitive": "cube",
+          "material": "cream",
+          "transform": {
+            "location": [
+              0,
+              -0.045,
+              0
+            ],
+            "scale": [
+              0.98,
+              0.035,
+              0.63
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "motif",
+          "primitive": "cube",
+          "material": "fabric",
+          "transform": {
+            "location": [
+              0.15,
+              -0.073,
+              0.07
+            ],
+            "scale": [
+              0.42,
+              0.035,
+              0.4
+            ]
+          },
+          "bevel": 0.02
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "kind": "procedural",
+      "license": "Original project asset",
+      "parts": [
+        {
+          "id": "book_a",
+          "primitive": "cube",
+          "material": "cream",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.04
+            ],
+            "scale": [
+              0.3,
+              0.22,
+              0.08
+            ]
+          },
+          "bevel": 0.01
+        },
+        {
+          "id": "book_b",
+          "primitive": "cube",
+          "material": "dark",
+          "transform": {
+            "location": [
+              0.02,
+              0,
+              0.105
+            ],
+            "scale": [
+              0.24,
+              0.18,
+              0.05
+            ]
+          },
+          "bevel": 0.01
+        }
+      ]
+    }
+  ]
+}

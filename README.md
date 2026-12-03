@@ -1,6 +1,14 @@
 # AI Animation Studio
 
-Local-first, provider-independent Blender production pipeline.
+Local-first, provider-independent AI-assisted Blender production framework.
+
+## Goal
+
+Turn natural-language instructions into complete, visually coherent, editable Blender scenes: geometry, assets, materials, environments, lighting, cameras, animation, effects and rendering. AI plans and selects capabilities; the deterministic engine validates and executes specifications. Reuse the same engine across unrelated scenes.
+
+The current repository provides a JSON-driven builder and renderer with experimental animation and editing tools. Automatic prompt-to-production orchestration is not yet complete. External AI agents can author the existing specifications; no bundled AI provider is required for shell-only use.
+
+See [ROADMAP.md](ROADMAP.md) for authoritative priorities and acceptance gates. [TODO.md](TODO.md) preserves specialist animation work and historical audits.
 
 ## Quick start
 Install Python 3.10+ and Blender. No Python packages are required for the demo.

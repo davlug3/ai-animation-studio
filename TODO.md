@@ -1,4 +1,6 @@
-# Production engine roadmap
+# Specialist backlog and historical audits
+
+**Priority reset:** [ROADMAP.md](ROADMAP.md) is the authoritative general-purpose roadmap. Character-specific work is preserved but deferred unless a benchmark requires it. V3 rig and body correctives are committed at `99ab84d`; 52 tests passed, but extreme-pose deformation and visual approval remain open.
 
 ## Rigging and animation quality — visual approval obtained (2026-12-02)
 

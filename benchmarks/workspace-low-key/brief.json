@@ -1,0 +1,9 @@
+{
+  "prompt": "A densely cluttered low-key workspace with hard directional window light, soft fill, warm practical and cool monitor glow.",
+  "baseline": "workspace-cluttered",
+  "limitations": [
+    "Procedural models and textures",
+    "No collision simulation for clutter",
+    "Lighting needs visual review"
+  ]
+}
