@@ -16,3 +16,7 @@ Use the existing engine for all productions. Extend only where an actual capabil
 The optional Ollama, OpenAI-compatible and command providers are separate operating modes, not prerequisites.
 
 Local Commander image access requires the host to start with --image-root pointing to the studio output directory. Native image retrieval was verified on JBL-IHO-PC014 on 2026-12-04.
+
+## Termux execution
+
+With Ubuntu installed in proot-distro and /usr/bin/blender present inside Ubuntu, run the same director commands from Termux. The shared runtime binds project, engine and output paths and translates them for native Blender scripts. Explicit --blender overrides the fallback. CPU execution is verified with Blender 4.0.2 on ARM64; GPU support and complete cross-version feature parity are not established.

@@ -13,6 +13,7 @@ import sys
 from .capabilities import describe, require_capabilities
 from .spec import load_v2, safe_path
 from .production_review import publish_review
+from .blender_runtime import command
 
 
 def digest(path):
@@ -113,7 +114,7 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
         for shot in plan["shots"]:
             folder=output/shot["id"]
             report=folder/"inspection.json"
-            subprocess.run([blender,"-b",str(folder/"scene.blend"),"--python-exit-code","1","--python",str(inspector),"--",str(report)],check=True)
+            subprocess.run(command(blender,["-b","--disable-autoexec",str(folder/"scene.blend"),"--python-exit-code","1","--python",str(inspector),"--",str(report)],[inspector.parent.parent,output]),check=True)
             result=json.loads(report.read_text())
             inspections.append({"shot":shot["id"],"path":str(report.relative_to(output)),"structural_pass":result["structural_pass"],"issues":result["issues"]})
         plan["inspections"]=inspections
@@ -135,7 +136,7 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
                 local=folder/"quality-policy.json"
                 local.write_text(json.dumps(cfg))
                 report=folder/"quality.json"
-                subprocess.run([blender,"-b",str(folder/"scene.blend"),"--python-exit-code","1","--python",str(Path(__file__).with_name("native_quality.py").resolve()),"--",str(local),str(report)],check=True)
+                subprocess.run(command(blender,["-b","--disable-autoexec",str(folder/"scene.blend"),"--python-exit-code","1","--python",str(Path(__file__).with_name("native_quality.py").resolve()),"--",str(local),str(report)],[inspector.parent.parent,output]),check=True)
                 result=json.loads(report.read_text())
                 plan["quality"].append({"shot":sid,"path":str(report.relative_to(output)),"passed":result["passed"],"frames":result["frames"],"collision_candidates":len(result["collision_candidates"])})
             if not all(r["passed"] for r in plan["quality"]):

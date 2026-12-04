@@ -160,7 +160,7 @@ User approved outdoor and engineering revised visual baselines at run-02.
 - [x] Seeded terrain placement, spacing, slope/exclusion filters and static LOD.
 - [x] Every-integer-frame QA with selected collision candidates and policy gates. Engineering run-02 native audit: 24 frames, zero selected shaft overlaps; peak sleeve speed 0.5475 m/s.
 - [x] 93 regression tests passed. Asset integration run-02 rendered and visually inspected; review served HTTP 200.
-- [ ] Integrate actual licensed high-quality third-party assets; fixture is original CC0 low-poly art, not a realism benchmark.
+- [x] Integrate licensed high-quality third-party assets in the separate woodland realism benchmark.
 - [ ] Exact mesh/swept collision and subframe QA; dynamic camera-dependent LOD; production-scale vegetation.
 
 ## Woodland realism benchmark
@@ -170,3 +170,11 @@ User approved outdoor and engineering revised visual baselines at run-02.
 - Both shots rendered at 960x540, passed structural checks, and were visually inspected. Provenance verified for 23 files. Review HTTP 200. 96 tests passed.
 - Visual approval pending: low-key exposure, repeated rock shapes, slightly floating hero rock and HDRI background scale remain quality limitations.
 - Temporary device handoff: Termux may be used for source editing, tests, downloads and planning. Native Blender rendering requires a compatible installed Blender binary; do not assume Android supports the desktop Blender build. Previous render caches remain on JBL-IHO-PC014. Use the pinned asset setup to reproduce inputs.
+
+## Termux native execution — 2026-12-04
+
+- [x] Shared native/Ubuntu PRoot Blender command adapter for builds, rendering, structural inspection and temporal QA. Longest matching bind path takes precedence.
+- [x] Termux ARM64, Ubuntu Blender 4.0.2, FFmpeg verified. Product hero smoke: 320x180, 8 Cycles CPU samples, render 1.41 s, editable scene and PNG produced, structural inspection passed, review generated.
+- [ ] Verify animated multi-shot execution, native temporal QA and MP4 encoding on Termux.
+- [ ] Verify PBR/HDRI asset preparation on Blender 4.0.2; desktop assets may require newer Blender.
+- Device constraint: less than 1 GB free at inspection; keep previews small and do not install large packages or delete existing user data. Visual approval is pending.

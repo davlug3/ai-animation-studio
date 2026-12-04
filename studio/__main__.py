@@ -1,4 +1,4 @@
-import argparse, json, subprocess, sys, os, shutil
+import argparse, json, subprocess
 from pathlib import Path
 
 def validate(p):
@@ -25,17 +25,10 @@ def main():
     if n.action=='validate': return
     script=Path(__file__).with_name('blender_worker.py').resolve()
     output=n.output.resolve()
-    prefix=[n.blender]
+    from .blender_runtime import command
     spec=n.spec.resolve()
-    if n.blender=='blender' and not shutil.which('blender'):
-        if os.environ.get('PREFIX','').startswith('/data/data/com.termux/') and shutil.which('proot-distro'):
-            output.mkdir(parents=True,exist_ok=True)
-            prefix=['proot-distro','login','ubuntu','--bind',str(script.parent)+':/studio-engine','--bind',str(spec.parent)+':/studio-project','--bind',str(output)+':/studio-output','--','/usr/bin/blender']
-            script=Path('/studio-engine')/script.name
-            spec=Path('/studio-project')/spec.name
-            output=Path('/studio-output')
-        else:
-            a.error('Blender not found. Install Blender or specify --blender PATH.')
+    output.mkdir(parents=True,exist_ok=True)
     for shot in d['shots']:
-        subprocess.run(prefix+['-b','--factory-startup','--python-exit-code','1','--python',str(script),'--',n.action,str(spec),shot['id'],str(output),n.device],check=True)
+        args=['-b','--factory-startup','--disable-autoexec','--python-exit-code','1','--python',str(script),'--',n.action,str(spec),shot['id'],str(output),n.device]
+        subprocess.run(command(n.blender,args,[script.parent.parent,spec.parent,output]),check=True)
 if __name__=='__main__': main()
