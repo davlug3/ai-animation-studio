@@ -37,6 +37,7 @@ def inspect_plan(project):
             paths.add(Path(asset["_source_path"]))
     for material in catalog["materials"]:
         paths.update(Path(p) for p in material.get("_map_paths",{}).values())
+    paths.update(Path(s["_hdri_path"]) for s in spec["scenes"] if "_hdri_path" in s)
     from .asset_provenance import verify_manifest
     external=[str(p.relative_to(project)) for p in paths if p not in {project/"brief.json",production,asset_catalog}]
     provenance=verify_manifest(project,external)

@@ -33,6 +33,7 @@ def build(d, catalog, shot, path):
     objects={}
     rigs={}
     mesh_cache={}
+    collection_cache={}
     reuse=os.environ.get("STUDIO_MESH_REUSE","1")!="0"
     # Build explicit terrain before resolving deterministic scatter batches.
     pending=list(spec["instances"])
@@ -72,11 +73,14 @@ def build(d, catalog, shot, path):
         root["asset_id"]=a["id"]; root["asset_license"]=a["license"]
         transform(root,inst["transform"]); objects[(aid,None)]=root
         if a["kind"]=="blend_collection":
-            with bpy.data.libraries.load(a["_source_path"],link=False) as (src,dst):
-                if a["collection"] not in src.collections:
-                    raise ValueError("Missing collection "+a["collection"])
-                dst.collections=[a["collection"]]
-            root.instance_type="COLLECTION"; root.instance_collection=dst.collections[0]
+            key=(a["_source_path"],a["collection"])
+            if key not in collection_cache:
+                with bpy.data.libraries.load(a["_source_path"],link=False) as (src,dst):
+                    if a["collection"] not in src.collections:
+                        raise ValueError("Missing collection "+a["collection"])
+                    dst.collections=[a["collection"]]
+                collection_cache[key]=dst.collections[0]
+            root.instance_type="COLLECTION"; root.instance_collection=collection_cache[key]
             continue
         if "rig" in a:
             rigs[aid]=rigging.create(root,a["rig"],scene)

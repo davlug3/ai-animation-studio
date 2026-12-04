@@ -162,3 +162,11 @@ User approved outdoor and engineering revised visual baselines at run-02.
 - [x] 93 regression tests passed. Asset integration run-02 rendered and visually inspected; review served HTTP 200.
 - [ ] Integrate actual licensed high-quality third-party assets; fixture is original CC0 low-poly art, not a realism benchmark.
 - [ ] Exact mesh/swept collision and subframe QA; dynamic camera-dependent LOD; production-scale vegetation.
+
+## Woodland realism benchmark
+
+- Pinned third-party asset download and idempotent preparation implemented; downloaded media excluded from Git.
+- Native HDRI and collection caching added. Two editable woodland shots built with scanned assets and 548 scattered instances.
+- Both shots rendered at 960x540, passed structural checks, and were visually inspected. Provenance verified for 23 files. Review HTTP 200. 96 tests passed.
+- Visual approval pending: low-key exposure, repeated rock shapes, slightly floating hero rock and HDRI background scale remain quality limitations.
+- Temporary device handoff: Termux may be used for source editing, tests, downloads and planning. Native Blender rendering requires a compatible installed Blender binary; do not assume Android supports the desktop Blender build. Previous render caches remain on JBL-IHO-PC014. Use the pinned asset setup to reproduce inputs.

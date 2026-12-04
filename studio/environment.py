@@ -4,6 +4,16 @@ import bpy
 
 
 def configure_environment(scene, spec):
+    if "hdri" in spec:
+        cfg=spec["hdri"];tree=scene.world.node_tree;nodes=tree.nodes
+        tex=nodes.new("ShaderNodeTexEnvironment")
+        tex.image=bpy.data.images.load(spec["_hdri_path"],check_existing=True);tex.image.pack()
+        coord=nodes.new("ShaderNodeTexCoord");mapping=nodes.new("ShaderNodeMapping")
+        mapping.inputs["Rotation"].default_value[2]=math.radians(cfg.get("rotation_deg",0))
+        tree.links.new(coord.outputs["Normal"],mapping.inputs["Vector"])
+        tree.links.new(mapping.outputs["Vector"],tex.inputs["Vector"])
+        bg=nodes.get("Background");bg.inputs["Strength"].default_value=cfg.get("strength",1)
+        tree.links.new(tex.outputs["Color"],bg.inputs["Color"])
     if "sky" in spec:
         cfg=spec["sky"]
         nodes=scene.world.node_tree.nodes

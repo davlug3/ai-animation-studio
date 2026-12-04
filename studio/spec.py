@@ -116,6 +116,9 @@ def load_v2(path):
                 seen.add(parent); parent=parts[parent].get("parent")
     scenes=index(d["scenes"],"scenes")
     for s in scenes.values():
+        if "hdri" in s:
+            require("sky" not in s,s["id"],"choose sky or HDRI")
+            s["_hdri_path"]=str(safe_path(path.parent,s["hdri"]["path"]))
         instances=index(s["instances"],s["id"])
         for scatter in index(s.get("scatter",[]),s["id"]+".scatter").values():
             require(scatter["terrain"] in instances,scatter["id"],"unknown terrain instance")

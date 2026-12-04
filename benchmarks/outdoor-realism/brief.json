@@ -1,0 +1,14 @@
+{
+  "prompt": "Realistic woodland ground study using licensed scanned rock, fern and grass assets, textured uneven forest soil, and natural HDRI lighting. Low ground view and close detail.",
+  "required_capabilities": [
+    "assets.blend_collection",
+    "materials.pbr_textures",
+    "environment.scatter",
+    "environment.hdri"
+  ],
+  "limitations": [
+    "Woodland ground study, not geographically accurate Philippine forest.",
+    "Static rock LOD, no plant wind simulation.",
+    "Terrain height is procedural with texture bump, not scanned topography."
+  ]
+}

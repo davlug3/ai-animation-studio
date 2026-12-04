@@ -20,6 +20,7 @@ CAPABILITIES = {
     "render.cycles": {"status":"supported","devices":["CPU","CUDA","OPTIX"]},
     "materials.procedural_surfaces": {"status":"supported","values":['wood', 'fabric', 'plaster', 'glass', 'stone', 'marble', 'concrete', 'brick', 'tile', 'leather', 'rubber', 'brushed_metal', 'paint', 'ceramic', 'water', 'skin', 'wax', 'plastic', 'emissive']},
     "materials.pbr_textures": {"status":"supported","maps":["base_color","roughness","metallic","normal","height"],"limitations":["UV maps required","Height uses bump, not geometric displacement"]},
+    "environment.hdri":{"status":"supported","limitations":["Packed equirectangular environment image"]},
     "environment.sky": {"status":"supported","limitations":["Native procedural sky with sun disc"]},
     "environment.mist": {"status":"supported","limitations":["Bounded homogeneous scattering volume"]},
     "visualization.annotations": {"status":"supported","limitations":["Camera-facing world-space text; static position"]},
