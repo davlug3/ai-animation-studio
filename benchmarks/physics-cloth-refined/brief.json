@@ -1,0 +1,1 @@
+{"prompt":"A square fabric sheet falls under gravity and drapes over a solid pedestal with native cloth collision.","required_capabilities":["physics.cloth","geometry.mesh"],"limitations":["Static colliders; no calibrated fabric coefficients or tearing.","Uncalibrated cloth parameters; subdivision can alter visual contact after simulation."]}

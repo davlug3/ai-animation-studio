@@ -149,6 +149,20 @@ def load_v2(path):
             require(asset["kind"]=="procedural" and len(asset["parts"])==1 and not asset.get("rig"),s["id"],"rigid body requires single-part unrigged procedural asset")
             require(asset["parts"][0]["id"]==target[1],s["id"],"unknown rigid body part")
             require(body.get("shape")!="MESH" or body["type"]=="PASSIVE",s["id"],"mesh collision supported for passive bodies only")
+        cloth_targets=set()
+        for field in ("cloth","colliders"):
+            for cfg in s.get("physics",{}).get(field,[]):
+                target=(cfg["instance"],cfg["part"])
+                require(target not in cloth_targets and target not in physics_targets,s["id"],"duplicate or conflicting physics target")
+                cloth_targets.add(target)
+                require(target[0] in instances,s["id"],"unknown physics instance")
+                asset=assets[instances[target[0]]["asset"]]
+                require(asset["kind"]=="procedural" and not asset.get("rig"),s["id"],"cloth/collider requires unrigged procedural geometry")
+                part=next((p for p in asset["parts"] if p["id"]==target[1]),None)
+                require(part is not None,s["id"],"unknown physics part")
+                if field=="cloth":
+                    require(part["primitive"]=="mesh" and not part.get("modifiers") and not part.get("bevel"),s["id"],"cloth requires explicit mesh without geometry modifiers")
+                    require(all(i<len(part["mesh"]["vertices"]) for i in cfg.get("pin_vertices",[])),s["id"],"invalid cloth pin vertex")
         body_types={b["instance"]:b["type"] for b in s.get("physics",{}).get("bodies",[])}
         for c in index(s.get("physics",{}).get("constraints",[]),s["id"]+" constraints").values():
             a,b=c["body_a"],c["body_b"]
@@ -190,7 +204,7 @@ def load_v2(path):
             target=(track["instance"],track.get("part"))
             require(target not in targets,sid,"duplicate animation target")
             targets.add(target)
-            require(not any(b["instance"]==target[0] for b in scenes[shot["scene"]].get("physics",{}).get("bodies",[])),sid,"rigid bodies cannot have transform animation")
+            require(not any(b["instance"]==target[0] for field in ("bodies","cloth","colliders") for b in scenes[shot["scene"]].get("physics",{}).get(field,[])),sid,"physics instances cannot have transform animation")
             require(target[0] in instances,sid,"unknown animation instance")
             a=assets[instances[target[0]]["asset"]]
             if target[1] is not None:

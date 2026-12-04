@@ -199,3 +199,11 @@ User approved outdoor and engineering revised visual baselines at run-02.
 - Added fixed, point, hinge, slider and linear spring constraints to the validated native rigid-body specification.
 - Pendulum benchmark: 36 frames rendered and MP4/review generated on Termux Blender 4.0.2; native hinge exercised. Other constraint types require dedicated simulation benchmarks; visual approval pending.
 - Added five specification regression tests for mechanical constraints.
+
+## Native cloth and refined drape
+
+- [x] Native cloth solver: vertex mass, stiffness, pin vertices, static colliders, self-collision, collision distances, fabric thickness and quality.
+- [x] Original cloth benchmark: 36 frames; evaluated mesh deformation verified, preview generated.
+- [x] Refined drape: 41x41 planar simulation grid, 96 frames, lower bending stiffness, adjustable post-simulation subdivision, collider thickness and procedural fabric shader. Render and structural inspection completed on Termux Blender 4.0.2. Visual approval and exact collision validation pending.
+- [x] 108 regression tests passed, including cloth target and pin validation.
+- [ ] Wind/turbulence, soft bodies, fluid simulation and simulation-specific QA.

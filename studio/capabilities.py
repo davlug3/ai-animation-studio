@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 CAPABILITIES = {
+    "physics.cloth":{"status":"supported","limitations":["Explicit mesh topology; static colliders; vertex-index pinning; independent shot simulation"]},
     "physics.constraints":{"status":"supported","values":["FIXED","POINT","HINGE","SLIDER","GENERIC_SPRING"],"limitations":["Local Z hinge, local X slider; linear springs only"]},
     "physics.rigid_body":{"status":"supported","limitations":["Single-part procedural meshes; independent shot simulations; no animated rigid bodies; passive mesh collision only"]},
     "geometry.primitives": {"status":"supported","values":["cube","sphere","cylinder"]},

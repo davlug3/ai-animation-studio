@@ -407,9 +407,7 @@
           "physics": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "bodies"
-            ],
+            "required": [],
             "properties": {
               "gravity": {
                 "type": "array",
@@ -654,6 +652,110 @@
                           }
                         }
                       }
+                    }
+                  }
+                }
+              },
+              "cloth": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "instance",
+                    "part"
+                  ],
+                  "properties": {
+                    "instance": {
+                      "type": "string"
+                    },
+                    "part": {
+                      "type": "string"
+                    },
+                    "quality": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 40
+                    },
+                    "vertex_mass_kg": {
+                      "type": "number",
+                      "minimum": 1e-05,
+                      "maximum": 10
+                    },
+                    "tension_stiffness": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "compression_stiffness": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "shear_stiffness": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "bending_stiffness": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "air_damping": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "pin_vertices": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "self_collision": {
+                      "type": "boolean"
+                    },
+                    "collision_distance_m": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 0.1
+                    },
+                    "thickness_m": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.1
+                    },
+                    "surface_subdivision": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  }
+                }
+              },
+              "colliders": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "instance",
+                    "part"
+                  ],
+                  "properties": {
+                    "instance": {
+                      "type": "string"
+                    },
+                    "part": {
+                      "type": "string"
+                    },
+                    "thickness_outer_m": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 0.1
                     }
                   }
                 }

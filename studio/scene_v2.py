@@ -203,6 +203,6 @@ def build(d, catalog, shot, path):
     scene.render.fps=d["fps"]; scene.frame_start=1; scene.frame_end=shot["frames"]
     scene.render.image_settings.file_format="PNG"; scene.frame_set(1)
     if "physics" in spec:
-        from physics import configure_rigid_bodies
-        configure_rigid_bodies(scene,spec["physics"],objects)
+        from physics import configure_physics
+        configure_physics(scene,spec["physics"],objects)
     bpy.ops.wm.save_as_mainfile(filepath=str(path))

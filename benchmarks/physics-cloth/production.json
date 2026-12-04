@@ -1,0 +1,127 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    320,
+    180
+  ],
+  "render": {
+    "samples": 8
+  },
+  "asset_catalog": "assets.json",
+  "scenes": [
+    {
+      "id": "stage",
+      "instances": [
+        {
+          "id": "floor",
+          "asset": "floor",
+          "transform": {
+            "location": [
+              0,
+              0,
+              -0.05
+            ]
+          }
+        },
+        {
+          "id": "pedestal",
+          "asset": "pedestal",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.5
+            ]
+          }
+        },
+        {
+          "id": "fabric",
+          "asset": "sheet",
+          "transform": {
+            "location": [
+              0,
+              0,
+              1.45
+            ]
+          }
+        }
+      ],
+      "physics": {
+        "cloth": [
+          {
+            "instance": "fabric",
+            "part": "body",
+            "quality": 8,
+            "vertex_mass_kg": 0.02,
+            "tension_stiffness": 20,
+            "compression_stiffness": 20,
+            "shear_stiffness": 10,
+            "bending_stiffness": 0.15,
+            "self_collision": true,
+            "thickness_m": 0.003
+          }
+        ],
+        "colliders": [
+          {
+            "instance": "floor",
+            "part": "body"
+          },
+          {
+            "instance": "pedestal",
+            "part": "body"
+          }
+        ]
+      },
+      "world_strength": 0.5,
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            -2,
+            -3,
+            4
+          ],
+          "target": [
+            0,
+            0,
+            0.7
+          ],
+          "power_w": 450,
+          "size_m": 3,
+          "color": [
+            1,
+            0.93,
+            0.82
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "drape",
+      "scene": "stage",
+      "frames": 36,
+      "camera": {
+        "lens_mm": 45,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              3,
+              -4,
+              2.6
+            ],
+            "target": [
+              0,
+              0,
+              0.75
+            ]
+          }
+        ]
+      },
+      "animation": []
+    }
+  ]
+}

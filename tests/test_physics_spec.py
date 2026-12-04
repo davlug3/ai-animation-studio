@@ -33,3 +33,15 @@ class PhysicsSpecTests(unittest.TestCase):
         self.joint["type"]="GENERIC_SPRING"
         del self.joint["hinge_limits_deg"]
         with self.assertRaises(SpecError):self.validate()
+
+    def test_cloth_valid(self):
+        self.assertTrue(load_v2(Path("benchmarks/physics-cloth/production.json")))
+
+    def test_cloth_bad_pin(self):
+        project=Path(self.temp.name)/"cloth"
+        shutil.copytree("benchmarks/physics-cloth",project)
+        path=project/"production.json"
+        data=json.loads(path.read_text())
+        data["scenes"][0]["physics"]["cloth"][0]["pin_vertices"]=[99999]
+        path.write_text(json.dumps(data))
+        with self.assertRaises(SpecError):load_v2(path)

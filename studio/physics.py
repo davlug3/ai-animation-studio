@@ -67,3 +67,41 @@ def configure_constraint(scene,cfg,bodies):
             setattr(c,"spring_stiffness_"+axis,settings["stiffness"])
             setattr(c,"spring_damping_"+axis,settings["damping"])
             if "limits_m" in settings:limits("lin_"+axis,settings["limits_m"])
+
+def configure_physics(scene,cfg,objects):
+    scene.gravity=cfg.get("gravity",(0,0,-9.81))
+    scene.use_gravity=True
+    if cfg.get("bodies"):
+        configure_rigid_bodies(scene,cfg,objects)
+    for item in cfg.get("colliders",[]):
+        mesh=next(o for o in objects[(item["instance"],item["part"])].children if o.type=="MESH")
+        mesh.modifiers.new("Cloth collision","COLLISION")
+        if "thickness_outer_m" in item:mesh.collision.thickness_outer=item["thickness_outer_m"]
+    for item in cfg.get("cloth",[]):
+        mesh=next(o for o in objects[(item["instance"],item["part"])].children if o.type=="MESH")
+        mesh.data=mesh.data.copy()
+        mod=mesh.modifiers.new("Native cloth","CLOTH")
+        settings=mod.settings
+        settings.mass=item.get("vertex_mass_kg",.02)
+        settings.quality=item.get("quality",8)
+        for key in ("tension_stiffness","compression_stiffness","shear_stiffness","bending_stiffness","air_damping"):
+            if key in item:setattr(settings,key,item[key])
+        pins=item.get("pin_vertices",[])
+        if pins:
+            group=mesh.vertex_groups.new(name="Physics pins")
+            group.add(pins,1.0,"REPLACE")
+            settings.vertex_group_mass=group.name
+        collision=mod.collision_settings
+        collision.use_collision=True
+        collision.use_self_collision=item.get("self_collision",False)
+        collision.distance_min=item.get("collision_distance_m",.008)
+        collision.self_distance_min=item.get("collision_distance_m",.008)
+        mod.point_cache.frame_start=scene.frame_start
+        mod.point_cache.frame_end=scene.frame_end
+        if item.get("surface_subdivision",0):
+            sub=mesh.modifiers.new("Post-simulation fabric smoothing","SUBSURF")
+            sub.levels=sub.render_levels=item["surface_subdivision"]
+        if item.get("thickness_m",0):
+            solid=mesh.modifiers.new("Fabric thickness","SOLIDIFY")
+            solid.thickness=item["thickness_m"]
+    scene.frame_set(scene.frame_start)
