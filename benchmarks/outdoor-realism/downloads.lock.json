@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "sources/rock_07/rock_07.blend",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/blend/1k/rock_07/rock_07_1k.blend",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "da8010774291c5d0acfbcc3b82b367be06c5ed0926640147de5f17371ef227d1",
+      "bytes": 1061620
+    },
+    {
+      "path": "sources/rock_07/textures/rock_07_diff_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_diff_1k.jpg",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "8ff1965aa1664cc4abcc0131c44ee2b97ab14d6e131d7a51429ff261eeb101c8",
+      "bytes": 635452
+    },
+    {
+      "path": "sources/rock_07/textures/rock_07_nor_gl_1k.exr",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/exr/1k/rock_07/rock_07_nor_gl_1k.exr",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "ecf06ffadebdae6897dca07cbaa484b4028be2bdf383253753ef60cebd284628",
+      "bytes": 1651547
+    },
+    {
+      "path": "sources/rock_07/textures/rock_07_rough_1k.exr",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/exr/1k/rock_07/rock_07_rough_1k.exr",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "b115b3985ffd08c2e96e48313ff47d2048ad70fe1a6237d9d0d0468ae2de0261",
+      "bytes": 374888
+    },
+    {
+      "path": "sources/fern_02/fern_02.blend",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/blend/1k/fern_02/fern_02_1k.blend",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "1bfb6e12d805cc97035c8cbd051187ca6db650e3157fd8884afcf66a6c4e78eb",
+      "bytes": 261459
+    },
+    {
+      "path": "sources/fern_02/textures/fern_02_rough_1k.exr",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/exr/1k/fern_02/fern_02_rough_1k.exr",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "6bde0113a818f78ebcce524fe417b9617a8aadf2873a1948fdbb200cc27eaf3c",
+      "bytes": 267009
+    },
+    {
+      "path": "sources/fern_02/textures/fern_02_alpha_1k.png",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/fern_02/fern_02_alpha_1k.png",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "ea3c64284c7ebdeedf484d2d816eae92825ec526140c3bb83859ddc7a64001f9",
+      "bytes": 114589
+    },
+    {
+      "path": "sources/fern_02/textures/fern_02_nor_gl_1k.exr",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/exr/1k/fern_02/fern_02_nor_gl_1k.exr",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "318209d70836a9b078c395a2df26bcc732dae3df248ecd5d827005da7c8ff174",
+      "bytes": 801563
+    },
+    {
+      "path": "sources/fern_02/textures/fern_02_diff_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_diff_1k.jpg",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029",
+      "bytes": 315705
+    },
+    {
+      "path": "sources/grass_bermuda_01/grass_bermuda_01.blend",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/blend/1k/grass_bermuda_01/grass_bermuda_01_1k.blend",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "6ff15e278219947ce8013663f918fc3ae074f19157ace2f2dcfb3484e2e4e654",
+      "bytes": 185844
+    },
+    {
+      "path": "sources/grass_bermuda_01/textures/grass_bermuda_01_alpha_1k.png",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/grass_bermuda_01/grass_bermuda_01_alpha_1k.png",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "e58b3052aad2f107cdd763e437f80ed8fb5a31bcc43b44023f7f767cb3d9888e",
+      "bytes": 59564
+    },
+    {
+      "path": "sources/grass_bermuda_01/textures/grass_bermuda_01_diff_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_diff_1k.jpg",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "ef202eeb8f8fb3312446009acecc87e5679a7d612e4dee859d8a849e00af5fcb",
+      "bytes": 175425
+    },
+    {
+      "path": "sources/grass_bermuda_01/textures/grass_bermuda_01_nor_gl_1k.exr",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/exr/1k/grass_bermuda_01/grass_bermuda_01_nor_gl_1k.exr",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "7aab2717abf1395f618639038c873901ef56ccddaceb785120d3c92bf25efe85",
+      "bytes": 1558026
+    },
+    {
+      "path": "sources/grass_bermuda_01/textures/grass_bermuda_01_rough_1k.exr",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/exr/1k/grass_bermuda_01/grass_bermuda_01_rough_1k.exr",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "d2f7d214ed82da77531027b8f865613d41d0b92582e5054a79fc025970e34cf8",
+      "bytes": 704249
+    },
+    {
+      "path": "sources/forest_floor/forest_floor.blend",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/blend/1k/forest_floor/forest_floor_1k.blend",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "856b40afdf101b717538f4814c80bf41b5031da75c283ba2b63b9072f1fb29e7",
+      "bytes": 226200
+    },
+    {
+      "path": "sources/forest_floor/textures/forest_floor_rough_1k.exr",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/1k/forest_floor/forest_floor_rough_1k.exr",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "b7bd16d92ff13d690f10d74691d5062ec4097c4ebdf085697b859e05ce3c99a0",
+      "bytes": 758281
+    },
+    {
+      "path": "sources/forest_floor/textures/forest_floor_diff_1k.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_floor/forest_floor_diff_1k.jpg",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "f12e5adea1741f9eb7a528bfc621f8267885b9530b74c3a8afdb823899bdbf0b",
+      "bytes": 1329853
+    },
+    {
+      "path": "sources/forest_floor/textures/forest_floor_disp_1k.png",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/forest_floor/forest_floor_disp_1k.png",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "12f57f4a76a7ddd89107e2ed0b3b4a8a3132066c9fcb5c70e4ab44fa29b6cc49",
+      "bytes": 2500130
+    },
+    {
+      "path": "sources/forest_floor/textures/forest_floor_nor_gl_1k.exr",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/1k/forest_floor/forest_floor_nor_gl_1k.exr",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "359f08768edba31a7caf241a907c5415c2f1be412f3c6437de5f3517db483574",
+      "bytes": 2663332
+    },
+    {
+      "path": "sources/forest_slope.hdr",
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/forest_slope_2k.hdr",
+      "author": "Poly Haven contributors",
+      "license": "CC0-1.0",
+      "sha256": "aa76871c301a2ea5977043e48036b53bb3f26eff0d96fa833789a7738569c279",
+      "bytes": 7562873
+    }
+  ]
+}

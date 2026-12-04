@@ -4,3 +4,8 @@ __pycache__/
 output/
 *.blend1
 .env
+
+# Downloaded third-party art and generated native collections (lockfiles are tracked).
+/benchmarks/outdoor-realism/sources/
+/benchmarks/outdoor-realism/prepared/
+/benchmarks/outdoor-realism/provenance.json
