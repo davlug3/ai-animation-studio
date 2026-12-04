@@ -79,3 +79,29 @@ class DirectorTests(unittest.TestCase):
         (old/"hero/000001.png").write_bytes(b"changed")
         with self.assertRaises(ValueError):
             load_comparison(old,plan)
+
+    def test_resume_preserves_rendered_artifacts(self):
+        from unittest.mock import patch
+        from studio.director import digest
+        out=self.root/"failed-run";out.mkdir()
+        plan=inspect_plan(self.project)
+        checkpoint=[]
+        for shot in plan["shots"]:
+            for name in ["scene.blend",*[f"{f:06d}.png" for f in range(1,shot["frames"]+1)]]:
+                path=out/shot["id"]/name;path.parent.mkdir(exist_ok=True);path.write_bytes(b"fixture")
+                checkpoint.append(dict(path=str(path.relative_to(out)),bytes=7,sha256=digest(path)))
+        manifest=out/"run.json"
+        saved=dict(plan,status="failed",device="CPU",visual_approval="pending",resume_stage="post_render",render_checkpoint=checkpoint)
+        manifest.write_text(json.dumps(saved))
+        def inspect(args,**kwargs):
+            self.assertIn("scene_inspector.py", " ".join(args))
+            Path(args[-1]).write_text(json.dumps(dict(structural_pass=True,issues=[])))
+        with patch("studio.director.subprocess.run",side_effect=inspect) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
+            result=execute(self.project,resume=out)
+            self.assertEqual(result["status"],"ready_for_review")
+            self.assertEqual(run.call_count,len(plan["shots"]))
+            with self.assertRaisesRegex(ValueError,"Only failed"):execute(self.project,resume=out)
+            manifest.write_text(json.dumps(saved))
+            (out/checkpoint[0]["path"]).write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError,"artifacts changed"):execute(self.project,resume=out)
+            self.assertEqual(run.call_count,len(plan["shots"]))

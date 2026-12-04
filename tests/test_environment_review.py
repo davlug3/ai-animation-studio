@@ -48,8 +48,11 @@ class EnvironmentReviewTests(unittest.TestCase):
     @patch("studio.video_preview.subprocess.check_output")
     @patch("studio.video_preview.subprocess.run")
     def test_video_frame_count(self,run,probe):
+        run.side_effect=lambda args,**kw:Path(args[-1]).write_bytes(b"encoded")
         probe.return_value=json.dumps(dict(streams=[dict(nb_read_frames="23",codec_name="h264",pix_fmt="yuv420p")]))
         with tempfile.TemporaryDirectory() as root:
             with self.assertRaises(ValueError):encode_preview(root,24,24,"ffmpeg")
+            self.assertFalse((Path(root)/"preview.partial.mp4").exists())
+            self.assertFalse((Path(root)/"preview.mp4").exists())
             probe.return_value=json.dumps(dict(streams=[dict(nb_read_frames="24",codec_name="h264",pix_fmt="yuv420p")]))
             self.assertEqual(encode_preview(root,24,24,"ffmpeg"),Path(root).resolve()/"preview.mp4")

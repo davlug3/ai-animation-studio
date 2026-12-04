@@ -20,3 +20,5 @@ Local Commander image access requires the host to start with --image-root pointi
 ## Termux execution
 
 With Ubuntu installed in proot-distro and /usr/bin/blender present inside Ubuntu, run the same director commands from Termux. The shared runtime binds project, engine and output paths and translates them for native Blender scripts. Explicit --blender overrides the fallback. CPU execution is verified with Blender 4.0.2 on ARM64; GPU support and complete cross-version feature parity are not established.
+
+For a failed post-render run with a saved render checkpoint, use `python -m studio.director execute PROJECT --resume RUN_DIRECTORY` with the original device. The director checks input hashes and rendered artifact hashes before repeating post-processing. Completed runs and changed inputs are rejected. This is post-render recovery, not arbitrary mid-render recovery.

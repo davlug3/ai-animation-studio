@@ -178,3 +178,10 @@ User approved outdoor and engineering revised visual baselines at run-02.
 - [ ] Verify animated multi-shot execution, native temporal QA and MP4 encoding on Termux.
 - [ ] Verify PBR/HDRI asset preparation on Blender 4.0.2; desktop assets may require newer Blender.
 - Device constraint: less than 1 GB free at inspection; keep previews small and do not install large packages or delete existing user data. Visual approval is pending.
+
+## Termux animation and recovery
+
+- [x] Upgraded Termux libplacebo to 7.387.0, restored FFmpeg/FFprobe 9.1.
+- [x] Engineering smoke: 25 frames, H.264 preview, two structural inspections passed, 24-frame motion QA passed, zero selected AABB overlap candidates; peak speed 0.5474803 m/s.
+- [x] Recover failed post-render runs with --resume and unchanged inputs plus SHA-256 render checkpoints; atomically write manifests and encoded previews. 101 regression tests passed.
+- [ ] Native visual review on Termux; cross-version PBR/HDRI setup; multi-shot editorial assembly/audio; exact continuous collision QA.

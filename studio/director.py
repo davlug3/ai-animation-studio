@@ -17,7 +17,8 @@ from .blender_runtime import command
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream,"sha256").hexdigest()
 
 
 def inspect_plan(project):
@@ -69,14 +70,25 @@ def allocate_run(project, root):
             number+=1
 
 
-def execute(project, output=None, blender="blender", device="CPU", root="output", previous=None, ffmpeg=None):
+def execute(project, output=None, blender="blender", device="CPU", root="output", previous=None, ffmpeg=None, resume=None):
     project=Path(project).resolve()
     plan=inspect_plan(project)
     comparison=None
     if previous is not None:
         from .production_review import load_comparison
         comparison=load_comparison(previous,plan)
-    if output is None:
+    if resume is not None:
+        if output is not None or previous is not None:
+            raise ValueError("Resume cannot be combined with output or previous")
+        output=Path(resume).resolve()
+        saved=json.loads((output/"run.json").read_text())
+        if saved.get("status")!="failed" or saved.get("visual_approval")!="pending":
+            raise ValueError("Only failed, unapproved runs can resume")
+        if saved.get("inputs")!=plan["inputs"] or saved.get("device")!=device:
+            raise ValueError("Resume inputs or device changed")
+        if saved.get("resume_stage")!="post_render":
+            raise ValueError("Run has no verified post-render checkpoint")
+    elif output is None:
         output=allocate_run(project,root)
     else:
         output=Path(output).resolve()
@@ -84,10 +96,20 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
     manifest=output/"run.json"
     plan.update(status="validated",device=device,visual_approval="pending",output=str(output))
     def save():
-        manifest.write_text(json.dumps(plan,indent=2)+"\n")
+        temporary=manifest.with_suffix(".tmp")
+        temporary.write_text(json.dumps(plan,indent=2)+"\n")
+        temporary.replace(manifest)
+    if resume is not None:
+        plan["resume_stage"]="post_render"
+        plan["render_checkpoint"]=saved.get("render_checkpoint",[])
+        if saved.get("pending_comparison"):
+            from .production_review import load_comparison
+            comparison=load_comparison(Path(saved["pending_comparison"]),plan)
+            plan["pending_comparison"]=saved["pending_comparison"]
+    if previous is not None:plan["pending_comparison"]=str(Path(previous).resolve())
     save()
     try:
-        for action in ("build","render"):
+        for action in (() if resume is not None else ("build","render")):
             plan["status"]=action
             save()
             subprocess.run([sys.executable,"-m","studio",action,str(project/"production.json"),"--output",str(output),"--blender",blender,"--device",device],check=True)
@@ -101,6 +123,12 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
                 if not path.is_file() or not path.stat().st_size:
                     raise ValueError(f"missing or empty artifact: {path}")
                 artifacts.append({"path":str(path.relative_to(output)),"bytes":path.stat().st_size})
+        checkpoint=[dict(a,sha256=digest(output/a["path"])) for a in artifacts]
+        if resume is not None and checkpoint!=saved.get("render_checkpoint"):
+            raise ValueError("Rendered artifacts changed since checkpoint")
+        plan["render_checkpoint"]=checkpoint
+        plan["resume_stage"]="post_render"
+        save()
         from .video_preview import encode_preview
         fps=load_v2(project/"production.json")[0]["fps"]
         for shot in plan["shots"]:
@@ -146,6 +174,8 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
             from .production_review import attach_comparison
             plan["comparison"]=attach_comparison(output,comparison)
         plan["review"]=publish_review(output,plan)
+        plan.pop("resume_stage",None)
+        plan.pop("pending_comparison",None)
         save()
         return plan
     except Exception as exc:
@@ -166,6 +196,7 @@ def main():
     p.add_argument("--root",type=Path,default=Path("output"))
     p.add_argument("--ffmpeg",help="FFmpeg binary for animated previews")
     p.add_argument("--previous",type=Path,help="Completed baseline run for comparison")
+    p.add_argument("--resume",type=Path,help="Resume a failed post-render run with unchanged inputs")
     p.add_argument("--blender",default="blender")
     p.add_argument("--device",choices=["CPU","CUDA","OPTIX"],default="CPU")
     p=sub.add_parser("revise")
@@ -183,7 +214,7 @@ def main():
         result={"project":str(path),"plan":inspect_plan(path)}
     else:
         try:
-            result=execute(args.project,args.output,args.blender,args.device,args.root,args.previous,args.ffmpeg)
+            result=execute(args.project,args.output,args.blender,args.device,args.root,args.previous,args.ffmpeg,args.resume)
         except FileExistsError as exc:
             parser.exit(2,f"Output already exists: {exc.filename}. Omit --output to allocate a new run.\n")
     print(json.dumps(result,indent=2))
