@@ -1,0 +1,312 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    320,
+    180
+  ],
+  "render": {
+    "samples": 8
+  },
+  "asset_catalog": "assets.json",
+  "scenes": [
+    {
+      "id": "table",
+      "instances": [
+        {
+          "id": "floor",
+          "asset": "floor",
+          "transform": {
+            "location": [
+              0,
+              0,
+              -0.05
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "domino0",
+          "asset": "tile",
+          "transform": {
+            "location": [
+              -0.72,
+              0,
+              0.25
+            ],
+            "rotation_deg": [
+              0,
+              25,
+              0
+            ]
+          }
+        },
+        {
+          "id": "domino1",
+          "asset": "tile",
+          "transform": {
+            "location": [
+              -0.54,
+              0,
+              0.251
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "domino2",
+          "asset": "tile",
+          "transform": {
+            "location": [
+              -0.36,
+              0,
+              0.251
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "domino3",
+          "asset": "tile",
+          "transform": {
+            "location": [
+              -0.17999999999999994,
+              0,
+              0.251
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "domino4",
+          "asset": "tile",
+          "transform": {
+            "location": [
+              0.0,
+              0,
+              0.251
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "domino5",
+          "asset": "tile",
+          "transform": {
+            "location": [
+              0.17999999999999994,
+              0,
+              0.251
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "domino6",
+          "asset": "tile",
+          "transform": {
+            "location": [
+              0.3600000000000001,
+              0,
+              0.251
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "domino7",
+          "asset": "tile",
+          "transform": {
+            "location": [
+              0.54,
+              0,
+              0.251
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "domino8",
+          "asset": "tile",
+          "transform": {
+            "location": [
+              0.72,
+              0,
+              0.251
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "physics": {
+        "bodies": [
+          {
+            "instance": "floor",
+            "part": "body",
+            "type": "PASSIVE",
+            "friction": 0.8
+          },
+          {
+            "instance": "domino0",
+            "part": "body",
+            "type": "ACTIVE",
+            "mass_kg": 0.15,
+            "friction": 0.65,
+            "margin_m": 0.001
+          },
+          {
+            "instance": "domino1",
+            "part": "body",
+            "type": "ACTIVE",
+            "mass_kg": 0.15,
+            "friction": 0.65,
+            "margin_m": 0.001
+          },
+          {
+            "instance": "domino2",
+            "part": "body",
+            "type": "ACTIVE",
+            "mass_kg": 0.15,
+            "friction": 0.65,
+            "margin_m": 0.001
+          },
+          {
+            "instance": "domino3",
+            "part": "body",
+            "type": "ACTIVE",
+            "mass_kg": 0.15,
+            "friction": 0.65,
+            "margin_m": 0.001
+          },
+          {
+            "instance": "domino4",
+            "part": "body",
+            "type": "ACTIVE",
+            "mass_kg": 0.15,
+            "friction": 0.65,
+            "margin_m": 0.001
+          },
+          {
+            "instance": "domino5",
+            "part": "body",
+            "type": "ACTIVE",
+            "mass_kg": 0.15,
+            "friction": 0.65,
+            "margin_m": 0.001
+          },
+          {
+            "instance": "domino6",
+            "part": "body",
+            "type": "ACTIVE",
+            "mass_kg": 0.15,
+            "friction": 0.65,
+            "margin_m": 0.001
+          },
+          {
+            "instance": "domino7",
+            "part": "body",
+            "type": "ACTIVE",
+            "mass_kg": 0.15,
+            "friction": 0.65,
+            "margin_m": 0.001
+          },
+          {
+            "instance": "domino8",
+            "part": "body",
+            "type": "ACTIVE",
+            "mass_kg": 0.15,
+            "friction": 0.65,
+            "margin_m": 0.001
+          }
+        ],
+        "substeps": 12,
+        "solver_iterations": 40
+      },
+      "world_strength": 0.45,
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            -2,
+            -3,
+            4
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "power_w": 450,
+          "size_m": 3,
+          "color": [
+            1,
+            0.93,
+            0.82
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "chain",
+      "scene": "table",
+      "frames": 48,
+      "camera": {
+        "lens_mm": 45,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              2.4,
+              -3,
+              1.8
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          }
+        ]
+      },
+      "animation": []
+    }
+  ]
+}

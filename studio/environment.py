@@ -4,8 +4,9 @@ import bpy
 
 
 def configure_environment(scene, spec):
+    scene.view_settings.exposure=spec.get("exposure_ev",0)
     if "hdri" in spec:
-        cfg=spec["hdri"];tree=scene.world.node_tree;nodes=tree.nodes
+        cfg=spec["hdri"];scene.render.film_transparent=not cfg.get("camera_visible",True);tree=scene.world.node_tree;nodes=tree.nodes
         tex=nodes.new("ShaderNodeTexEnvironment")
         tex.image=bpy.data.images.load(spec["_hdri_path"],check_existing=True);tex.image.pack()
         coord=nodes.new("ShaderNodeTexCoord");mapping=nodes.new("ShaderNodeMapping")

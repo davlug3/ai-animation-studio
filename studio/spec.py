@@ -120,9 +120,16 @@ def load_v2(path):
             require("sky" not in s,s["id"],"choose sky or HDRI")
             s["_hdri_path"]=str(safe_path(path.parent,s["hdri"]["path"]))
         instances=index(s["instances"],s["id"])
+        for instance in instances.values():
+            if "ground_contact" in instance:
+                terrain=instance["ground_contact"]["terrain"]
+                require(terrain in instances and list(instances).index(terrain)<list(instances).index(instance["id"]),instance["id"],"ground contact terrain must precede instance")
+                require(assets[instance["asset"]]["kind"]=="blend_collection",instance["id"],"ground contact currently supports collection assets")
         for scatter in index(s.get("scatter",[]),s["id"]+".scatter").values():
             require(scatter["terrain"] in instances,scatter["id"],"unknown terrain instance")
             require(all(l["asset"] in assets for l in scatter["lod"]),scatter["id"],"unknown LOD asset")
+            if scatter.get("ground_contact"):
+                require(all(assets[l["asset"]]["kind"]=="blend_collection" for l in scatter["lod"]),scatter["id"],"ground contact currently supports collection assets")
             require(scatter["bounds"][0]<scatter["bounds"][2] and scatter["bounds"][1]<scatter["bounds"][3],scatter["id"],"invalid bounds")
             require(all(a<c and b<d for a,b,c,d in scatter.get("exclude",[])),scatter["id"],"invalid exclusion bounds")
             scale=scatter.get("scale_range",[1,1])
@@ -132,6 +139,16 @@ def load_v2(path):
         index(s["lights"],s["id"]+" lights")
         for i in instances.values():
             require(i["asset"] in assets,i["id"],"unknown asset")
+        physics_targets=set()
+        for body in s.get("physics",{}).get("bodies",[]):
+            target=(body["instance"],body["part"])
+            require(target not in physics_targets,s["id"],"duplicate rigid body")
+            physics_targets.add(target)
+            require(target[0] in instances,s["id"],"unknown rigid body instance")
+            asset=assets[instances[target[0]]["asset"]]
+            require(asset["kind"]=="procedural" and len(asset["parts"])==1 and not asset.get("rig"),s["id"],"rigid body requires single-part unrigged procedural asset")
+            require(asset["parts"][0]["id"]==target[1],s["id"],"unknown rigid body part")
+            require(body.get("shape")!="MESH" or body["type"]=="PASSIVE",s["id"],"mesh collision supported for passive bodies only")
         for l in s["lights"]:
             require(l["location"]!=l["target"],l["id"],"light target equals location")
     for shot in index(d["shots"],"shots").values():
@@ -160,6 +177,7 @@ def load_v2(path):
             target=(track["instance"],track.get("part"))
             require(target not in targets,sid,"duplicate animation target")
             targets.add(target)
+            require(not any(b["instance"]==target[0] for b in scenes[shot["scene"]].get("physics",{}).get("bodies",[])),sid,"rigid bodies cannot have transform animation")
             require(target[0] in instances,sid,"unknown animation instance")
             a=assets[instances[target[0]]["asset"]]
             if target[1] is not None:

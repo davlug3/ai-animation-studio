@@ -51,5 +51,6 @@ else:
     else: sc.cycles.device='CPU'
     for f in range(sc.frame_start,sc.frame_end+1):
         target=root/f'{f:06d}.png'
+        sc.frame_set(f)
         if target.exists() and target.stat().st_size>0: continue
-        sc.frame_set(f); sc.render.filepath=str(target); bpy.ops.render.render(write_still=True)
+        sc.render.filepath=str(target); bpy.ops.render.render(write_still=True)

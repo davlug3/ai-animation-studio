@@ -1,0 +1,11 @@
+{
+  "prompt": "Nine dominoes fall in sequence by native rigid body collisions after an initially tilted first domino.",
+  "required_capabilities": [
+    "physics.rigid_body",
+    "geometry.primitives"
+  ],
+  "limitations": [
+    "One continuous shot; no scripted body animation.",
+    "Rigid bodies only; no fracture or deformable materials."
+  ]
+}

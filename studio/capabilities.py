@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 CAPABILITIES = {
+    "physics.rigid_body":{"status":"supported","limitations":["Single-part procedural meshes; independent shot simulations; no animated rigid bodies; passive mesh collision only"]},
     "geometry.primitives": {"status":"supported","values":["cube","sphere","cylinder"]},
     "geometry.lathe": {"status":"supported","limitations":["Closed axis-to-axis profiles; parametric UVs"]},
     "geometry.torus": {"status":"supported","limitations":["Parametric UVs"]},

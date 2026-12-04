@@ -185,3 +185,11 @@ User approved outdoor and engineering revised visual baselines at run-02.
 - [x] Engineering smoke: 25 frames, H.264 preview, two structural inspections passed, 24-frame motion QA passed, zero selected AABB overlap candidates; peak speed 0.5474803 m/s.
 - [x] Recover failed post-render runs with --resume and unchanged inputs plus SHA-256 render checkpoints; atomically write manifests and encoded previews. 101 regression tests passed.
 - [ ] Native visual review on Termux; cross-version PBR/HDRI setup; multi-shot editorial assembly/audio; exact continuous collision QA.
+
+## Native rigid-body simulation and environment improvements
+
+- [x] Shared PRoot runtime now supports pinned woodland asset preparation; both woodland shots rendered on Blender 4.0.2 with verified provenance and structural checks. Newer-source-file compatibility warnings remain.
+- [x] Added collection bounds-based ground contact, seeded scatter clustering, exposure and HDRI camera visibility controls. Separate revised woodland run completed; visual approval pending. Ground contact is approximate, not exact mesh collision. Revised scene settings are currently in the ignored local preview project.
+- [x] Native Bullet rigid bodies via validated production JSON: gravity, active/passive bodies, mass, collision shapes, friction, restitution, damping, margin, solver substeps and iterations.
+- [x] Domino benchmark: 48/48 frames, H.264 preview, structural pass. Evaluated Blender transforms confirmed sequential fall of all nine dominoes by frame 36, settling by frame 48. User visual approval pending.
+- [ ] Add reusable native constraint support, simulation-specific automated QA and cache handling; then cloth, soft bodies and forces. Current rigid-body adapter is restricted to single-part unrigged procedural assets, with no scripted transforms on simulated instances.

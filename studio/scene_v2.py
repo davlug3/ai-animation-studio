@@ -34,6 +34,38 @@ def build(d, catalog, shot, path):
     rigs={}
     mesh_cache={}
     collection_cache={}
+    terrain_cache={}
+    bounds_cache={}
+    def terrain_sample(terrain,x,y):
+        if terrain not in terrain_cache:
+            bpy.context.view_layer.update()
+            meshes=[o for o in objects[(terrain,None)].children_recursive if o.type=="MESH"]
+            if not meshes:raise ValueError("Terrain has no direct mesh geometry")
+            deps=bpy.context.evaluated_depsgraph_get()
+            evaluated=[(m.evaluated_get(deps),m.matrix_world.inverted()) for m in meshes]
+            top=max((m.matrix_world @ Vector(c)).z for m,_ in evaluated for c in m.bound_box)+1
+            terrain_cache[terrain]=(evaluated,top)
+        evaluated,top=terrain_cache[terrain]
+        heights=[]
+        for mesh,inv in evaluated:
+            start=inv @ Vector((x,y,top))
+            hit,point,normal,_=mesh.ray_cast(start,(inv.to_3x3() @ Vector((0,0,-1))).normalized())
+            if hit:heights.append((mesh.matrix_world @ point).z)
+        return max(heights) if heights else None
+    def ground_collection(root,collection,cfg,key):
+        if key not in bounds_cache:
+            bounds_cache[key]=[o.matrix_world @ Vector(c)-collection.instance_offset for o in collection.all_objects if o.type=="MESH" and not o.hide_render for c in o.bound_box]
+        points=bounds_cache[key]
+        if not points:raise ValueError("Ground contact collection has no mesh bounds")
+        matrix=root.rotation_euler.to_matrix()
+        offsets=[matrix @ Vector(tuple(v[i]*root.scale[i] for i in range(3))) for v in points]
+        # Sample the lowest bounding corner and center. Conservative bounds, not exact mesh collision.
+        bottom=min(offsets,key=lambda v:v.z)
+        z=terrain_sample(cfg["terrain"],root.location.x+bottom.x,root.location.y+bottom.y)
+        if z is None:z=terrain_sample(cfg["terrain"],root.location.x,root.location.y)
+        if z is None:raise ValueError("Ground contact outside terrain: "+root.name)
+        root.location.z=z-bottom.z-cfg.get("sink_m",0)
+        root["ground_contact_sink_m"]=cfg.get("sink_m",0)
     reuse=os.environ.get("STUDIO_MESH_REUSE","1")!="0"
     # Build explicit terrain before resolving deterministic scatter batches.
     pending=list(spec["instances"])
@@ -81,6 +113,7 @@ def build(d, catalog, shot, path):
                     dst.collections=[a["collection"]]
                 collection_cache[key]=dst.collections[0]
             root.instance_type="COLLECTION"; root.instance_collection=collection_cache[key]
+            if "ground_contact" in inst:ground_collection(root,root.instance_collection,inst["ground_contact"],key)
             continue
         if "rig" in a:
             rigs[aid]=rigging.create(root,a["rig"],scene)
@@ -169,4 +202,7 @@ def build(d, catalog, shot, path):
     scene.render.resolution_percentage=100
     scene.render.fps=d["fps"]; scene.frame_start=1; scene.frame_end=shot["frames"]
     scene.render.image_settings.file_format="PNG"; scene.frame_set(1)
+    if "physics" in spec:
+        from physics import configure_rigid_bodies
+        configure_rigid_bodies(scene,spec["physics"],objects)
     bpy.ops.wm.save_as_mainfile(filepath=str(path))

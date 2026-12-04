@@ -1,0 +1,65 @@
+{
+  "schema_version": 2,
+  "materials": [
+    {
+      "id": "wood",
+      "base_color": [
+        0.35,
+        0.18,
+        0.07
+      ],
+      "metallic": 0,
+      "roughness": 0.45
+    },
+    {
+      "id": "tile",
+      "base_color": [
+        0.09,
+        0.35,
+        0.55
+      ],
+      "metallic": 0,
+      "roughness": 0.3
+    }
+  ],
+  "assets": [
+    {
+      "id": "floor",
+      "kind": "procedural",
+      "license": "Original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "wood",
+          "transform": {
+            "scale": [
+              5,
+              3,
+              0.1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tile",
+      "kind": "procedural",
+      "license": "Original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "tile",
+          "transform": {
+            "scale": [
+              0.055,
+              0.23,
+              0.5
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
