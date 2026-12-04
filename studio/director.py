@@ -61,7 +61,7 @@ def allocate_run(project, root):
             number+=1
 
 
-def execute(project, output=None, blender="blender", device="CPU", root="output", previous=None):
+def execute(project, output=None, blender="blender", device="CPU", root="output", previous=None, ffmpeg=None):
     project=Path(project).resolve()
     plan=inspect_plan(project)
     comparison=None
@@ -93,6 +93,12 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
                 if not path.is_file() or not path.stat().st_size:
                     raise ValueError(f"missing or empty artifact: {path}")
                 artifacts.append({"path":str(path.relative_to(output)),"bytes":path.stat().st_size})
+        from .video_preview import encode_preview
+        fps=load_v2(project/"production.json")[0]["fps"]
+        for shot in plan["shots"]:
+            if shot["frames"]>1:
+                video=encode_preview(output/shot["id"],fps,shot["frames"],ffmpeg)
+                artifacts.append({"path":str(video.relative_to(output)),"bytes":video.stat().st_size})
         plan["status"]="inspection"
         save()
         inspections=[]
@@ -129,6 +135,7 @@ def main():
     p.add_argument("project",type=Path)
     p.add_argument("--output",type=Path,help="Explicit fresh output directory; otherwise allocate a numbered run")
     p.add_argument("--root",type=Path,default=Path("output"))
+    p.add_argument("--ffmpeg",help="FFmpeg binary for animated previews")
     p.add_argument("--previous",type=Path,help="Completed baseline run for comparison")
     p.add_argument("--blender",default="blender")
     p.add_argument("--device",choices=["CPU","CUDA","OPTIX"],default="CPU")
@@ -147,7 +154,7 @@ def main():
         result={"project":str(path),"plan":inspect_plan(path)}
     else:
         try:
-            result=execute(args.project,args.output,args.blender,args.device,args.root,args.previous)
+            result=execute(args.project,args.output,args.blender,args.device,args.root,args.previous,args.ffmpeg)
         except FileExistsError as exc:
             parser.exit(2,f"Output already exists: {exc.filename}. Omit --output to allocate a new run.\n")
     print(json.dumps(result,indent=2))

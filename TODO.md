@@ -142,3 +142,12 @@ See docs/audits/travel-articulated.json. Visual review and dynamic balance remai
 Current status: `upright-body` is the approved visual baseline (see top of file).
 The prototype notes above remain scoped to their own audits; dynamic balance is
 still unverified.
+
+## Handoff — 2026-12-04: independent production benchmarks
+
+- [x] Outdoor and engineering benchmarks: validated, rendered, four structural inspections passed.
+- [x] Native sky, bounded mist, camera-facing annotations, verified MP4 and sampled temporal inspection.
+- [x] Visual inspection of revised outdoor wide/path and engineering assembled/exploded endpoint.
+- [x] 90 regression tests passed; both review pages and MP4 delivered HTTP 200.
+- [ ] User visual approval pending. Outdoor remains stylized and washed out; engineering title contrast and render grain need improvement.
+- [ ] Realistic environment assets, PBR/collection import fixtures, terrain scattering/LOD, continuous motion and collision QA.

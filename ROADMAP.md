@@ -70,3 +70,13 @@ These are planned benchmarks, not completed outputs. Each needs a brief, specifi
 Acceptance is an editable scene and rendered review from a new brief without changing core source for that particular scene. Record unsupported features and visual approval separately. Do not confuse authored specifications with automatic prompt compilation.
 
 See [TODO.md](TODO.md) for specialist work and [AGENTS.md](AGENTS.md) for agent rules.
+
+### Independent benchmark evidence (2026-12-04)
+
+Outdoor and engineering production runs completed with shared scene engine.
+Native sky, homogeneous mist, static camera-facing text, H.264 review video
+and representative-frame temporal inspection are implemented. Revised outputs
+passed structural checks (four shots, 27 frames); user visual approval remains
+pending. Outdoor realism and technical annotation contrast remain quality gaps.
+Next prioritize licensed asset ingestion and repeatable production quality gates
+rather than scene-specific engine code.

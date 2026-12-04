@@ -1,0 +1,543 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    640,
+    360
+  ],
+  "asset_catalog": "assets.json",
+  "render": {
+    "samples": 64,
+    "denoise": true
+  },
+  "scenes": [
+    {
+      "id": "assembly",
+      "instances": [
+        {
+          "id": "base",
+          "asset": "base",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "left_support",
+          "asset": "support",
+          "transform": {
+            "location": [
+              -0.2,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "right_support",
+          "asset": "support",
+          "transform": {
+            "location": [
+              0.2,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "left_shaft",
+          "asset": "shaft",
+          "transform": {
+            "location": [
+              -0.11,
+              0,
+              0.15
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "right_shaft",
+          "asset": "shaft",
+          "transform": {
+            "location": [
+              0.11,
+              0,
+              0.15
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "left_bearing",
+          "asset": "bearing",
+          "transform": {
+            "location": [
+              -0.2,
+              0,
+              0.15
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "right_bearing",
+          "asset": "bearing",
+          "transform": {
+            "location": [
+              0.2,
+              0,
+              0.15
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "sleeve",
+          "asset": "sleeve",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.15
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "left_washer",
+          "asset": "washer",
+          "transform": {
+            "location": [
+              -0.055,
+              0,
+              0.15
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "right_washer",
+          "asset": "washer",
+          "transform": {
+            "location": [
+              0.055,
+              0,
+              0.15
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "floor",
+          "asset": "floor",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "world_strength": 0.28,
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            0.1,
+            -0.8,
+            1.1
+          ],
+          "target": [
+            0,
+            0,
+            0.12
+          ],
+          "power_w": 28.000000000000004,
+          "size_m": 0.65,
+          "color": [
+            1,
+            0.92,
+            0.82
+          ]
+        },
+        {
+          "id": "rim",
+          "location": [
+            -0.4,
+            0.65,
+            0.8
+          ],
+          "target": [
+            0,
+            0,
+            0.12
+          ],
+          "power_w": 22.400000000000002,
+          "size_m": 0.5,
+          "color": [
+            0.75,
+            0.87,
+            1
+          ]
+        },
+        {
+          "id": "fill",
+          "location": [
+            0.7,
+            -0.2,
+            0.5
+          ],
+          "target": [
+            0,
+            0,
+            0.12
+          ],
+          "power_w": 9.8,
+          "size_m": 0.45,
+          "color": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "assembled",
+      "scene": "assembly",
+      "frames": 1,
+      "camera": {
+        "lens_mm": 52,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0.64,
+              -1.05,
+              0.67
+            ],
+            "target": [
+              0,
+              0,
+              0.11
+            ]
+          }
+        ]
+      },
+      "animation": [],
+      "annotations": [
+        {
+          "text": "40 mm shaft",
+          "location": [
+            -0.11,
+            0,
+            0.24
+          ],
+          "size_m": 0.024
+        },
+        {
+          "text": "Coupling sleeve",
+          "location": [
+            0.07,
+            0,
+            0.31
+          ],
+          "size_m": 0.024
+        }
+      ]
+    },
+    {
+      "id": "exploded",
+      "scene": "assembly",
+      "frames": 24,
+      "camera": {
+        "lens_mm": 38,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0.85,
+              -1.65,
+              1.05
+            ],
+            "target": [
+              0,
+              0,
+              0.25
+            ]
+          }
+        ]
+      },
+      "animation": [
+        {
+          "instance": "left_shaft",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                -0.11,
+                0,
+                0.15
+              ]
+            },
+            {
+              "frame": 24,
+              "location": [
+                -0.35,
+                0,
+                0.31
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "right_shaft",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0.11,
+                0,
+                0.15
+              ]
+            },
+            {
+              "frame": 24,
+              "location": [
+                0.35,
+                0,
+                0.31
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "left_bearing",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                -0.2,
+                0,
+                0.15
+              ]
+            },
+            {
+              "frame": 24,
+              "location": [
+                -0.32,
+                0,
+                0.39
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "right_bearing",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0.2,
+                0,
+                0.15
+              ]
+            },
+            {
+              "frame": 24,
+              "location": [
+                0.32,
+                0,
+                0.39
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "sleeve",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                0,
+                0.15
+              ]
+            },
+            {
+              "frame": 24,
+              "location": [
+                0,
+                0,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "left_washer",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                -0.055,
+                0,
+                0.15
+              ]
+            },
+            {
+              "frame": 24,
+              "location": [
+                -0.175,
+                0,
+                0.44999999999999996
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "right_washer",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0.055,
+                0,
+                0.15
+              ]
+            },
+            {
+              "frame": 24,
+              "location": [
+                0.175,
+                0,
+                0.44999999999999996
+              ]
+            }
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "text": "Exploded assembly",
+          "location": [
+            0,
+            0,
+            0.67
+          ],
+          "size_m": 0.04
+        }
+      ]
+    }
+  ]
+}

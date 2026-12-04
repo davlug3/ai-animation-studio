@@ -1,0 +1,17 @@
+{
+  "prompt": "Technical visualization of a simplified shaft coupling on a base plate: assembled view and animated exploded arrangement with shafts, bored rings and coupling sleeve.",
+  "required_capabilities": [
+    "geometry.primitives",
+    "geometry.mesh",
+    "materials.principled",
+    "lighting.area",
+    "camera.perspective",
+    "render.cycles",
+    "animation.transforms",
+    "visualization.annotations"
+  ],
+  "limitations": [
+    "Illustrative mechanical assembly, not certified engineering design; simplified bearing mounts and no fasteners.",
+    "Animation is a presentation explosion, not collision-checked disassembly."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "prompt": "Cinematic rural Philippine landscape at early morning: winding dirt road, tropical palms, grassy fields, simple hut and distant hills; wide and low path views.",
+  "required_capabilities": [
+    "geometry.primitives",
+    "geometry.mesh",
+    "materials.principled",
+    "lighting.area",
+    "camera.perspective",
+    "render.cycles",
+    "environment.sky",
+    "environment.mist"
+  ],
+  "limitations": [
+    "Procedural tropical vegetation, simplified hut and terrain; no scanned assets.",
+    "Homogeneous bounded mist; no cloud simulation."
+  ]
+}

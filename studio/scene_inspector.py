@@ -59,4 +59,16 @@ def inspect_scene():
 
 if __name__=="__main__":
     path=Path(sys.argv[sys.argv.index("--")+1])
-    path.write_text(json.dumps(inspect_scene(),indent=2,allow_nan=False)+"\n")
+    scene=bpy.context.scene
+    frames=sorted({scene.frame_start,(scene.frame_start+scene.frame_end)//2,scene.frame_end})
+    reports=[]
+    for frame in frames:
+        scene.frame_set(frame)
+        reports.append(inspect_scene())
+    result=reports[0]
+    result["sampled_frames"]=frames
+    result["temporal_samples"]=[{"frame":r["frame"],"issues":r["issues"],"objects":r["objects"]} for r in reports]
+    result["issues"]=[dict(i,frame=r["frame"]) for r in reports for i in r["issues"]]
+    result["structural_pass"]=all(r["structural_pass"] for r in reports)
+    result["limitations"][0]="Representative start/middle/end frames only"
+    path.write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")

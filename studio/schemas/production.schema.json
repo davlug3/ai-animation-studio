@@ -163,6 +163,65 @@
           "world_strength": {
             "type": "number",
             "minimum": 0
+          },
+          "sky": {
+            "type": "object",
+            "properties": {
+              "elevation_deg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 90
+              },
+              "rotation_deg": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "strength": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20
+              }
+            },
+            "required": [
+              "elevation_deg",
+              "rotation_deg"
+            ],
+            "additionalProperties": false
+          },
+          "mist": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "size": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0.001,
+                  "maximum": 10000
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "density": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "location",
+              "size",
+              "density"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -335,6 +394,38 @@
               "additionalProperties": false
             },
             "minItems": 0
+          },
+          "annotations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "location": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "size_m": {
+                  "type": "number",
+                  "minimum": 0.001,
+                  "maximum": 10
+                }
+              },
+              "required": [
+                "text",
+                "location",
+                "size_m"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [

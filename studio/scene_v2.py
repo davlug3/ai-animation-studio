@@ -25,6 +25,8 @@ def build(d, catalog, shot, path):
     scene.world.use_nodes=True
     spec=next(s for s in d["scenes"] if s["id"]==shot["scene"])
     scene.world.node_tree.nodes.get("Background").inputs["Strength"].default_value=spec.get("world_strength",.3)
+    from environment import configure_environment, add_annotations
+    configure_environment(scene,spec)
     from materials import create_material
     materials={item["id"]:create_material(item) for item in catalog["materials"]}
     assets={a["id"]:a for a in catalog["assets"]}
@@ -122,6 +124,7 @@ def build(d, catalog, shot, path):
     for key in shot["camera"]["keys"]:
         cam.location=key["location"]; aim(cam,key["target"])
         for prop in ("location","rotation_euler"): cam.keyframe_insert(data_path=prop,frame=key["frame"])
+    add_annotations(scene,shot,cam)
     scene.render.engine="CYCLES"
     profile=d.get("render",{})
     scene.cycles.samples=profile.get("samples",32)

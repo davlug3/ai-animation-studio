@@ -36,8 +36,13 @@ def publish_review(output, plan):
             gallery.append(f'<figure><a href="{url}"><img loading="lazy" src="{url}" alt="{escape(sid)} frame {frame}"></a><figcaption>Current · Frame {frame}</figcaption></figure>')
         blend=f"{sid}/scene.blend"
         link=artifact(blend)
-        shots.append({"id":sid,"frames":media,"blend":blend})
-        sections.append(f'<section><h2>{escape(sid.replace("_"," ").title())}</h2><p>{shot["frames"]} rendered frame(s) · <a href="{link}">Editable Blender scene</a></p><div class="gallery">{"".join(gallery)}</div></section>')
+        video=f"{sid}/preview.mp4"
+        player=""
+        if video in approved:
+            url=artifact(video)
+            player=f'<video controls loop muted playsinline preload="metadata" src="{url}" style="width:100%" onloadedmetadata="this.playbackRate=0.5"></video><p>Looping preview · half-speed playback</p>'
+        shots.append({"id":sid,"frames":media,"blend":blend,"video":video if player else None})
+        sections.append(f'<section><h2>{escape(sid.replace("_"," ").title())}</h2><p>{shot["frames"]} rendered frame(s) · <a href="{link}">Editable Blender scene</a></p>{player}<div class="gallery">{"".join(gallery)}</div></section>')
     reports="".join(f'<li>{escape(item["shot"])}: structural {"pass" if item["structural_pass"] else "fail"} · {len(item["issues"])} issue(s) · <a href="../{quote(item["path"],safe="/")}">Inspection JSON</a></li>' for item in plan.get("inspections",[]))
     limitations="".join(f"<li>{escape(str(x))}</li>" for x in plan["brief"].get("limitations",[]))
     page=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Production review</title><style>
