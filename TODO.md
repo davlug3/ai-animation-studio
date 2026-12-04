@@ -16,16 +16,16 @@
 - [x] All three low-key shots built and rendered, with native Blender files. 56 unit tests passed at f55927b.
 - [x] Browser review pages for interior, original workspace and low-key revision.
 
-### Next implementation — M2 advanced geometry (not started)
+### Next implementation — production-first pivot (2026-12-04)
 
-- [ ] Inspect studio/scene_v2.py, studio/spec.py, studio/schemas/assets.schema.json, studio/capabilities.py and tests/test_v2.py. Preserve existing v2 contracts and parent pivot behavior.
-- [ ] Research official Blender API for target version and implement a reusable geometry module incrementally: lathe/revolved profiles (closed hollow vessels), curve extrusion (cables/pipes/handles), torus, then explicit custom mesh with validation.
-- [ ] Add declarative solidify, subdivision and boolean operations with explicit targets and operation order. Reject unsupported or invalid parameters before Blender execution.
-- [ ] Add mesh reuse/instancing where compatible with independent transforms, materials and rigging. Measure memory/build performance before and after.
-- [ ] Add schema and semantic tests plus actual Blender build/render integration tests; test all existing demos for regressions.
-- [ ] Replace approximate segmented mugs/glass/cables in the workspace with reusable geometry, not bespoke execution scripts. Preserve the previous rendered baseline and compare in browser.
-- [ ] Extend asset import and provenance tests; evaluate licensed high-detail assets and scanned PBR textures. Add triplanar mapping, layered wear and true displacement only with validated contracts and render checks.
-- [ ] Complete M2 clean-checkout reproducibility and visual review gate before M3 environments, lighting and cameras.
+- [x] Lathe, torus, circular sweep, explicit mesh, ordered solidify/subdivision/boolean modifiers and UV mapping.
+- [x] Conservative mesh sharing; measured workspace build 27.83 to 11.66 seconds, 569 objects unchanged, 335 unique meshes. Evaluated geometry comparison passed after normalizing face order. At half resolution / 16 samples mean channel error 0.000275, 627 channels above 0.1 (0.068%), maximum 0.910; not pixel-identical.
+- [x] Workspace geometry revision: three native builds and three rendered frames, comparison page. Images predate reuse/UV revision; visual approval pending.
+- [ ] Verify PBR image maps and collection import using portable fixtures; preserve provenance.
+- [ ] Build unrelated product benchmark using current v2 contract, without scene-specific execution code.
+- [ ] Add director/inspection/revision orchestration contract, then outdoor and engineering benchmarks.
+- [ ] Validate clean-checkout reproducibility; review visual results. M2 not fully closed.
+- [ ] Defer additional geometry refinements unless demanded by a production benchmark.
 
 ### Review and reproducibility
 

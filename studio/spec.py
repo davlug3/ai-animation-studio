@@ -92,7 +92,23 @@ def load_v2(path):
             continue
         require("parts" in a and "source" not in a and "collection" not in a,a["id"],"procedural asset requires parts only")
         parts=index(a["parts"],a["id"])
+        try:
+            from .modifiers import validate_modifiers
+        except ImportError:
+            from modifiers import validate_modifiers
+        validate_modifiers(parts,require)
         for p in parts.values():
+            try:
+                from .geometry import VALIDATORS
+            except ImportError:
+                from geometry import VALIDATORS
+            for kind, validate in VALIDATORS.items():
+                require((kind in p) == (p["primitive"] == kind),p["id"],kind+" parameters required only for "+kind+" primitive")
+                if kind in p:
+                    try:
+                        validate(p[kind])
+                    except ValueError as exc:
+                        raise SpecError(f"{p['id']}: {exc}") from exc
             require(p["material"] in materials,p["id"],"unknown material")
             seen={p["id"]}; parent=p.get("parent")
             while parent is not None:

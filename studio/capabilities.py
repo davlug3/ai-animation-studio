@@ -4,6 +4,11 @@ from pathlib import Path
 
 CAPABILITIES = {
     "geometry.primitives": {"status":"supported","values":["cube","sphere","cylinder"]},
+    "geometry.lathe": {"status":"supported","limitations":["Closed axis-to-axis profiles; parametric UVs"]},
+    "geometry.torus": {"status":"supported","limitations":["Parametric UVs"]},
+    "geometry.curve": {"status":"supported","limitations":["Capped circular polyline sweep with UVs; no collision checks"]},
+    "geometry.mesh": {"status":"supported","limitations":["Triangle/quad surfaces; optional explicit corner UVs; no global self-intersection checks"]},
+    "geometry.modifiers": {"status":"supported","values":["solidify","subdivision","boolean"],"limitations":["Boolean targets must be parts of the same asset; geometry validity of evaluated results not guaranteed"]},
     "geometry.hierarchy": {"status":"supported"},
     "assets.blend_collection": {"status":"supported","limitations":["Collection-level instancing; internal rig targets unavailable"]},
     "materials.principled": {"status":"supported","fields":["base_color","metallic","roughness"]},

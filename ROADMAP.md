@@ -34,7 +34,7 @@ Gaps: general prompt planning, broader geometry/material/environment support, cl
 | M7 | Visual QA and revision | Inspectable previews, diagnostics, targeted revision and approval. |
 | M8 | Multi-shot and audio | Assemble shots with explicit timing and licensed/consented audio. |
 
-M1 and M2 are immediate priorities. Defer character-only refinement unless required by a benchmark or explicitly requested.
+M1 external-agent authoring is implemented. M2 geometry is implemented with remaining asset and visual gates. Prioritize end-to-end diversity and AI orchestration rather than exhaustive low-level capability development. Defer specialist refinement unless a production benchmark requires it.
 
 ## Planned benchmark suite
 
@@ -59,8 +59,14 @@ These are planned benchmarks, not completed outputs. Each needs a brief, specifi
 - Record unsupported features, approximations and unverified quality.
 - Preserve approved assets and unrelated settings.
 
-## Next task
+## Execution priorities (2026-12-04)
 
-Implement M1: inspect current schemas and builder, expose a machine-readable capability registry and authoring guide, add validation tests and a declarative interior benchmark. Extend the builder where the benchmark demonstrates missing reusable capabilities. Do not claim a bundled prompt compiler until implemented and tested.
+1. Stabilize current geometry and record measured limitations.
+2. Exercise existing capabilities on unrelated product, outdoor and engineering briefs; extend only where a benchmark requires it.
+3. Expose native Blender operations through registered, validated adapters. Prefer existing Blender functionality over custom engines. Future trusted Python extensions must be explicitly authorized and versioned; never execute untrusted scene-spec code.
+4. Implement a provider-independent director loop: brief, capability resolution, plan, validated spec, build, inspect, targeted revision, export. Keep external-agent and shell workflows usable.
+5. Add licensed asset discovery/import and provenance, environment construction, then integrated character motion, physics and audio as driven by production briefs.
+
+Acceptance is an editable scene and rendered review from a new brief without changing core source for that particular scene. Record unsupported features and visual approval separately. Do not confuse authored specifications with automatic prompt compilation.
 
 See [TODO.md](TODO.md) for specialist work and [AGENTS.md](AGENTS.md) for agent rules.

@@ -245,7 +245,11 @@
                   "enum": [
                     "cube",
                     "sphere",
-                    "cylinder"
+                    "cylinder",
+                    "lathe",
+                    "torus",
+                    "curve",
+                    "mesh"
                   ]
                 },
                 "material": {
@@ -295,6 +299,202 @@
                 "bone": {
                   "type": "string",
                   "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                },
+                "lathe": {
+                  "type": "object",
+                  "properties": {
+                    "profile": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 256,
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "segments": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 256
+                    }
+                  },
+                  "required": [
+                    "profile"
+                  ],
+                  "additionalProperties": false
+                },
+                "torus": {
+                  "type": "object",
+                  "properties": {
+                    "major_radius": {
+                      "type": "number",
+                      "minimum": 1e-06
+                    },
+                    "minor_radius": {
+                      "type": "number",
+                      "minimum": 1e-06
+                    },
+                    "segments": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 256
+                    },
+                    "sides": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 256
+                    }
+                  },
+                  "required": [
+                    "major_radius",
+                    "minor_radius"
+                  ],
+                  "additionalProperties": false
+                },
+                "curve": {
+                  "type": "object",
+                  "properties": {
+                    "points": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 1024,
+                      "items": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "radius": {
+                      "type": "number",
+                      "minimum": 1e-06
+                    },
+                    "sides": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 256
+                    }
+                  },
+                  "required": [
+                    "points",
+                    "radius"
+                  ],
+                  "additionalProperties": false
+                },
+                "mesh": {
+                  "type": "object",
+                  "required": [
+                    "vertices",
+                    "faces"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "vertices": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 100000,
+                      "items": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "faces": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 200000,
+                      "items": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "uvs": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 200000,
+                      "items": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "modifiers": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "solidify",
+                          "subdivision",
+                          "boolean"
+                        ]
+                      },
+                      "thickness": {
+                        "type": "number",
+                        "minimum": 1e-06
+                      },
+                      "offset": {
+                        "type": "number",
+                        "minimum": -1,
+                        "maximum": 1
+                      },
+                      "levels": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4
+                      },
+                      "mode": {
+                        "enum": [
+                          "CATMULL_CLARK",
+                          "SIMPLE"
+                        ]
+                      },
+                      "target": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      },
+                      "operation": {
+                        "enum": [
+                          "DIFFERENCE",
+                          "UNION",
+                          "INTERSECT"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "visible": {
+                  "type": "boolean"
                 }
               },
               "required": [

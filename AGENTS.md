@@ -14,3 +14,6 @@ Whenever requesting visual approval, publish a neat browser review page using re
 
 ## Runtime parameter editor
 All user-adjustable asset, motion, scene and render tuning must use reusable runtime parameter definitions and validated configuration, not per-project hardcoded editor controls. Generate controls from definitions; preserve approved values and version configurations. Agents and users must use the same configuration contract. Exported settings must be consumed by the actual Blender processors. Do not claim live previews or job execution until wired and verified.
+
+## Production-first priority
+Prefer native Blender operations and benchmark-driven extensions. Each iteration should close a real gap in a diverse end-to-end production or the director/inspection/revision loop. Do not expand low-level geometry or rendering features indefinitely. Treat arbitrary Python extensions as trusted executable code, not ordinary scene data.

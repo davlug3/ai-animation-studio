@@ -1,5 +1,7 @@
 """Build editable Blender scenes from validated asset and shot specifications."""
 import math
+import json
+import os
 import bpy
 import rigging
 from mathutils import Vector
@@ -28,6 +30,8 @@ def build(d, catalog, shot, path):
     assets={a["id"]:a for a in catalog["assets"]}
     objects={}
     rigs={}
+    mesh_cache={}
+    reuse=os.environ.get("STUDIO_MESH_REUSE","1")!="0"
     for inst in spec["instances"]:
         aid=inst["id"]; a=assets[inst["asset"]]
         root=bpy.data.objects.new(aid,None); scene.collection.objects.link(root)
@@ -44,20 +48,39 @@ def build(d, catalog, shot, path):
             rigs[aid]=rigging.create(root,a["rig"],scene)
             for skin in a.get("skins",[]):
                 rigging.create_skin(root,rigs[aid][0],skin,materials[skin["material"]],scene)
+        meshes={}
         # Part origins are independent of mesh dimensions; parenting does not inherit mesh size.
         for p in a["parts"]:
             pivot=bpy.data.objects.new(aid+"."+p["id"],None); scene.collection.objects.link(pivot)
             objects[(aid,p["id"])]=pivot
-            primitive={"cube":bpy.ops.mesh.primitive_cube_add,"sphere":bpy.ops.mesh.primitive_uv_sphere_add,"cylinder":bpy.ops.mesh.primitive_cylinder_add}[p["primitive"]]
-            if p["primitive"]=="cube": primitive(size=1)
-            elif p["primitive"]=="sphere": primitive(radius=.5)
-            else: primitive(radius=.5,depth=1)
-            mesh=bpy.context.object; mesh.name=pivot.name+".mesh"
+            # Only immutable base geometry is shared. Rigged assets stay independent.
+            key=json.dumps([p["primitive"],p.get(p["primitive"]),p["transform"].get("scale",[1,1,1]),p["material"]],sort_keys=True)
+            eligible=reuse and "rig" not in a and not p.get("bevel",0) and not p.get("modifiers")
+            if eligible and key in mesh_cache:
+                mesh=bpy.data.objects.new(pivot.name+".mesh",mesh_cache[key])
+                scene.collection.objects.link(mesh)
+            else:
+                if p["primitive"] in ("lathe","torus","curve","mesh"):
+                    from geometry import create_geometry
+                    mesh=create_geometry(p["primitive"],p[p["primitive"]],pivot.name+".mesh",scene.collection)
+                    bpy.ops.object.select_all(action="DESELECT")
+                    bpy.context.view_layer.objects.active=mesh
+                    mesh.select_set(True)
+                else:
+                    primitive={"cube":bpy.ops.mesh.primitive_cube_add,"sphere":bpy.ops.mesh.primitive_uv_sphere_add,"cylinder":bpy.ops.mesh.primitive_cylinder_add}[p["primitive"]]
+                    if p["primitive"]=="cube": primitive(size=1)
+                    elif p["primitive"]=="sphere": primitive(radius=.5)
+                    else: primitive(radius=.5,depth=1)
+                    mesh=bpy.context.object; mesh.name=pivot.name+".mesh"
+                # Scale is mesh dimensions in local units; parent pivots remain unit scale.
+                mesh.scale=p["transform"].get("scale",[1,1,1])
+                bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+                mesh.data.materials.append(materials[p["material"]])
+                if eligible: mesh_cache[key]=mesh.data
+            meshes[p["id"]]=mesh
+            mesh.hide_render=not p.get("visible",True)
+            if not p.get("visible",True): mesh.display_type="WIRE"
             mesh.parent=pivot
-            # Scale is mesh dimensions in local units; parent pivots remain unit scale.
-            mesh.scale=p["transform"].get("scale",[1,1,1])
-            bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-            mesh.data.materials.append(materials[p["material"]])
             if p.get("bevel",0):
                 b=mesh.modifiers.new("Bevel","BEVEL"); b.width=p["bevel"]; b.segments=3
                 if hasattr(mesh.data,"use_auto_smooth"): mesh.data.use_auto_smooth=True
@@ -71,6 +94,9 @@ def build(d, catalog, shot, path):
             if "bone" in p:
                 bpy.context.view_layer.update()
                 rigging.bind(pivot,rigs[aid][0],p["bone"])
+        from modifiers import configure_modifiers
+        for p in a["parts"]:
+            configure_modifiers(meshes[p["id"]],p.get("modifiers",[]),meshes)
     for aid,(arm,controls) in rigs.items():
         motions=[m for m in shot.get("motions",[]) if m["instance"]==aid]
         if not motions: continue
