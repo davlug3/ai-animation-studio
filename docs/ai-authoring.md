@@ -29,3 +29,27 @@ Native scene inspection samples start, middle and end frames. This is not
 continuous collision testing, perceptual motion analysis or visual approval.
 
 See benchmarks/outdoor-ph and benchmarks/engineering-coupling for examples.
+
+### Asset provenance, terrain scattering and production QA
+
+Optional project-root provenance.json (version 1, files array) records
+path, source, author, license and sha256 for external collection and map
+files. The director verifies every supplied entry and coverage of all
+referenced external files. Missing manifests are reported, not implicitly
+verified; quality.json may require_provenance. License assertions are not
+independent legal verification. Use authorized assets only.
+
+Scene scatter batches reference an explicit terrain instance and specify
+bounds, seed, count, lod (asset and max_distance_m), optional spacing_m,
+max_slope_deg, rectangular exclude zones, scale_range and lod_origin.
+Native raycasts place instances on the uppermost surface. LOD is static,
+not automatically updated with camera motion; count must be satisfiable.
+Collection terrain itself is not supported.
+
+Optional quality.json version 1 has a shots dictionary of per-shot policies:
+objects (root object names), collision_pairs, max_speed_m_s,
+overlap_tolerance_m and reject_overlap. Every integer frame is evaluated;
+reports are linked from the review. Overlap candidates use world AABBs,
+not exact mesh collision or swept-volume analysis. Speed is translational,
+not a full perceptual motion measure. Policies should select pairs with
+meaningful non-contact expectations. Visual approval remains separate.

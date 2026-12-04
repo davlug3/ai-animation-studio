@@ -34,7 +34,39 @@ def build(d, catalog, shot, path):
     rigs={}
     mesh_cache={}
     reuse=os.environ.get("STUDIO_MESH_REUSE","1")!="0"
-    for inst in spec["instances"]:
+    # Build explicit terrain before resolving deterministic scatter batches.
+    pending=list(spec["instances"])
+    from scattering import scatter
+    def resolved_instances():
+        yield from pending
+        for cfg in spec.get("scatter",[]):
+            bpy.context.view_layer.update()
+            root=objects[(cfg["terrain"],None)]
+            meshes=[o for o in root.children_recursive if o.type=="MESH"]
+            if not meshes:raise ValueError("Scatter terrain has no direct mesh geometry")
+            deps=bpy.context.evaluated_depsgraph_get()
+            evaluated=[(m.evaluated_get(deps),m.matrix_world.inverted()) for m in meshes]
+            top=max((m.matrix_world @ Vector(c)).z for m,_ in evaluated for c in m.bound_box)+1
+            cache={}
+            def sample(x,y):
+                key=(x,y)
+                if key not in cache:
+                    best=None
+                    for mesh,inv in evaluated:
+                        start=inv @ Vector((x,y,top))
+                        direction=(inv.to_3x3() @ Vector((0,0,-1))).normalized()
+                        hit,point,normal,_=mesh.ray_cast(start,direction)
+                        if hit:
+                            z=(mesh.matrix_world @ point).z
+                            n=(inv.to_3x3().transposed() @ normal).normalized()
+                            angle=math.degrees(math.acos(max(-1,min(1,n.z))))
+                            if best is None or z>best[0]:best=(z,angle)
+                    cache[key]=best or (None,90)
+                return cache[key]
+            batch=scatter(cfg,lambda x,y:sample(x,y)[0],lambda x,y:sample(x,y)[1])
+            if len(batch)!=cfg["count"]:raise ValueError("Scatter density cannot be satisfied: "+cfg["id"])
+            yield from batch
+    for inst in resolved_instances():
         aid=inst["id"]; a=assets[inst["asset"]]
         root=bpy.data.objects.new(aid,None); scene.collection.objects.link(root)
         root["asset_id"]=a["id"]; root["asset_license"]=a["license"]

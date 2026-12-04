@@ -23,7 +23,9 @@ CAPABILITIES = {
     "environment.sky": {"status":"supported","limitations":["Native procedural sky with sun disc"]},
     "environment.mist": {"status":"supported","limitations":["Bounded homogeneous scattering volume"]},
     "visualization.annotations": {"status":"supported","limitations":["Camera-facing world-space text; static position"]},
-    "environment.terrain": {"status":"planned"},
+    "environment.terrain": {"status":"supported","limitations":["Explicit terrain mesh raycasting; static distance-based LOD"]},
+    "environment.scatter": {"status":"supported","limitations":["Seeded placement, slope and rectangular exclusion filters; static LOD"]},
+    "quality.frame_sampling": {"status":"supported","limitations":["Every integer frame; explicit object selection and AABB candidates"]},
     "physics.simulation": {"status":"planned"},
     "director.prompt_compiler": {"status":"planned"},
 }

@@ -117,6 +117,15 @@ def load_v2(path):
     scenes=index(d["scenes"],"scenes")
     for s in scenes.values():
         instances=index(s["instances"],s["id"])
+        for scatter in index(s.get("scatter",[]),s["id"]+".scatter").values():
+            require(scatter["terrain"] in instances,scatter["id"],"unknown terrain instance")
+            require(all(l["asset"] in assets for l in scatter["lod"]),scatter["id"],"unknown LOD asset")
+            require(scatter["bounds"][0]<scatter["bounds"][2] and scatter["bounds"][1]<scatter["bounds"][3],scatter["id"],"invalid bounds")
+            require(all(a<c and b<d for a,b,c,d in scatter.get("exclude",[])),scatter["id"],"invalid exclusion bounds")
+            scale=scatter.get("scale_range",[1,1])
+            require(scale[0]<=scale[1],scatter["id"],"invalid scale range")
+            require(not any(k.startswith(scatter["id"]+"_") for k in instances),scatter["id"],"scatter ID conflicts with instance")
+
         index(s["lights"],s["id"]+" lights")
         for i in instances.values():
             require(i["asset"] in assets,i["id"],"unknown asset")

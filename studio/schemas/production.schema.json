@@ -222,6 +222,107 @@
               "density"
             ],
             "additionalProperties": false
+          },
+          "scatter": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,45}$"
+                },
+                "seed": {
+                  "type": "integer"
+                },
+                "bounds": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "terrain": {
+                  "type": "string"
+                },
+                "spacing_m": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "max_slope_deg": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 90
+                },
+                "exclude": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  }
+                },
+                "lod_origin": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "scale_range": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 1e-06,
+                    "maximum": 10000
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "lod": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "asset": {
+                        "type": "string"
+                      },
+                      "max_distance_m": {
+                        "type": "number",
+                        "minimum": 0.001,
+                        "maximum": 1000000
+                      }
+                    },
+                    "required": [
+                      "asset",
+                      "max_distance_m"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "seed",
+                "bounds",
+                "count",
+                "terrain",
+                "lod"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [

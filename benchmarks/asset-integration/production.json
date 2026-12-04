@@ -1,0 +1,141 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    640,
+    360
+  ],
+  "asset_catalog": "assets.json",
+  "render": {
+    "samples": 32,
+    "denoise": true
+  },
+  "scenes": [
+    {
+      "id": "field",
+      "instances": [
+        {
+          "id": "terrain",
+          "asset": "terrain",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "tile",
+          "asset": "test_tile",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.125
+            ]
+          }
+        },
+        {
+          "id": "imported",
+          "asset": "rock",
+          "transform": {
+            "location": [
+              1.2,
+              0,
+              0.2
+            ]
+          }
+        }
+      ],
+      "world_strength": 0.4,
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            -3,
+            -4,
+            6
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "power_w": 750,
+          "size_m": 4,
+          "color": [
+            1,
+            0.9,
+            0.75
+          ]
+        }
+      ],
+      "scatter": [
+        {
+          "id": "rocks",
+          "seed": 72,
+          "terrain": "terrain",
+          "bounds": [
+            -5,
+            -5,
+            5,
+            5
+          ],
+          "count": 25,
+          "spacing_m": 0.6,
+          "max_slope_deg": 20,
+          "exclude": [
+            [
+              -2,
+              -2,
+              2,
+              2
+            ]
+          ],
+          "lod_origin": [
+            0,
+            0,
+            0
+          ],
+          "lod": [
+            {
+              "asset": "rock",
+              "max_distance_m": 4
+            },
+            {
+              "asset": "rock_lod",
+              "max_distance_m": 10
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "integration",
+      "scene": "field",
+      "frames": 1,
+      "camera": {
+        "lens_mm": 42,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              7,
+              -9,
+              8
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "animation": []
+    }
+  ]
+}

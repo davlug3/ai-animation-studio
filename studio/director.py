@@ -37,7 +37,13 @@ def inspect_plan(project):
             paths.add(Path(asset["_source_path"]))
     for material in catalog["materials"]:
         paths.update(Path(p) for p in material.get("_map_paths",{}).values())
+    from .asset_provenance import verify_manifest
+    external=[str(p.relative_to(project)) for p in paths if p not in {project/"brief.json",production,asset_catalog}]
+    provenance=verify_manifest(project,external)
+    if (project/"provenance.json").is_file():paths.add(project/"provenance.json")
+    if (project/"quality.json").is_file():paths.add(project/"quality.json")
     return {
+        "provenance":provenance,
         "contract_version":1,
         "authoring_mode":"external_agent",
         "brief":brief,
@@ -112,6 +118,27 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
         plan["inspections"]=inspections
         if not all(item["structural_pass"] for item in inspections):
             raise ValueError("structural scene inspection failed; see inspection reports")
+        policy_path=project/"quality.json"
+        if policy_path.is_file():
+            policy=json.loads(policy_path.read_text())
+            if policy.get("version")!=1 or not isinstance(policy.get("shots"),dict):
+                raise ValueError("Invalid quality policy")
+            known={s["id"] for s in plan["shots"]}
+            if not set(policy["shots"])<=known:
+                raise ValueError("Unknown quality shot")
+            if policy.get("require_provenance") and plan["provenance"]["status"]!="verified":
+                raise ValueError("Required provenance missing")
+            plan["quality"]=[]
+            for sid,cfg in policy["shots"].items():
+                folder=output/sid
+                local=folder/"quality-policy.json"
+                local.write_text(json.dumps(cfg))
+                report=folder/"quality.json"
+                subprocess.run([blender,"-b",str(folder/"scene.blend"),"--python-exit-code","1","--python",str(Path(__file__).with_name("native_quality.py").resolve()),"--",str(local),str(report)],check=True)
+                result=json.loads(report.read_text())
+                plan["quality"].append({"shot":sid,"path":str(report.relative_to(output)),"passed":result["passed"],"frames":result["frames"],"collision_candidates":len(result["collision_candidates"])})
+            if not all(r["passed"] for r in plan["quality"]):
+                raise ValueError("Production quality gate failed")
         plan.update(status="ready_for_review",artifacts=artifacts)
         if comparison is not None:
             from .production_review import attach_comparison

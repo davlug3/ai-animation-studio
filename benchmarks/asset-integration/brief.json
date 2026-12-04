@@ -1,0 +1,12 @@
+{
+  "prompt": "Verify native collection import, five PBR maps and deterministic terrain scattering with static LOD.",
+  "required_capabilities": [
+    "assets.blend_collection",
+    "materials.pbr_textures",
+    "environment.scatter"
+  ],
+  "limitations": [
+    "Original CC0 fixture, not third-party production-quality art.",
+    "Static LOD, no camera-dependent transitions."
+  ]
+}

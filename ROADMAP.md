@@ -80,3 +80,12 @@ passed structural checks (four shots, 27 frames); user visual approval remains
 pending. Outdoor realism and technical annotation contrast remain quality gaps.
 Next prioritize licensed asset ingestion and repeatable production quality gates
 rather than scene-specific engine code.
+
+### Asset and production quality integration (2026-12-04)
+
+Outdoor and engineering run-02 baselines received user approval. Native
+asset/PBR fixture verified with provenance, deterministic raycast placement
+and two static LOD tiers. Optional full integer-frame motion and AABB
+candidate gates are available to the director. Actual high-quality licensed
+third-party art, camera-dependent LOD and continuous geometric collision
+are future capability gaps, not verified features.

@@ -151,3 +151,14 @@ still unverified.
 - [x] 90 regression tests passed; both review pages and MP4 delivered HTTP 200.
 - [ ] User visual approval pending. Outdoor remains stylized and washed out; engineering title contrast and render grain need improvement.
 - [ ] Realistic environment assets, PBR/collection import fixtures, terrain scattering/LOD, continuous motion and collision QA.
+
+## Handoff — 2026-12-04: production realism / integration
+
+User approved outdoor and engineering revised visual baselines at run-02.
+- [x] Provenance manifest, checksums and optional provenance requirement.
+- [x] Native collection + five PBR map integration fixture; 25 scattered instances (10 near / 15 far), packed maps and color spaces verified.
+- [x] Seeded terrain placement, spacing, slope/exclusion filters and static LOD.
+- [x] Every-integer-frame QA with selected collision candidates and policy gates. Engineering run-02 native audit: 24 frames, zero selected shaft overlaps; peak sleeve speed 0.5475 m/s.
+- [x] 93 regression tests passed. Asset integration run-02 rendered and visually inspected; review served HTTP 200.
+- [ ] Integrate actual licensed high-quality third-party assets; fixture is original CC0 low-poly art, not a realism benchmark.
+- [ ] Exact mesh/swept collision and subframe QA; dynamic camera-dependent LOD; production-scale vegetation.

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "shots": {
+    "exploded": {
+      "objects": [
+        "left_shaft",
+        "right_shaft",
+        "sleeve"
+      ],
+      "collision_pairs": [
+        [
+          "left_shaft",
+          "right_shaft"
+        ]
+      ],
+      "max_speed_m_s": 1.5,
+      "overlap_tolerance_m": 0.001,
+      "reject_overlap": true
+    }
+  }
+}

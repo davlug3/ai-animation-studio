@@ -1,0 +1,113 @@
+{
+  "schema_version": 2,
+  "materials": [
+    {
+      "id": "ground",
+      "base_color": [
+        0.15,
+        0.22,
+        0.07
+      ],
+      "metallic": 0,
+      "roughness": 0.8
+    },
+    {
+      "id": "mapped",
+      "base_color": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "metallic": 0,
+      "roughness": 0.5,
+      "maps": {
+        "base_color": "base_color.png",
+        "roughness": "roughness.png",
+        "metallic": "metallic.png",
+        "normal": "normal.png",
+        "height": "height.png"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "terrain",
+      "kind": "procedural",
+      "license": "CC0-1.0",
+      "parts": [
+        {
+          "id": "ground",
+          "primitive": "cube",
+          "material": "ground",
+          "transform": {
+            "scale": [
+              12,
+              12,
+              0.2
+            ],
+            "location": [
+              0,
+              0,
+              -0.1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "test_tile",
+      "kind": "procedural",
+      "license": "CC0-1.0",
+      "parts": [
+        {
+          "id": "tile",
+          "primitive": "cube",
+          "material": "mapped",
+          "transform": {
+            "scale": [
+              1,
+              1,
+              0.25
+            ],
+            "location": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rock_lod",
+      "kind": "procedural",
+      "license": "CC0-1.0",
+      "parts": [
+        {
+          "id": "rock",
+          "primitive": "sphere",
+          "material": "ground",
+          "transform": {
+            "scale": [
+              0.6,
+              0.5,
+              0.3
+            ],
+            "location": [
+              0,
+              0,
+              0.15
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rock",
+      "kind": "blend_collection",
+      "license": "CC0-1.0",
+      "source": "rock.blend",
+      "collection": "FixtureRock"
+    }
+  ]
+}
