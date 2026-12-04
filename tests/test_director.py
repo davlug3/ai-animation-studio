@@ -59,3 +59,23 @@ class DirectorTests(unittest.TestCase):
         (out/"hero/000001.png").unlink()
         with self.assertRaises(ValueError):
             publish_review(out,plan)
+
+    def test_comparison_baseline(self):
+        from studio.production_review import load_comparison, attach_comparison
+        plan=inspect_plan(self.project)
+        old=self.root/"old"
+        old.mkdir()
+        artifacts=[]
+        for shot in plan["shots"]:
+            rel=shot["id"]+"/000001.png"
+            (old/rel).parent.mkdir()
+            (old/rel).write_bytes(b"frame")
+            artifacts.append({"path":rel,"bytes":5})
+        (old/"run.json").write_text(json.dumps({**plan,"status":"ready_for_review","artifacts":artifacts}))
+        comparison=load_comparison(old,plan)
+        new=self.root/"new"
+        attach_comparison(new,comparison)
+        self.assertEqual((new/"comparison/hero/000001.png").read_bytes(),b"frame")
+        (old/"hero/000001.png").write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            load_comparison(old,plan)

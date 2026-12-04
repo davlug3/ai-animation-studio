@@ -24,7 +24,9 @@
 - [ ] Verify PBR image maps and collection import using portable fixtures; preserve provenance.
 - [x] Product studio benchmark built and rendered two shots using unchanged core engine. External-agent authored, visual approval pending.
 - [x] Initial external-agent director: capability validation, input hashes, immutable numbered runs, artifact verification and generated static review. 69 unit tests passed; product director execution verified.
-- [ ] Add automated native scene inspection and targeted revision, then outdoor and engineering benchmarks.
+- [x] Native scene inspection, targeted revisions and before/after review; external chat agent import and optional provider adapters. 85 unit tests passed.
+- [x] Local Commander native image retrieval verified; visually guided product revision built, rendered and structurally inspected. User visual approval pending.
+- [ ] Continue outdoor and engineering benchmarks; verify PBR and asset imports.
 - [ ] Validate clean-checkout reproducibility; review visual results. M2 not fully closed.
 - [ ] Defer additional geometry refinements unless demanded by a production benchmark.
 

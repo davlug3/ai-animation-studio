@@ -61,9 +61,13 @@ def allocate_run(project, root):
             number+=1
 
 
-def execute(project, output=None, blender="blender", device="CPU", root="output"):
+def execute(project, output=None, blender="blender", device="CPU", root="output", previous=None):
     project=Path(project).resolve()
     plan=inspect_plan(project)
+    comparison=None
+    if previous is not None:
+        from .production_review import load_comparison
+        comparison=load_comparison(previous,plan)
     if output is None:
         output=allocate_run(project,root)
     else:
@@ -89,7 +93,23 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
                 if not path.is_file() or not path.stat().st_size:
                     raise ValueError(f"missing or empty artifact: {path}")
                 artifacts.append({"path":str(path.relative_to(output)),"bytes":path.stat().st_size})
+        plan["status"]="inspection"
+        save()
+        inspections=[]
+        inspector=Path(__file__).with_name("scene_inspector.py").resolve()
+        for shot in plan["shots"]:
+            folder=output/shot["id"]
+            report=folder/"inspection.json"
+            subprocess.run([blender,"-b",str(folder/"scene.blend"),"--python-exit-code","1","--python",str(inspector),"--",str(report)],check=True)
+            result=json.loads(report.read_text())
+            inspections.append({"shot":shot["id"],"path":str(report.relative_to(output)),"structural_pass":result["structural_pass"],"issues":result["issues"]})
+        plan["inspections"]=inspections
+        if not all(item["structural_pass"] for item in inspections):
+            raise ValueError("structural scene inspection failed; see inspection reports")
         plan.update(status="ready_for_review",artifacts=artifacts)
+        if comparison is not None:
+            from .production_review import attach_comparison
+            plan["comparison"]=attach_comparison(output,comparison)
         plan["review"]=publish_review(output,plan)
         save()
         return plan
@@ -109,16 +129,25 @@ def main():
     p.add_argument("project",type=Path)
     p.add_argument("--output",type=Path,help="Explicit fresh output directory; otherwise allocate a numbered run")
     p.add_argument("--root",type=Path,default=Path("output"))
+    p.add_argument("--previous",type=Path,help="Completed baseline run for comparison")
     p.add_argument("--blender",default="blender")
     p.add_argument("--device",choices=["CPU","CUDA","OPTIX"],default="CPU")
+    p=sub.add_parser("revise")
+    p.add_argument("project",type=Path)
+    p.add_argument("request",type=Path)
+    p.add_argument("--destination",type=Path,required=True)
     args=parser.parse_args()
     if args.action=="contract":
         result={"workflow":["author brief.json, assets and production.json","inspect","execute","review","revise in a new run"],"authoring_mode":"external_agent","registry":describe()}
     elif args.action=="inspect":
         result=inspect_plan(args.project)
+    elif args.action=="revise":
+        from .revision import revise
+        path=revise(args.project,args.destination,json.loads(args.request.read_text()))
+        result={"project":str(path),"plan":inspect_plan(path)}
     else:
         try:
-            result=execute(args.project,args.output,args.blender,args.device,args.root)
+            result=execute(args.project,args.output,args.blender,args.device,args.root,args.previous)
         except FileExistsError as exc:
             parser.exit(2,f"Output already exists: {exc.filename}. Omit --output to allocate a new run.\n")
     print(json.dumps(result,indent=2))

@@ -17,3 +17,9 @@ All user-adjustable asset, motion, scene and render tuning must use reusable run
 
 ## Production-first priority
 Prefer native Blender operations and benchmark-driven extensions. Each iteration should close a real gap in a diverse end-to-end production or the director/inspection/revision loop. Do not expand low-level geometry or rendering features indefinitely. Treat arbitrary Python extensions as trusted executable code, not ordinary scene data.
+
+
+## Primary mode: external AI chat agent
+The external agent (including ChatGPT through Local Commander) is the director. No separate AI API, local LLM or API key is required. Read docs/external-agent.md, discover capabilities, author JSON, validate/import, execute, inspect and revise via shell commands. Do not ask the user to configure a model merely to use this mode. Optional HTTP/command providers are secondary. Never imply a local browser preview was visually inspected unless actual images were accessible to the agent.
+
+When Local Commander read_image is available, retrieve representative frames directly before recommending visual changes. Record observations and revision rationale. Compare the revised frames against the same baseline shot. User approval remains separate.

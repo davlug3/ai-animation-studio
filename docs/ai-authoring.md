@@ -12,3 +12,5 @@ See benchmarks/interior for a complete minimal static scene. External agents can
 ## Production director
 
 Use python3 -m studio.director contract to discover the external-agent workflow; inspect PROJECT to validate a brief and hash its inputs; execute PROJECT to build, render and verify artifacts in a fresh numbered output directory. Optional --output specifies an unused directory. Each successful run contains run.json and review/index.html. Static frame galleries are not motion approval. No bundled prompt compiler yet.
+
+For the primary ChatGPT/Local Commander workflow, see [External chat agent workflow](external-agent.md). Use planner import to accept agent-authored JSON without calling a model endpoint.

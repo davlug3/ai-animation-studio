@@ -6,7 +6,7 @@ Build complete, editable Blender scenes and multi-shot productions from natural-
 
 ## Architecture
 
-1. **Director:** interpret briefs, identify constraints, select capabilities and author validated production plans. Support external AI agents first; optional provider adapters later.
+1. **Director:** interpret briefs, identify constraints, select capabilities and author validated production plans. External AI chat agents through shell tools such as Local Commander are the primary supported mode; HTTP and command providers are optional alternatives.
 2. **Specification and execution:** versioned contracts, capability discovery, validation, deterministic execution and reproducible manifests.
 3. **Assets and geometry:** licensed catalogs, import, instancing and procedural construction.
 4. **Scene construction:** environments, layout, materials, lighting, cameras, physics and effects.

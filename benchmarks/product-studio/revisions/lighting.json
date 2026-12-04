@@ -1,0 +1,1 @@
+{"reason":"Test targeted revision: stronger warm key and softer silver reflections","edits":[{"kind":"light","scene":"studio","id":"key","changes":{"power_w":60}},{"kind":"material","id":"silver","changes":{"roughness":0.3}}]}
