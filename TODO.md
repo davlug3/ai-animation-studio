@@ -193,3 +193,9 @@ User approved outdoor and engineering revised visual baselines at run-02.
 - [x] Native Bullet rigid bodies via validated production JSON: gravity, active/passive bodies, mass, collision shapes, friction, restitution, damping, margin, solver substeps and iterations.
 - [x] Domino benchmark: 48/48 frames, H.264 preview, structural pass. Evaluated Blender transforms confirmed sequential fall of all nine dominoes by frame 36, settling by frame 48. User visual approval pending.
 - [ ] Add reusable native constraint support, simulation-specific automated QA and cache handling; then cloth, soft bodies and forces. Current rigid-body adapter is restricted to single-part unrigged procedural assets, with no scripted transforms on simulated instances.
+
+## Mechanical constraints
+
+- Added fixed, point, hinge, slider and linear spring constraints to the validated native rigid-body specification.
+- Pendulum benchmark: 36 frames rendered and MP4/review generated on Termux Blender 4.0.2; native hinge exercised. Other constraint types require dedicated simulation benchmarks; visual approval pending.
+- Added five specification regression tests for mechanical constraints.

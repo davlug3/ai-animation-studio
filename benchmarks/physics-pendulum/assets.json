@@ -1,0 +1,65 @@
+{
+  "schema_version": 2,
+  "materials": [
+    {
+      "id": "steel",
+      "base_color": [
+        0.2,
+        0.24,
+        0.29
+      ],
+      "metallic": 0.8,
+      "roughness": 0.3
+    },
+    {
+      "id": "gold",
+      "base_color": [
+        0.8,
+        0.35,
+        0.06
+      ],
+      "metallic": 0.5,
+      "roughness": 0.3
+    }
+  ],
+  "assets": [
+    {
+      "id": "anchor",
+      "kind": "procedural",
+      "license": "Original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "steel",
+          "transform": {
+            "scale": [
+              0.24,
+              0.24,
+              0.24
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "arm",
+      "kind": "procedural",
+      "license": "Original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "gold",
+          "transform": {
+            "scale": [
+              0.15,
+              0.15,
+              1.2
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

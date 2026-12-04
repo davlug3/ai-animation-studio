@@ -149,6 +149,19 @@ def load_v2(path):
             require(asset["kind"]=="procedural" and len(asset["parts"])==1 and not asset.get("rig"),s["id"],"rigid body requires single-part unrigged procedural asset")
             require(asset["parts"][0]["id"]==target[1],s["id"],"unknown rigid body part")
             require(body.get("shape")!="MESH" or body["type"]=="PASSIVE",s["id"],"mesh collision supported for passive bodies only")
+        body_types={b["instance"]:b["type"] for b in s.get("physics",{}).get("bodies",[])}
+        for c in index(s.get("physics",{}).get("constraints",[]),s["id"]+" constraints").values():
+            a,b=c["body_a"],c["body_b"]
+            require(a!=b and a in body_types and b in body_types,c["id"],"constraint requires distinct existing rigid bodies")
+            require("ACTIVE" in (body_types[a],body_types[b]),c["id"],"constraint needs an active body")
+            for field,kind in (("hinge_limits_deg","HINGE"),("slider_limits_m","SLIDER"),("spring_axes","GENERIC_SPRING")):
+                require(field not in c or c["type"]==kind,c["id"],"constraint parameter incompatible with type")
+            for field in ("hinge_limits_deg","slider_limits_m"):
+                if field in c:require(c[field][0]<=c[field][1],c["id"],"reversed constraint limits")
+            if c["type"]=="GENERIC_SPRING":
+                require(bool(c.get("spring_axes")),c["id"],"spring axes required")
+                for axis in c["spring_axes"].values():
+                    if "limits_m" in axis:require(axis["limits_m"][0]<=axis["limits_m"][1],c["id"],"reversed spring limits")
         for l in s["lights"]:
             require(l["location"]!=l["target"],l["id"],"light target equals location")
     for shot in index(d["shots"],"shots").values():

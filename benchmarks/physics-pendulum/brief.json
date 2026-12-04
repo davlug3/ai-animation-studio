@@ -1,0 +1,10 @@
+{
+  "prompt": "Gravity-driven hinged pendulum with a fixed support and no scripted motion.",
+  "required_capabilities": [
+    "physics.rigid_body",
+    "physics.constraints"
+  ],
+  "limitations": [
+    "Single hinged beam, not a calibrated engineering simulation."
+  ]
+}

@@ -497,6 +497,166 @@
                     }
                   }
                 }
+              },
+              "constraints": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "type",
+                    "body_a",
+                    "body_b",
+                    "location"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "type": {
+                      "enum": [
+                        "FIXED",
+                        "POINT",
+                        "HINGE",
+                        "SLIDER",
+                        "GENERIC_SPRING"
+                      ]
+                    },
+                    "body_a": {
+                      "type": "string"
+                    },
+                    "body_b": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "rotation_deg": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "disable_collisions": {
+                      "type": "boolean"
+                    },
+                    "hinge_limits_deg": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "slider_limits_m": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "spring_axes": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "object",
+                          "required": [
+                            "stiffness",
+                            "damping"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "stiffness": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "damping": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "limits_m": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              },
+                              "minItems": 2,
+                              "maxItems": 2
+                            }
+                          }
+                        },
+                        "y": {
+                          "type": "object",
+                          "required": [
+                            "stiffness",
+                            "damping"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "stiffness": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "damping": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "limits_m": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              },
+                              "minItems": 2,
+                              "maxItems": 2
+                            }
+                          }
+                        },
+                        "z": {
+                          "type": "object",
+                          "required": [
+                            "stiffness",
+                            "damping"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "stiffness": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "damping": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "limits_m": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              },
+                              "minItems": 2,
+                              "maxItems": 2
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           }

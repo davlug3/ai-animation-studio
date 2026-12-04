@@ -1,0 +1,139 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    320,
+    180
+  ],
+  "render": {
+    "samples": 8
+  },
+  "asset_catalog": "assets.json",
+  "scenes": [
+    {
+      "id": "stage",
+      "instances": [
+        {
+          "id": "anchor",
+          "asset": "anchor",
+          "transform": {
+            "location": [
+              0,
+              0,
+              1.7
+            ],
+            "rotation_deg": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "arm",
+          "asset": "arm",
+          "transform": {
+            "location": [
+              0.38567256581192355,
+              0,
+              1.2403733341286132
+            ],
+            "rotation_deg": [
+              0,
+              -40,
+              0
+            ]
+          }
+        }
+      ],
+      "physics": {
+        "substeps": 12,
+        "solver_iterations": 50,
+        "bodies": [
+          {
+            "instance": "anchor",
+            "part": "body",
+            "type": "PASSIVE"
+          },
+          {
+            "instance": "arm",
+            "part": "body",
+            "type": "ACTIVE",
+            "mass_kg": 1
+          }
+        ],
+        "constraints": [
+          {
+            "id": "pivot",
+            "type": "HINGE",
+            "body_a": "anchor",
+            "body_b": "arm",
+            "location": [
+              0,
+              0,
+              1.7
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ],
+            "hinge_limits_deg": [
+              -100,
+              100
+            ]
+          }
+        ]
+      },
+      "world_strength": 0.5,
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            -2,
+            -3,
+            4
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ],
+          "power_w": 500,
+          "size_m": 3,
+          "color": [
+            1,
+            0.95,
+            0.85
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "swing",
+      "scene": "stage",
+      "frames": 36,
+      "camera": {
+        "lens_mm": 45,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              2,
+              -5,
+              2
+            ],
+            "target": [
+              0,
+              0,
+              1.2
+            ]
+          }
+        ]
+      },
+      "animation": []
+    }
+  ]
+}
