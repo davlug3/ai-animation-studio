@@ -1,0 +1,128 @@
+"""Provider-independent orchestration for externally authored production plans.
+
+No model is bundled. An agent supplies a validated project and reviews the
+result. Each execution uses a new run directory to preserve prior outputs.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from .capabilities import describe, require_capabilities
+from .spec import load_v2, safe_path
+from .production_review import publish_review
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def inspect_plan(project):
+    project=Path(project).resolve()
+    brief=json.loads((project/"brief.json").read_text())
+    if not isinstance(brief.get("prompt"),str) or not brief["prompt"].strip():
+        raise ValueError("brief requires a natural-language prompt")
+    required=brief.get("required_capabilities")
+    if not isinstance(required,list) or not all(isinstance(x,str) for x in required):
+        raise ValueError("brief requires a list of capabilities")
+    require_capabilities(required)
+    production=project/"production.json"
+    spec, catalog=load_v2(production)
+    asset_catalog=safe_path(project,spec["asset_catalog"])
+    paths={project/"brief.json",production,asset_catalog}
+    for asset in catalog["assets"]:
+        if "_source_path" in asset:
+            paths.add(Path(asset["_source_path"]))
+    for material in catalog["materials"]:
+        paths.update(Path(p) for p in material.get("_map_paths",{}).values())
+    return {
+        "contract_version":1,
+        "authoring_mode":"external_agent",
+        "brief":brief,
+        "inputs":{str(p.relative_to(project)):digest(p) for p in sorted(paths)},
+        "scenes":[{"id":s["id"],"instances":len(s["instances"]),"lights":len(s["lights"])} for s in spec["scenes"]],
+        "shots":[{"id":s["id"],"scene":s["scene"],"frames":s["frames"]} for s in spec["shots"]],
+        "assets":[{"id":a["id"],"kind":a["kind"],"license":a["license"]} for a in catalog["assets"]],
+    }
+
+
+def allocate_run(project, root):
+    root=Path(root).resolve()
+    root.mkdir(parents=True,exist_ok=True)
+    number=1
+    while True:
+        path=root/f"director-{Path(project).name}-run-{number:02d}"
+        try:
+            path.mkdir()
+            return path
+        except FileExistsError:
+            number+=1
+
+
+def execute(project, output=None, blender="blender", device="CPU", root="output"):
+    project=Path(project).resolve()
+    plan=inspect_plan(project)
+    if output is None:
+        output=allocate_run(project,root)
+    else:
+        output=Path(output).resolve()
+        output.mkdir(parents=True,exist_ok=False)
+    manifest=output/"run.json"
+    plan.update(status="validated",device=device,visual_approval="pending",output=str(output))
+    def save():
+        manifest.write_text(json.dumps(plan,indent=2)+"\n")
+    save()
+    try:
+        for action in ("build","render"):
+            plan["status"]=action
+            save()
+            subprocess.run([sys.executable,"-m","studio",action,str(project/"production.json"),"--output",str(output),"--blender",blender,"--device",device],check=True)
+        if inspect_plan(project)["inputs"]!=plan["inputs"]:
+            raise ValueError("project inputs changed during execution")
+        artifacts=[]
+        for shot in plan["shots"]:
+            folder=output/shot["id"]
+            paths=[folder/"scene.blend"]+[folder/f"{frame:06d}.png" for frame in range(1,shot["frames"]+1)]
+            for path in paths:
+                if not path.is_file() or not path.stat().st_size:
+                    raise ValueError(f"missing or empty artifact: {path}")
+                artifacts.append({"path":str(path.relative_to(output)),"bytes":path.stat().st_size})
+        plan.update(status="ready_for_review",artifacts=artifacts)
+        plan["review"]=publish_review(output,plan)
+        save()
+        return plan
+    except Exception as exc:
+        plan.update(status="failed",error=str(exc))
+        save()
+        raise
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    sub=parser.add_subparsers(dest="action",required=True)
+    sub.add_parser("contract")
+    p=sub.add_parser("inspect")
+    p.add_argument("project",type=Path)
+    p=sub.add_parser("execute")
+    p.add_argument("project",type=Path)
+    p.add_argument("--output",type=Path,help="Explicit fresh output directory; otherwise allocate a numbered run")
+    p.add_argument("--root",type=Path,default=Path("output"))
+    p.add_argument("--blender",default="blender")
+    p.add_argument("--device",choices=["CPU","CUDA","OPTIX"],default="CPU")
+    args=parser.parse_args()
+    if args.action=="contract":
+        result={"workflow":["author brief.json, assets and production.json","inspect","execute","review","revise in a new run"],"authoring_mode":"external_agent","registry":describe()}
+    elif args.action=="inspect":
+        result=inspect_plan(args.project)
+    else:
+        try:
+            result=execute(args.project,args.output,args.blender,args.device,args.root)
+        except FileExistsError as exc:
+            parser.exit(2,f"Output already exists: {exc.filename}. Omit --output to allocate a new run.\n")
+    print(json.dumps(result,indent=2))
+
+
+if __name__=="__main__":
+    main()

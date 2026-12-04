@@ -22,8 +22,9 @@
 - [x] Conservative mesh sharing; measured workspace build 27.83 to 11.66 seconds, 569 objects unchanged, 335 unique meshes. Evaluated geometry comparison passed after normalizing face order. At half resolution / 16 samples mean channel error 0.000275, 627 channels above 0.1 (0.068%), maximum 0.910; not pixel-identical.
 - [x] Workspace geometry revision: three native builds and three rendered frames, comparison page. Images predate reuse/UV revision; visual approval pending.
 - [ ] Verify PBR image maps and collection import using portable fixtures; preserve provenance.
-- [ ] Build unrelated product benchmark using current v2 contract, without scene-specific execution code.
-- [ ] Add director/inspection/revision orchestration contract, then outdoor and engineering benchmarks.
+- [x] Product studio benchmark built and rendered two shots using unchanged core engine. External-agent authored, visual approval pending.
+- [x] Initial external-agent director: capability validation, input hashes, immutable numbered runs, artifact verification and generated static review. 69 unit tests passed; product director execution verified.
+- [ ] Add automated native scene inspection and targeted revision, then outdoor and engineering benchmarks.
 - [ ] Validate clean-checkout reproducibility; review visual results. M2 not fully closed.
 - [ ] Defer additional geometry refinements unless demanded by a production benchmark.
 

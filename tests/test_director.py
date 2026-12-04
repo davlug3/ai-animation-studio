@@ -1,0 +1,61 @@
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from studio.director import inspect_plan, execute
+
+
+class DirectorTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)
+        self.project=self.root/"project"
+        shutil.copytree("benchmarks/product-studio",self.project)
+
+    def test_plan(self):
+        p=inspect_plan(self.project)
+        self.assertEqual(p["authoring_mode"],"external_agent")
+        self.assertEqual(len(p["shots"]),2)
+        self.assertIn("assets.json",p["inputs"])
+
+    def test_unsupported_capability(self):
+        path=self.project/"brief.json"
+        data=json.loads(path.read_text())
+        data["required_capabilities"].append("not-supported")
+        path.write_text(json.dumps(data))
+        with self.assertRaises(ValueError):
+            inspect_plan(self.project)
+
+    def test_existing_output_preserved(self):
+        output=self.root/"run"
+        output.mkdir()
+        (output/"approved.txt").write_text("keep")
+        with self.assertRaises(FileExistsError):
+            execute(self.project,output)
+        self.assertEqual((output/"approved.txt").read_text(),"keep")
+
+    def test_auto_numbering(self):
+        from studio.director import allocate_run
+        a=allocate_run(self.project,self.root/"runs")
+        b=allocate_run(self.project,self.root/"runs")
+        self.assertEqual(a.name,"director-project-run-01")
+        self.assertEqual(b.name,"director-project-run-02")
+
+    def test_review_artifact_validation(self):
+        from studio.production_review import publish_review
+        out=self.root/"review-run"
+        (out/"hero").mkdir(parents=True)
+        artifacts=[]
+        for name in ("hero/scene.blend","hero/000001.png"):
+            (out/name).write_bytes(b"fixture")
+            artifacts.append({"path":name,"bytes":7})
+        plan={"status":"ready_for_review","brief":{"prompt":"<script>","limitations":[]},"shots":[{"id":"hero","frames":1}],"artifacts":artifacts}
+        page=publish_review(out,plan)
+        html=(out/page).read_text()
+        self.assertIn("&lt;script&gt;",html)
+        self.assertIn("../hero/000001.png",html)
+        (out/"hero/000001.png").unlink()
+        with self.assertRaises(ValueError):
+            publish_review(out,plan)

@@ -1,0 +1,166 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    960,
+    540
+  ],
+  "asset_catalog": "assets.json",
+  "render": {
+    "samples": 48,
+    "denoise": true
+  },
+  "scenes": [
+    {
+      "id": "studio",
+      "instances": [
+        {
+          "id": "hero",
+          "asset": "bottle",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.07
+            ]
+          }
+        },
+        {
+          "id": "stand",
+          "asset": "pedestal",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "floor",
+          "asset": "floor",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "world_strength": 0.12,
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            -0.45,
+            -0.4,
+            0.65
+          ],
+          "target": [
+            0,
+            0,
+            0.17
+          ],
+          "power_w": 45,
+          "size_m": 0.35,
+          "color": [
+            1,
+            0.9,
+            0.78
+          ]
+        },
+        {
+          "id": "rim",
+          "location": [
+            0.3,
+            0.25,
+            0.4
+          ],
+          "target": [
+            0,
+            0,
+            0.18
+          ],
+          "power_w": 35,
+          "size_m": 0.23,
+          "color": [
+            0.65,
+            0.82,
+            1
+          ]
+        },
+        {
+          "id": "fill",
+          "location": [
+            0.35,
+            -0.3,
+            0.2
+          ],
+          "target": [
+            0,
+            0,
+            0.18
+          ],
+          "power_w": 8,
+          "size_m": 0.3,
+          "color": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "hero",
+      "scene": "studio",
+      "frames": 1,
+      "camera": {
+        "lens_mm": 70,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0.46,
+              -0.8,
+              0.39
+            ],
+            "target": [
+              0,
+              0,
+              0.15
+            ]
+          }
+        ]
+      },
+      "animation": []
+    },
+    {
+      "id": "detail",
+      "scene": "studio",
+      "frames": 1,
+      "camera": {
+        "lens_mm": 85,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0.25,
+              -0.45,
+              0.36
+            ],
+            "target": [
+              0,
+              0,
+              0.255
+            ]
+          }
+        ]
+      },
+      "animation": []
+    }
+  ]
+}

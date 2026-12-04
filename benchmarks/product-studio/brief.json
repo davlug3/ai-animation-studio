@@ -1,0 +1,17 @@
+{
+  "prompt": "Create a premium dark teal metal reusable water bottle with a brushed silver cap, black seal and subtle silver accent on a circular pedestal. Use a dark studio, warm soft key light, cool rim light, and two camera angles: hero and cap detail.",
+  "required_capabilities": [
+    "geometry.lathe",
+    "geometry.torus",
+    "geometry.primitives",
+    "materials.principled",
+    "lighting.area",
+    "camera.perspective",
+    "render.cycles"
+  ],
+  "limitations": [
+    "External agent authored specification; not an automatic prompt compiler",
+    "Simplified unbranded closed bottle; no thread or interior detail",
+    "No external assets"
+  ]
+}
