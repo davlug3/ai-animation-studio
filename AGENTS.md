@@ -23,3 +23,6 @@ Prefer native Blender operations and benchmark-driven extensions. Each iteration
 The external agent (including ChatGPT through Local Commander) is the director. No separate AI API, local LLM or API key is required. Read docs/external-agent.md, discover capabilities, author JSON, validate/import, execute, inspect and revise via shell commands. Do not ask the user to configure a model merely to use this mode. Optional HTTP/command providers are secondary. Never imply a local browser preview was visually inspected unless actual images were accessible to the agent.
 
 When Local Commander read_image is available, retrieve representative frames directly before recommending visual changes. Record observations and revision rationale. Compare the revised frames against the same baseline shot. User approval remains separate.
+
+## Runtime physics calibration
+Implement and smoke-test reusable native solver capabilities during development. Do not block subsequent capability development on scene-specific aesthetic calibration. At production time, agents and users revise validated physics settings, create immutable snapshots, run simulation and compare measured and rendered results. Preserve source projects. Distinguish functional solver verification from production acceptance and calibrated physical accuracy.

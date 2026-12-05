@@ -218,3 +218,9 @@ User approved outdoor and engineering revised visual baselines at run-02.
 
 - Native WIND and TURBULENCE fields with validated strength, transform, noise, seed, flow and falloff. Flag benchmark rendered 48/48 frames; direct visual inspection passed.
 - Frame 48 maximum displacement with fields 0.6113 m versus 0.5089 m without; tip Y 0.2410 m versus -0.0426 m. Pin drift below 0.000001 m in both cases. 111 tests passed. Empirical forces, not calibrated aerodynamics.
+
+## Runtime physics workflow
+- Native soft bodies implemented and rendered; angled impact calibration demonstrates real elastic deformation and recovery, but exact collision/clearance tradeoffs are deferred to production. Surface spring model, not volumetric FEM.
+- Exposed solver error threshold, step bounds, collision inner margin and soft-body damping.
+- Schema-driven runtime revision API and benchmark parameter editor at /physics; original projects preserved, render jobs use the existing director. CLI: python -m studio.physics_runtime PROJECT CONFIG.json --render (CONFIG maps scene IDs to physics objects).
+- Remaining: production project picker beyond benchmarks, automatic physics-specific QA and cache reuse, calibrated presets, fluid/smoke/fire, integrated production assembly.

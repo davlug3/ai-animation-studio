@@ -67,3 +67,19 @@ class PhysicsSpecTests(unittest.TestCase):
         data["scenes"][0]["physics"]["fields"][0]["type"]="UNKNOWN"
         path.write_text(json.dumps(data))
         with self.assertRaises(SpecError):load_v2(path)
+
+    def test_soft_body_valid(self):
+        self.assertTrue(load_v2(Path("benchmarks/physics-soft-body/production.json")))
+
+    def test_runtime_physics_revision(self):
+        from studio.physics_runtime import snapshot
+        source=Path("benchmarks/physics-soft-body")
+        data=json.loads((source/"production.json").read_text())
+        cfg=data["scenes"][0]["physics"]
+        cfg["soft_bodies"][0]["step_min"]=40
+        revision=snapshot(source,{"stage":cfg},Path(self.temp.name)/"revisions")
+        saved=json.loads((revision/"production.json").read_text())
+        self.assertEqual(saved["scenes"][0]["physics"]["soft_bodies"][0]["step_min"],40)
+        self.assertNotEqual(saved,json.loads((source/"production.json").read_text()))
+        cfg["soft_bodies"][0]["step_max"]=1
+        with self.assertRaises(SpecError):snapshot(source,{"stage":cfg},Path(self.temp.name)/"revisions")

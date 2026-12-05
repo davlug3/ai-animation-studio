@@ -1,0 +1,1 @@
+{"prompt":"An elastic green cube falls onto a solid floor and deforms under impact using native soft body physics.","required_capabilities":["physics.soft_body"],"limitations":["Surface spring approximation; not calibrated material mechanics."]}

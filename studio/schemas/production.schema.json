@@ -796,6 +796,16 @@
                       "type": "number",
                       "minimum": 0,
                       "maximum": 10
+                    },
+                    "thickness_inner_m": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 1
+                    },
+                    "soft_body_damping": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
                     }
                   }
                 }
@@ -866,6 +876,97 @@
                     "max_distance_m": {
                       "type": "number",
                       "minimum": 0.001,
+                      "maximum": 1000
+                    }
+                  }
+                }
+              },
+              "soft_bodies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "instance",
+                    "part"
+                  ],
+                  "properties": {
+                    "instance": {
+                      "type": "string"
+                    },
+                    "part": {
+                      "type": "string"
+                    },
+                    "vertex_mass_kg": {
+                      "type": "number",
+                      "minimum": 1e-05,
+                      "maximum": 10
+                    },
+                    "pull": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.999
+                    },
+                    "push": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.999
+                    },
+                    "bend": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "damping": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 50
+                    },
+                    "plasticity": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "friction": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 50
+                    },
+                    "stiff_quads": {
+                      "type": "boolean"
+                    },
+                    "shear": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "edge_collision": {
+                      "type": "boolean"
+                    },
+                    "face_collision": {
+                      "type": "boolean"
+                    },
+                    "self_collision": {
+                      "type": "boolean"
+                    },
+                    "surface_subdivision": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "error_threshold": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 1
+                    },
+                    "step_min": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 300
+                    },
+                    "step_max": {
+                      "type": "integer",
+                      "minimum": 1,
                       "maximum": 1000
                     }
                   }

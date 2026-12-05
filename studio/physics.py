@@ -80,6 +80,8 @@ def configure_physics(scene,cfg,objects):
         mesh.modifiers.new("Cloth collision","COLLISION")
         if "thickness_outer_m" in item:mesh.collision.thickness_outer=item["thickness_outer_m"]
         if "cloth_friction" in item:mesh.collision.cloth_friction=item["cloth_friction"]
+        if "thickness_inner_m" in item:mesh.collision.thickness_inner=item["thickness_inner_m"]
+        if "soft_body_damping" in item:mesh.collision.damping=item["soft_body_damping"]
     for item in cfg.get("cloth",[]):
         mesh=next(o for o in objects[(item["instance"],item["part"])].children if o.type=="MESH")
         mesh.data=mesh.data.copy()
@@ -109,6 +111,8 @@ def configure_physics(scene,cfg,objects):
         if item.get("thickness_m",0):
             solid=mesh.modifiers.new("Fabric thickness","SOLIDIFY")
             solid.thickness=item["thickness_m"]
+    for item in cfg.get("soft_bodies",[]):
+        configure_soft_body(scene,item,objects)
     scene.frame_set(scene.frame_start)
 
 def configure_field(cfg):
@@ -122,3 +126,19 @@ def configure_field(cfg):
     if "max_distance_m" in cfg:
         f.use_max_distance=True
         f.distance_max=cfg["max_distance_m"]
+
+def configure_soft_body(scene,cfg,objects):
+    mesh=next(o for o in objects[(cfg["instance"],cfg["part"])].children if o.type=="MESH")
+    mesh.data=mesh.data.copy()
+    mod=mesh.modifiers.new("Native soft body","SOFT_BODY")
+    settings=mod.settings
+    settings.use_goal=False
+    settings.use_edges=True
+    settings.mass=cfg.get("vertex_mass_kg",.05)
+    for key,prop in (("pull","pull"),("push","push"),("bend","bend"),("damping","damping"),("plasticity","plastic"),("friction","friction"),("stiff_quads","use_stiff_quads"),("shear","shear"),("edge_collision","use_edge_collision"),("face_collision","use_face_collision"),("self_collision","use_self_collision"),("error_threshold","error_threshold"),("step_min","step_min"),("step_max","step_max")):
+        if key in cfg:setattr(settings,prop,cfg[key])
+    mod.point_cache.frame_start=scene.frame_start
+    mod.point_cache.frame_end=scene.frame_end
+    if cfg.get("surface_subdivision",0):
+        sub=mesh.modifiers.new("Soft body surface smoothing","SUBSURF")
+        sub.levels=sub.render_levels=cfg["surface_subdivision"]

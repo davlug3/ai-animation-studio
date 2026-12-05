@@ -4,6 +4,8 @@ import re
 import subprocess
 import threading
 import uuid
+import sys
+from urllib.parse import urlsplit,parse_qs
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from studio.parameter_spec import load_parameters
@@ -15,6 +17,14 @@ RUNS=OUTPUT/'runs'
 REGISTRY=ROOT/'studio'/'parameters'
 LOCK=threading.Lock()
 ACTIVE=set()
+
+def physics_projects():
+    return sorted(p.name for p in (ROOT/'benchmarks').iterdir() if p.is_dir() and (p/'production.json').is_file() and any('physics' in s for s in json.loads((p/'production.json').read_text())['scenes']))
+
+def physics_source(name):
+    if name not in physics_projects():raise ValueError('Unknown physics project')
+    return ROOT/'benchmarks'/name
+
 
 def modules():
     return sorted(p.name.removesuffix('.pipeline.json') for p in REGISTRY.glob('*.pipeline.json'))
@@ -43,7 +53,8 @@ def run_job(module,folder):
                     return subprocess.check_output(['wslpath','-w',str(p)],text=True).strip()
                 subprocess.run(['/mnt/c/msys64/mingw64/bin/ffmpeg.exe','-v','error','-y','-framerate','24','-i',win(base/'frame-%04d.png'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',win(base/'demo.mp4')],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=300)
                 if not (base/'demo.mp4').stat().st_size:raise RuntimeError('Empty preview')
-        update(status='complete',stage='Complete',views=spec.get('views',[]),geometry=(folder/'viewport/mesh.json').exists())
+        reviews=list(folder.glob('director-*/review/index.html'))
+        update(status='complete',stage='Complete',views=spec.get('views',[]),geometry=(folder/'viewport/mesh.json').exists(),review=str(reviews[0].relative_to(OUTPUT)) if reviews else None)
     except Exception as e:
         update(status='failed',stage='Failed',error=str(e))
     finally:
@@ -54,6 +65,17 @@ class Handler(SimpleHTTPRequestHandler):
     def reply(self,data,code=200):
         b=json.dumps(data).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
     def do_GET(self):
+        if urlsplit(self.path).path.rstrip('/')=='/physics':
+            page=(ROOT/'review'/'physics.html').read_bytes()
+            self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(page)));self.end_headers();self.wfile.write(page);return
+        if self.path=='/api/physics/projects':return self.reply(physics_projects())
+        if urlsplit(self.path).path=='/api/physics/project':
+            try:
+                from studio.physics_runtime import definition
+                name=parse_qs(urlsplit(self.path).query)['name'][0]
+                data=json.loads((physics_source(name)/'production.json').read_text())
+                return self.reply({'schema':definition(),'scenes':{s['id']:s['physics'] for s in data['scenes'] if 'physics' in s}})
+            except (ValueError,KeyError) as e:return self.reply({'error':str(e)},400)
         if self.path=='/api/modules':return self.reply(modules())
         if self.path=='/api/jobs':
             jobs=[]
@@ -63,13 +85,14 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(jobs[:100])
         return super().do_GET()
     def do_POST(self):
-        if self.path not in ('/api/jobs','/api/timeline'):return self.reply({'error':'Unknown endpoint'},404)
-        if self.headers.get('Origin') not in ('http://localhost:8088','http://127.0.0.1:8088') or self.headers.get('Content-Type')!='application/json':
+        if self.path not in ('/api/jobs','/api/timeline','/api/physics/jobs'):return self.reply({'error':'Unknown endpoint'},404)
+        if self.headers.get('Origin') not in tuple(f'http://{host}:{self.server.server_port}' for host in ('localhost','127.0.0.1')) or self.headers.get('Content-Type')!='application/json':
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=16384:raise ValueError('Invalid request size')
             data=json.loads(self.rfile.read(n))
+            if self.path=='/api/physics/jobs':return self.submit_physics(data)
             if self.path=='/api/timeline':return self.submit_timeline(data)
             module=data['module']
             if module not in modules():raise ValueError('Unknown module')
@@ -95,6 +118,19 @@ class Handler(SimpleHTTPRequestHandler):
                 threading.Thread(target=run_job,args=(module,folder),daemon=True).start()
             return self.reply({'id':ident},202)
         except (ValueError,KeyError,TypeError) as e:return self.reply({'error':str(e)},400)
+
+    def submit_physics(self,data):
+        from studio.physics_runtime import snapshot
+        source=physics_source(data['project'])
+        with LOCK:
+            if ACTIVE:return self.reply({'error':'A build is already running'},409)
+            revision=snapshot(source,data['scenes'],OUTPUT/'physics-revisions')
+            ident=uuid.uuid4().hex;folder=RUNS/ident;folder.mkdir(parents=True)
+            write_json(folder/'pipeline.json',{'steps':[{'label':'Build and render physics revision','args':[sys.executable,'-m','studio.director','execute',str(revision),'--root',str(folder)]}]})
+            write_json(folder/'status.json',{'id':ident,'module':'physics','status':'queued','stage':'Queued'})
+            ACTIVE.add(ident)
+            threading.Thread(target=run_job,args=('physics',folder),daemon=True).start()
+        return self.reply({'id':ident},202)
 
     def submit_timeline(self,data):
         source=data['source']
@@ -129,4 +165,6 @@ if __name__=='__main__':
         s=json.loads(p.read_text())
         if s['status'] in ('queued','running'):
             s.update(status='failed',stage='Interrupted by server restart');write_json(p,s)
-    ThreadingHTTPServer(('127.0.0.1',8088),Handler).serve_forever()
+    import argparse
+    parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8088);args=parser.parse_args()
+    ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()

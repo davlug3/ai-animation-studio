@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Physics runtime editor</title>
+<style>body{font:15px system-ui;max-width:920px;margin:32px auto;padding:0 18px;color:#e4e7ed;background:#171a20}h1{font-size:24px}fieldset{border:1px solid #414651;border-radius:8px;margin:12px 0;padding:12px;min-width:0}legend{color:#a5c7e7}label{display:grid;grid-template-columns:1fr minmax(100px,1fr);align-items:center;gap:12px;margin:8px 0}input,select,button{font:inherit;background:#252b35;color:inherit;border:1px solid #555e6c;border-radius:5px;padding:8px;min-width:0}button{cursor:pointer}button:disabled{opacity:.5}a{color:#91c9ff}#status{white-space:pre-wrap}</style>
+<h1>Physics runtime editor</h1><p>Adjust simulation parameters and render a new project revision. Original projects remain unchanged.</p>
+<label>Benchmark<select id="project"></select></label><div id="editor"></div><button id="render" disabled>Render revision</button> <button id="reset">Reset</button><p id="status" role="status"></p><a id="preview" hidden>Open rendered review</a>
+<script>
+const $=id=>document.getElementById(id);let scenes={},schema;
+async function api(path,opts){const r=await fetch(path,opts);const d=await r.json();if(!r.ok)throw Error(d.error||r.status);return d}
+function control(parent,key,value,def,set,required=false){
+ if(def.type==='object'||(def.type==='array'&&def.items.type==='object')){
+  const group=document.createElement('fieldset');const l=document.createElement('legend');l.textContent=key;group.append(l);parent.append(group);
+  if(def.type==='object'){for(const [k,p] of Object.entries(def.properties)){if(!Object.hasOwn(value,k)&&(p.type==='object'||(p.type==='array'&&p.items.type==='object')))continue;control(group,k,value[k],p,v=>{if(v===undefined)delete value[k];else value[k]=v},(def.required||[]).includes(k));}}
+  else value.forEach((v,i)=>control(group,v.id||v.instance||String(i+1),v,def.items,x=>value[i]=x,true));return;
+ }
+ const label=document.createElement('label');const name=document.createElement('span');name.textContent=key.replaceAll('_',' ');label.append(name);
+ let input;
+ if(def.enum||def.type==='boolean'){input=document.createElement('select');for(const v of [...(required?[]:['']),...(def.enum||[true,false])]){let op=document.createElement('option');op.value=String(v);op.textContent=v===''?'Default':String(v);input.append(op)}input.value=value===undefined?'':String(value);}
+ else {input=document.createElement('input');input.type=['integer','number'].includes(def.type)?'number':'text';if(def.minimum!==undefined)input.min=def.minimum;if(def.maximum!==undefined)input.max=def.maximum;input.step=def.type==='integer'?'1':'any';input.value=value===undefined?'':Array.isArray(value)?JSON.stringify(value):value;input.placeholder='Default';input.required=required;}
+ input.onchange=()=>{try{let raw=input.value;let v=raw===''&&!required?undefined:def.type==='boolean'?raw==='true':def.type==='array'?JSON.parse(raw):['number','integer'].includes(def.type)?Number(raw):raw;set(v);input.setCustomValidity('')}catch(e){input.setCustomValidity(e.message);input.reportValidity()}};label.append(input);parent.append(label)
+}
+async function load(){try{let d=await api('/api/physics/project?name='+encodeURIComponent($('project').value));scenes=d.scenes;schema=d.schema;$('editor').replaceChildren();for(const [k,v] of Object.entries(scenes))control($('editor'),k,v,schema,x=>scenes[k]=x,true);$('render').disabled=false;$('status').textContent='';$('preview').hidden=true}catch(e){$('status').textContent=e.message}}
+$('project').onchange=load;$('reset').onclick=load;
+$('render').onclick=async()=>{if([...$('editor').querySelectorAll('input')].some(x=>!x.reportValidity()))return;$('render').disabled=true;$('project').disabled=true;$('reset').disabled=true;$('preview').hidden=true;try{const d=await api('/api/physics/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project:$('project').value,scenes})});while(true){await new Promise(r=>setTimeout(r,1500));const s=(await api('/api/jobs')).find(x=>x.id===d.id);if(!s)continue;$('status').textContent=s.stage+(s.error?' — '+s.error:'');if(s.status==='complete'||s.status==='failed'){if(s.review){$('preview').href='/'+s.review;$('preview').hidden=false}break}}}catch(e){$('status').textContent=e.message}finally{$('render').disabled=false;$('project').disabled=false;$('reset').disabled=false}};
+(async()=>{try{for(const n of await api('/api/physics/projects')){let o=document.createElement('option');o.value=o.textContent=n;$('project').append(o)}await load()}catch(e){$('status').textContent=e.message}})()
+</script></html>
