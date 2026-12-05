@@ -73,6 +73,8 @@ def configure_physics(scene,cfg,objects):
     scene.use_gravity=True
     if cfg.get("bodies"):
         configure_rigid_bodies(scene,cfg,objects)
+    for field in cfg.get("fields",[]):
+        configure_field(field)
     for item in cfg.get("colliders",[]):
         mesh=next(o for o in objects[(item["instance"],item["part"])].children if o.type=="MESH")
         mesh.modifiers.new("Cloth collision","COLLISION")
@@ -108,3 +110,15 @@ def configure_physics(scene,cfg,objects):
             solid=mesh.modifiers.new("Fabric thickness","SOLIDIFY")
             solid.thickness=item["thickness_m"]
     scene.frame_set(scene.frame_start)
+
+def configure_field(cfg):
+    bpy.ops.object.effector_add(type=cfg["type"],location=cfg["location"],rotation=[math.radians(v) for v in cfg.get("rotation_deg",[0,0,0])])
+    obj=bpy.context.object
+    obj.name=cfg["id"]+".field"
+    f=obj.field
+    f.strength=cfg["strength"]
+    for key in ("noise","seed","flow","falloff_power"):
+        if key in cfg:setattr(f,key,cfg[key])
+    if "max_distance_m" in cfg:
+        f.use_max_distance=True
+        f.distance_max=cfg["max_distance_m"]

@@ -45,3 +45,25 @@ class PhysicsSpecTests(unittest.TestCase):
         data["scenes"][0]["physics"]["cloth"][0]["pin_vertices"]=[99999]
         path.write_text(json.dumps(data))
         with self.assertRaises(SpecError):load_v2(path)
+
+    def wind_project(self):
+        project=Path(self.temp.name)/"wind"
+        shutil.copytree("benchmarks/physics-wind",project)
+        path=project/"production.json"
+        return path,json.loads(path.read_text())
+
+    def test_wind_valid(self):
+        self.assertTrue(load_v2(Path("benchmarks/physics-wind/production.json")))
+
+    def test_duplicate_field(self):
+        path,data=self.wind_project()
+        fields=data["scenes"][0]["physics"]["fields"]
+        fields.append(dict(fields[0]))
+        path.write_text(json.dumps(data))
+        with self.assertRaises(SpecError):load_v2(path)
+
+    def test_invalid_field_type(self):
+        path,data=self.wind_project()
+        data["scenes"][0]["physics"]["fields"][0]["type"]="UNKNOWN"
+        path.write_text(json.dumps(data))
+        with self.assertRaises(SpecError):load_v2(path)

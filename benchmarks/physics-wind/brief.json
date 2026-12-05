@@ -1,0 +1,1 @@
+{"prompt":"A pinned fabric flag responds to native wind and turbulence force fields.","required_capabilities":["physics.cloth","physics.force_fields"],"limitations":["Empirical force settings, not calibrated aerodynamics."]}

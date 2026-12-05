@@ -149,6 +149,7 @@ def load_v2(path):
             require(asset["kind"]=="procedural" and len(asset["parts"])==1 and not asset.get("rig"),s["id"],"rigid body requires single-part unrigged procedural asset")
             require(asset["parts"][0]["id"]==target[1],s["id"],"unknown rigid body part")
             require(body.get("shape")!="MESH" or body["type"]=="PASSIVE",s["id"],"mesh collision supported for passive bodies only")
+        index(s.get("physics",{}).get("fields",[]),s["id"]+" force fields")
         cloth_targets=set()
         for field in ("cloth","colliders"):
             for cfg in s.get("physics",{}).get(field,[]):

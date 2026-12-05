@@ -213,3 +213,8 @@ User approved outdoor and engineering revised visual baselines at run-02.
 - Native Blender calibration compared five parameter sets. Heavy candidate selected after direct visual inspection: 144 frames rendered; structural inspection passed; frames 24, 72 and 144 show natural drape and no obvious penetration.
 - Exposed cloth damping, collision quality and friction, and collider cloth friction. Preserved original and refined benchmarks.
 - Calibration values are empirical, not measured textile properties. Exact numerical collision verification and additional fabric types remain pending.
+
+## Wind and turbulence
+
+- Native WIND and TURBULENCE fields with validated strength, transform, noise, seed, flow and falloff. Flag benchmark rendered 48/48 frames; direct visual inspection passed.
+- Frame 48 maximum displacement with fields 0.6113 m versus 0.5089 m without; tip Y 0.2410 m versus -0.0426 m. Pin drift below 0.000001 m in both cases. 111 tests passed. Empirical forces, not calibrated aerodynamics.
