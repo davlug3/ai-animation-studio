@@ -43,6 +43,7 @@ def inspect_plan(project):
     from .asset_provenance import verify_manifest
     external=[str(p.relative_to(project)) for p in paths if p not in {project/"brief.json",production,asset_catalog}]
     provenance=verify_manifest(project,external)
+    paths.update(safe_path(project,item["path"]) for item in provenance["files"])
     if (project/"provenance.json").is_file():paths.add(project/"provenance.json")
     if (project/"quality.json").is_file():paths.add(project/"quality.json")
     return {

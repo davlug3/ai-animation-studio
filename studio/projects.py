@@ -24,8 +24,18 @@ def identifier(value):
 class Projects:
     def __init__(self,root,templates):
         self.root=Path(root);self.templates=Path(templates)
+    def template_status(self):
+        result=[]
+        for p in sorted(self.templates.iterdir()):
+            if not p.is_dir() or not (p/"brief.json").is_file() or not (p/"production.json").is_file():continue
+            try:
+                inspect_plan(p)
+                result.append({"id":p.name,"available":True})
+            except (ValueError,OSError,KeyError,TypeError) as exc:
+                result.append({"id":p.name,"available":False,"reason":str(exc)})
+        return result
     def templates_list(self):
-        return sorted(p.name for p in self.templates.iterdir() if p.is_dir() and (p/"brief.json").is_file() and (p/"production.json").is_file())
+        return [t["id"] for t in self.template_status() if t["available"]]
     def path(self,name):
         return self.root/identifier(name)
     def list(self):
@@ -41,7 +51,10 @@ class Projects:
     def create(self,name,title,template):
         identifier(name)
         if not isinstance(title,str) or not title.strip() or len(title)>120:raise ValueError("Invalid title")
-        if template not in self.templates_list():raise ValueError("Unknown template")
+        if not isinstance(template,str):raise ValueError("Invalid template")
+        selected=next((t for t in self.template_status() if t["id"]==template),None)
+        if selected is None:raise ValueError("Unknown template")
+        if not selected["available"]:raise ValueError("Template unavailable: "+selected["reason"])
         source=self.templates/template
         plan=inspect_plan(source)
         p=self.path(name);p.mkdir(parents=True,exist_ok=False)

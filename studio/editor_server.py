@@ -5,6 +5,8 @@ import subprocess
 import threading
 import uuid
 import sys
+import time
+from studio.render_progress import progress
 import mimetypes
 from datetime import datetime,timezone
 from urllib.parse import urlsplit,parse_qs
@@ -39,9 +41,11 @@ def write_json(path,data):
     tmp.replace(path)
 
 def run_job(module,folder):
-    state={'id':folder.name,'module':module,'status':'running','stage':'Starting'}
+    state={'id':folder.name,'module':module,'status':'running','stage':'Starting','started_at':time.time()}
     def update(**kw):
-        state.update(kw);write_json(folder/'status.json',state)
+        state.update(kw)
+        if state['status'] in ('complete','failed'):state['finished_at']=time.time()
+        write_json(folder/'status.json',state)
     try:
         spec=json.loads((folder/'pipeline.json').read_text())
         with (folder/'job.log').open('w') as log:
@@ -99,6 +103,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.ui_file(ROOT/"review"/"studio.html")
         if path=="/api/projects":return self.reply(PROJECTS.list())
         if path=="/api/projects/templates":return self.reply(PROJECTS.templates_list())
+        if path=="/api/projects/template-status":return self.reply(PROJECTS.template_status())
         if path=="/api/projects/schema":
             return self.reply({n:json.loads((ROOT/"studio"/"schemas"/(n+".schema.json")).read_text()) for n in ("production","assets")})
         if path=="/api/projects/document":
@@ -110,7 +115,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path=="/api/media":return self.reply(legacy_media())
         if path.startswith("/tools/"):
             name=path.removeprefix("/tools/")
-            if name in {"editor.html","editor.js","timeline.html","timeline.js","timeline-model.js","timeline.css","viewport.html","viewport.js","theme.css","physics.html","index.html","review.js","review.json","studio.css","studio.js","studio.html","projects.html","projects.js"}:
+            if name in {"editor.html","editor.js","timeline.html","timeline.js","timeline-model.js","timeline.css","viewport.html","viewport.js","theme.css","physics.html","index.html","review.js","review.json","studio.css","studio.js","studio.html","projects.html","projects.js","projects.css","render-status.js"}:
                 return self.ui_file(ROOT/"review"/name)
             return self.reply({"error":"Unknown tool"},404)
         if path.startswith("/parameters/"):
@@ -132,9 +137,16 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path=='/api/jobs':
             jobs=[]
             for p in sorted(RUNS.glob('*/status.json'),key=lambda p:p.stat().st_mtime,reverse=True):
-                try:jobs.append(json.loads(p.read_text()))
+                try:
+                    job=json.loads(p.read_text())
+                    if job['status'] in ('running','complete','failed'):
+                        detail=progress(p.parent)
+                        if detail:job['progress']=detail
+                    if job.get('started_at'):job['elapsed_seconds']=round(max(0,job.get('finished_at',time.time())-job['started_at']))
+                    jobs.append(job)
                 except ValueError:pass
             return self.reply(jobs[:100])
+        if path.startswith("/api/"):return self.reply({"error":"API endpoint not found. Reload the studio after updating."},404)
         return super().do_GET()
     def ui_file(self,path):
         if not path.is_file():self.send_error(404);return
