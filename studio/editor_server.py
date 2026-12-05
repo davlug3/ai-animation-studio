@@ -5,11 +5,14 @@ import subprocess
 import threading
 import uuid
 import sys
+import mimetypes
+from datetime import datetime,timezone
 from urllib.parse import urlsplit,parse_qs
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from studio.parameter_spec import load_parameters
 from studio.timeline import validate_timeline
+from studio.projects import Projects
 
 ROOT=Path(__file__).resolve().parents[1]
 OUTPUT=ROOT/'output'
@@ -17,6 +20,7 @@ RUNS=OUTPUT/'runs'
 REGISTRY=ROOT/'studio'/'parameters'
 LOCK=threading.Lock()
 ACTIVE=set()
+PROJECTS=Projects(ROOT/"workspace",ROOT/"benchmarks")
 
 def physics_projects():
     return sorted(p.name for p in (ROOT/'benchmarks').iterdir() if p.is_dir() and (p/'production.json').is_file() and any('physics' in s for s in json.loads((p/'production.json').read_text())['scenes']))
@@ -60,11 +64,59 @@ def run_job(module,folder):
     finally:
         with LOCK:ACTIVE.discard(folder.name)
 
+def production_library():
+    paths=list(OUTPUT.glob("director-*/run.json"))+list(RUNS.glob("*/director-*/run.json"))
+    entries=[]
+    for p in paths:
+        try:
+            d=json.loads(p.read_text());base=p.parent;prefix=base.relative_to(OUTPUT).as_posix()
+            shots=[]
+            for shot in d.get("shots",[]):
+                sid=shot["id"];folder=base/sid
+                if not folder.resolve().is_relative_to(base.resolve()):continue
+                media=lambda name: "/"+prefix+"/"+sid+"/"+name if (folder/name).is_file() else None
+                shots.append({"id":sid,"frames":shot["frames"],"rendered":len(list(folder.glob("[0-9][0-9][0-9][0-9][0-9][0-9].png"))),"poster":media("000001.png"),"video":media("preview.mp4"),"blend":media("scene.blend")})
+            entries.append({"id":prefix,"name":base.name,"status":d.get("status","unknown"),"prompt":d.get("brief",{}).get("prompt",""),"approval":d.get("visual_approval","pending"),"shots":shots,"updated":datetime.fromtimestamp(p.stat().st_mtime,timezone.utc).isoformat(),"review":"/"+prefix+"/review/index.html" if (base/"review/index.html").is_file() else None,"manifest":"/"+prefix+"/run.json","error":d.get("error")})
+        except (ValueError,OSError,KeyError,TypeError):continue
+    return sorted(entries,key=lambda x:x["updated"],reverse=True)
+
+def legacy_media():
+    items=[]
+    for p in OUTPUT.glob("*"):
+        if not p.is_dir() or p.name.startswith("director-") or p.name in ("runs","physics-revisions"):continue
+        files=sorted(p.rglob("*.mp4"))+sorted(p.glob("*.png"))
+        for f in files:
+            if f.is_file() and f.stat().st_size:items.append({"group":p.name,"name":f.name,"url":"/"+f.relative_to(OUTPUT).as_posix(),"type":f.suffix[1:]})
+    return items
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kw):super().__init__(*args,directory=str(OUTPUT),**kw)
     def reply(self,data,code=200):
         b=json.dumps(data).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
     def do_GET(self):
+        path=urlsplit(self.path).path
+        if path in ("/","/studio","/studio/"):
+            return self.ui_file(ROOT/"review"/"studio.html")
+        if path=="/api/projects":return self.reply(PROJECTS.list())
+        if path=="/api/projects/templates":return self.reply(PROJECTS.templates_list())
+        if path=="/api/projects/schema":
+            return self.reply({n:json.loads((ROOT/"studio"/"schemas"/(n+".schema.json")).read_text()) for n in ("production","assets")})
+        if path=="/api/projects/document":
+            try:
+                q=parse_qs(urlsplit(self.path).query)
+                return self.reply(PROJECTS.document(q["id"][0],q.get("revision",[None])[0]))
+            except (ValueError,KeyError,OSError) as e:return self.reply({"error":str(e)},400)
+        if path=="/api/library":return self.reply(production_library())
+        if path=="/api/media":return self.reply(legacy_media())
+        if path.startswith("/tools/"):
+            name=path.removeprefix("/tools/")
+            if name in {"editor.html","editor.js","timeline.html","timeline.js","timeline-model.js","timeline.css","viewport.html","viewport.js","theme.css","physics.html","index.html","review.js","review.json","studio.css","studio.js","studio.html","projects.html","projects.js"}:
+                return self.ui_file(ROOT/"review"/name)
+            return self.reply({"error":"Unknown tool"},404)
+        if path.startswith("/parameters/"):
+            name=path.removeprefix("/parameters/")
+            if re.fullmatch(r"[a-z_-]+\.json",name) and (REGISTRY/name).is_file():return self.ui_file(REGISTRY/name)
+            return self.reply({"error":"Unknown parameter definition"},404)
         if urlsplit(self.path).path.rstrip('/')=='/physics':
             page=(ROOT/'review'/'physics.html').read_bytes()
             self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(page)));self.end_headers();self.wfile.write(page);return
@@ -84,14 +136,32 @@ class Handler(SimpleHTTPRequestHandler):
                 except ValueError:pass
             return self.reply(jobs[:100])
         return super().do_GET()
+    def ui_file(self,path):
+        if not path.is_file():self.send_error(404);return
+        b=path.read_bytes();self.send_response(200);self.send_header("Content-Type",mimetypes.guess_type(str(path))[0] or "application/octet-stream");self.send_header("Content-Length",str(len(b)));self.send_header("Cache-Control","no-cache");self.end_headers();self.wfile.write(b)
+
     def do_POST(self):
-        if self.path not in ('/api/jobs','/api/timeline','/api/physics/jobs'):return self.reply({'error':'Unknown endpoint'},404)
+        if self.path not in ('/api/jobs','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render'):return self.reply({'error':'Unknown endpoint'},404)
         if self.headers.get('Origin') not in tuple(f'http://{host}:{self.server.server_port}' for host in ('localhost','127.0.0.1')) or self.headers.get('Content-Type')!='application/json':
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
             n=int(self.headers.get('Content-Length','0'))
-            if not 0<n<=16384:raise ValueError('Invalid request size')
+            if not 0<n<=(16*1024*1024 if self.path=="/api/projects/save" else 16384):raise ValueError('Invalid request size')
             data=json.loads(self.rfile.read(n))
+            if self.path.startswith('/api/projects/'):
+                with LOCK:
+                    if self.path.endswith('/create'):
+                        return self.reply(PROJECTS.create(data['id'],data['title'],data['template']),201)
+                    if self.path.endswith('/save'):
+                        return self.reply(PROJECTS.save(data['id'],data['base'],data['production'],data['assets'],data['brief'],data.get('note','Edited scene')))
+                    if ACTIVE:return self.reply({'error':'A build is already running'},409)
+                    revision=PROJECTS.revision(data['id'],data['revision'])
+                    ident=uuid.uuid4().hex;folder=RUNS/ident;folder.mkdir(parents=True)
+                    write_json(folder/'pipeline.json',{'steps':[{'label':'Render project revision','args':[sys.executable,'-m','studio.director','execute',str(revision),'--root',str(folder)]}]})
+                    write_json(folder/'status.json',{'id':ident,'module':'project:'+data['id'],'status':'queued','stage':'Queued'})
+                    ACTIVE.add(ident)
+                    threading.Thread(target=run_job,args=('project:'+data['id'],folder),daemon=True).start()
+                    return self.reply({'id':ident},202)
             if self.path=='/api/physics/jobs':return self.submit_physics(data)
             if self.path=='/api/timeline':return self.submit_timeline(data)
             module=data['module']
@@ -117,7 +187,7 @@ class Handler(SimpleHTTPRequestHandler):
                 ACTIVE.add(ident)
                 threading.Thread(target=run_job,args=(module,folder),daemon=True).start()
             return self.reply({'id':ident},202)
-        except (ValueError,KeyError,TypeError) as e:return self.reply({'error':str(e)},400)
+        except (ValueError,KeyError,TypeError,OSError) as e:return self.reply({'error':str(e)},400)
 
     def submit_physics(self,data):
         from studio.physics_runtime import snapshot
