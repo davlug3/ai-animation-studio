@@ -732,6 +732,41 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 3
+                    },
+                    "tension_damping": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "compression_damping": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "shear_damping": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "bending_damping": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "friction": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "self_friction": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "collision_quality": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20
                     }
                   }
                 }
@@ -756,6 +791,11 @@
                       "type": "number",
                       "minimum": 0.001,
                       "maximum": 0.1
+                    },
+                    "cloth_friction": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
                     }
                   }
                 }

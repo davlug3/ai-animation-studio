@@ -207,3 +207,9 @@ User approved outdoor and engineering revised visual baselines at run-02.
 - [x] Refined drape: 41x41 planar simulation grid, 96 frames, lower bending stiffness, adjustable post-simulation subdivision, collider thickness and procedural fabric shader. Render and structural inspection completed on Termux Blender 4.0.2. Visual approval and exact collision validation pending.
 - [x] 108 regression tests passed, including cloth target and pin validation.
 - [ ] Wind/turbulence, soft bodies, fluid simulation and simulation-specific QA.
+
+## Calibrated cloth drape
+
+- Native Blender calibration compared five parameter sets. Heavy candidate selected after direct visual inspection: 144 frames rendered; structural inspection passed; frames 24, 72 and 144 show natural drape and no obvious penetration.
+- Exposed cloth damping, collision quality and friction, and collider cloth friction. Preserved original and refined benchmarks.
+- Calibration values are empirical, not measured textile properties. Exact numerical collision verification and additional fabric types remain pending.

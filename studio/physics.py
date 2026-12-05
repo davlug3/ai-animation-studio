@@ -77,6 +77,7 @@ def configure_physics(scene,cfg,objects):
         mesh=next(o for o in objects[(item["instance"],item["part"])].children if o.type=="MESH")
         mesh.modifiers.new("Cloth collision","COLLISION")
         if "thickness_outer_m" in item:mesh.collision.thickness_outer=item["thickness_outer_m"]
+        if "cloth_friction" in item:mesh.collision.cloth_friction=item["cloth_friction"]
     for item in cfg.get("cloth",[]):
         mesh=next(o for o in objects[(item["instance"],item["part"])].children if o.type=="MESH")
         mesh.data=mesh.data.copy()
@@ -84,7 +85,7 @@ def configure_physics(scene,cfg,objects):
         settings=mod.settings
         settings.mass=item.get("vertex_mass_kg",.02)
         settings.quality=item.get("quality",8)
-        for key in ("tension_stiffness","compression_stiffness","shear_stiffness","bending_stiffness","air_damping"):
+        for key in ("tension_stiffness","compression_stiffness","shear_stiffness","bending_stiffness","air_damping","tension_damping","compression_damping","shear_damping","bending_damping"):
             if key in item:setattr(settings,key,item[key])
         pins=item.get("pin_vertices",[])
         if pins:
@@ -96,6 +97,8 @@ def configure_physics(scene,cfg,objects):
         collision.use_self_collision=item.get("self_collision",False)
         collision.distance_min=item.get("collision_distance_m",.008)
         collision.self_distance_min=item.get("collision_distance_m",.008)
+        for key in ("friction","self_friction","collision_quality"):
+            if key in item:setattr(collision,key,item[key])
         mod.point_cache.frame_start=scene.frame_start
         mod.point_cache.frame_end=scene.frame_end
         if item.get("surface_subdivision",0):

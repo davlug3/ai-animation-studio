@@ -1,0 +1,141 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    320,
+    180
+  ],
+  "render": {
+    "samples": 16
+  },
+  "asset_catalog": "assets.json",
+  "scenes": [
+    {
+      "id": "stage",
+      "instances": [
+        {
+          "id": "floor",
+          "asset": "floor",
+          "transform": {
+            "location": [
+              0,
+              0,
+              -0.05
+            ]
+          }
+        },
+        {
+          "id": "pedestal",
+          "asset": "pedestal",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.5
+            ]
+          }
+        },
+        {
+          "id": "fabric",
+          "asset": "sheet",
+          "transform": {
+            "location": [
+              0,
+              0,
+              1.28
+            ]
+          }
+        }
+      ],
+      "physics": {
+        "cloth": [
+          {
+            "instance": "fabric",
+            "part": "body",
+            "quality": 12,
+            "vertex_mass_kg": 0.006,
+            "tension_stiffness": 10,
+            "compression_stiffness": 10,
+            "shear_stiffness": 3,
+            "bending_stiffness": 0.003,
+            "self_collision": true,
+            "thickness_m": 0.0015,
+            "collision_distance_m": 0.004,
+            "surface_subdivision": 1,
+            "air_damping": 0.5,
+            "tension_damping": 0.2,
+            "compression_damping": 0.2,
+            "shear_damping": 0.2,
+            "bending_damping": 0.03,
+            "friction": 2,
+            "self_friction": 2,
+            "collision_quality": 4
+          }
+        ],
+        "colliders": [
+          {
+            "instance": "floor",
+            "part": "body",
+            "thickness_outer_m": 0.003,
+            "cloth_friction": 2
+          },
+          {
+            "instance": "pedestal",
+            "part": "body",
+            "thickness_outer_m": 0.003,
+            "cloth_friction": 2
+          }
+        ]
+      },
+      "world_strength": 0.65,
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            -2,
+            -3,
+            4
+          ],
+          "target": [
+            0,
+            0,
+            0.7
+          ],
+          "power_w": 650,
+          "size_m": 3,
+          "color": [
+            1,
+            0.93,
+            0.82
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "drape",
+      "scene": "stage",
+      "frames": 144,
+      "camera": {
+        "lens_mm": 45,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              3,
+              -4,
+              2.6
+            ],
+            "target": [
+              0,
+              0,
+              0.75
+            ]
+          }
+        ]
+      },
+      "animation": []
+    }
+  ]
+}
