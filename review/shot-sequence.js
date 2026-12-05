@@ -1,0 +1,9 @@
+/* The actual production.shots array is the sequencing contract. */
+(function(){
+"use strict";
+window.mountShotSequence=function(parent,doc,onChange){const h=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};const shots=doc.production.shots,fps=doc.production.fps,readOnly=doc.revision!==doc.project.head;const root=h("div");root.className="shot-sequence";parent.append(root);
+ function render(){root.replaceChildren();const total=shots.reduce((sum,s)=>sum+s.frames,0);root.append(h("h3","Production sequence"),h("p",shots.length+" shots · "+total+" frames · "+(total/fps).toFixed(2)+" seconds at "+fps+" fps. Reordering changes the director's render order; it does not yet assemble a final movie."));const strip=h("div");strip.className="sequence-strip";for(const s of shots){const seg=h("div",s.id);seg.style.flexGrow=s.frames;seg.title=s.id+" · "+s.frames+" frames";strip.append(seg)}root.append(strip);let start=1;
+ shots.forEach((s,i)=>{const row=h("div");row.className="sequence-row";const text=h("div");text.append(h("strong",String(i+1).padStart(2,"0")+" · "+s.id),h("p","Scene: "+s.scene+" · Frames "+start+"–"+(start+s.frames-1)+" · "+(s.frames/fps).toFixed(2)+" s"));start+=s.frames;const buttons=h("div");buttons.className="toolbar";const button=(label,disabled,fn)=>{const b=h("button",label);b.disabled=readOnly||disabled;b.onclick=()=>{fn();onChange();render()};buttons.append(b)};button("↑ Earlier",i===0,()=>[shots[i-1],shots[i]]=[shots[i],shots[i-1]]);button("↓ Later",i===shots.length-1,()=>[shots[i+1],shots[i]]=[shots[i],shots[i+1]]);button("Duplicate",false,()=>{const copy=JSON.parse(JSON.stringify(s));let n=2;while(shots.some(x=>x.id===s.id+"-copy-"+n))n++;copy.id=s.id+"-copy-"+n;shots.splice(i+1,0,copy)});button("Remove",shots.length===1,()=>shots.splice(i,1));row.append(text,buttons);root.append(row)})
+ }render();
+};
+})();

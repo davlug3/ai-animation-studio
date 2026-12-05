@@ -62,7 +62,7 @@ def run_job(module,folder):
                 subprocess.run(['/mnt/c/msys64/mingw64/bin/ffmpeg.exe','-v','error','-y','-framerate','24','-i',win(base/'frame-%04d.png'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',win(base/'demo.mp4')],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=300)
                 if not (base/'demo.mp4').stat().st_size:raise RuntimeError('Empty preview')
         reviews=list(folder.glob('director-*/review/index.html'))
-        update(status='complete',stage='Complete',views=spec.get('views',[]),geometry=(folder/'viewport/mesh.json').exists(),review=str(reviews[0].relative_to(OUTPUT)) if reviews else None)
+        update(status='complete',stage='Complete',video=str((folder/'production.mp4').relative_to(OUTPUT)) if (folder/'production.mp4').is_file() else None,views=spec.get('views',[]),geometry=(folder/'viewport/mesh.json').exists(),review=str(reviews[0].relative_to(OUTPUT)) if reviews else None)
     except Exception as e:
         update(status='failed',stage='Failed',error=str(e))
     finally:
@@ -111,11 +111,22 @@ class Handler(SimpleHTTPRequestHandler):
                 q=parse_qs(urlsplit(self.path).query)
                 return self.reply(PROJECTS.document(q["id"][0],q.get("revision",[None])[0]))
             except (ValueError,KeyError,OSError) as e:return self.reply({"error":str(e)},400)
+        if path=="/api/assembly/sources":
+            from studio.assembly import load_run
+            sources=[]
+            for entry in production_library():
+                if entry["status"]!="ready_for_review":continue
+                try:
+                    folder,manifest=load_run(OUTPUT,entry["id"])
+                    sources.append(entry)
+                except (ValueError,OSError,KeyError):continue
+            audio=[p.name for p in (OUTPUT/"audio").glob("*") if p.is_file() and p.suffix.lower() in (".wav",".mp3",".m4a",".flac",".ogg")]
+            return self.reply({"runs":sources,"audio":sorted(audio)})
         if path=="/api/library":return self.reply(production_library())
         if path=="/api/media":return self.reply(legacy_media())
         if path.startswith("/tools/"):
             name=path.removeprefix("/tools/")
-            if name in {"editor.html","editor.js","timeline.html","timeline.js","timeline-model.js","timeline.css","viewport.html","viewport.js","theme.css","physics.html","index.html","review.js","review.json","studio.css","studio.js","studio.html","projects.html","projects.js","projects.css","render-status.js"}:
+            if name in {"editor.html","editor.js","timeline.html","timeline.js","timeline-model.js","timeline.css","viewport.html","viewport.js","theme.css","physics.html","index.html","review.js","review.json","studio.css","studio.js","studio.html","projects.html","projects.js","projects.css","render-status.js","scene-view.js","shot-sequence.js","assembly.html","assembly.js"}:
                 return self.ui_file(ROOT/"review"/name)
             return self.reply({"error":"Unknown tool"},404)
         if path.startswith("/parameters/"):
@@ -153,13 +164,25 @@ class Handler(SimpleHTTPRequestHandler):
         b=path.read_bytes();self.send_response(200);self.send_header("Content-Type",mimetypes.guess_type(str(path))[0] or "application/octet-stream");self.send_header("Content-Length",str(len(b)));self.send_header("Cache-Control","no-cache");self.end_headers();self.wfile.write(b)
 
     def do_POST(self):
-        if self.path not in ('/api/jobs','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render'):return self.reply({'error':'Unknown endpoint'},404)
+        if self.path not in ('/api/jobs','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export'):return self.reply({'error':'Unknown endpoint'},404)
         if self.headers.get('Origin') not in tuple(f'http://{host}:{self.server.server_port}' for host in ('localhost','127.0.0.1')) or self.headers.get('Content-Type')!='application/json':
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=(16*1024*1024 if self.path=="/api/projects/save" else 16384):raise ValueError('Invalid request size')
             data=json.loads(self.rfile.read(n))
+            if self.path=='/api/assembly/export':
+                from studio.assembly import validate
+                with LOCK:
+                    if ACTIVE:return self.reply({'error':'A render or export is already running'},409)
+                    _,config=validate(OUTPUT,data)
+                    ident=uuid.uuid4().hex;folder=RUNS/ident;folder.mkdir(parents=True)
+                    write_json(folder/'assembly-input.json',config)
+                    write_json(folder/'pipeline.json',{'steps':[{'label':'Assembling final video','args':[sys.executable,'-m','studio.assembly',str(OUTPUT),str(folder/'assembly-input.json'),str(folder)]}]})
+                    write_json(folder/'status.json',{'id':ident,'module':'assembly','status':'queued','stage':'Queued'})
+                    ACTIVE.add(ident)
+                    threading.Thread(target=run_job,args=('assembly',folder),daemon=True).start()
+                    return self.reply({'id':ident},202)
             if self.path.startswith('/api/projects/'):
                 with LOCK:
                     if self.path.endswith('/create'):
