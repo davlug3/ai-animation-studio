@@ -165,6 +165,18 @@ def load_v2(path):
                 if field in ("cloth","soft_bodies"):
                     require(part["primitive"]=="mesh" and not part.get("modifiers") and not part.get("bevel"),s["id"],"deformable physics requires explicit mesh without geometry modifiers")
                     require(all(i<len(part["mesh"]["vertices"]) for i in cfg.get("pin_vertices",[])),s["id"],"invalid cloth pin vertex")
+        fluid=s.get("physics",{}).get("fluid")
+        if fluid:
+            domain=fluid["domain"]
+            for item in [domain,*fluid["flows"],*fluid.get("effectors",[])]:
+                target=(item["instance"],item["part"])
+                require(target not in cloth_targets and target not in physics_targets,s["id"],"conflicting fluid target")
+                cloth_targets.add(target)
+                require(target[0] in instances,s["id"],"unknown fluid instance")
+                asset=assets[instances[target[0]]["asset"]]
+                require(asset["kind"]=="procedural" and not asset.get("rig") and any(p["id"]==target[1] for p in asset["parts"]),s["id"],"invalid fluid mesh")
+            for flow in fluid["flows"]:
+                require((flow["type"]=="LIQUID")==(domain["type"]=="LIQUID"),s["id"],"flow/domain type mismatch")
         body_types={b["instance"]:b["type"] for b in s.get("physics",{}).get("bodies",[])}
         for c in index(s.get("physics",{}).get("constraints",[]),s["id"]+" constraints").values():
             a,b=c["body_a"],c["body_b"]

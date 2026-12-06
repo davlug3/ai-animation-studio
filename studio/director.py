@@ -87,8 +87,13 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
             raise ValueError("Only failed, unapproved runs can resume")
         if saved.get("inputs")!=plan["inputs"] or saved.get("device")!=device:
             raise ValueError("Resume inputs or device changed")
-        if saved.get("resume_stage")!="post_render":
-            raise ValueError("Run has no verified post-render checkpoint")
+        if saved.get("resume_stage") not in ("post_render","render"):
+            raise ValueError("Run has no verified render checkpoint")
+        if saved["resume_stage"]=="render":
+            for shot in plan["shots"]:
+                rel=shot["id"]+"/scene.blend"
+                if not (output/rel).is_file() or digest(output/rel)!=saved.get("build_checkpoint",{}).get(rel):
+                    raise ValueError("Native scene changed since build checkpoint")
     elif output is None:
         output=allocate_run(project,root)
     else:
@@ -101,8 +106,9 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
         temporary.write_text(json.dumps(plan,indent=2)+"\n")
         temporary.replace(manifest)
     if resume is not None:
-        plan["resume_stage"]="post_render"
+        plan["resume_stage"]=saved["resume_stage"]
         plan["render_checkpoint"]=saved.get("render_checkpoint",[])
+        plan["build_checkpoint"]=saved.get("build_checkpoint",{})
         if saved.get("pending_comparison"):
             from .production_review import load_comparison
             comparison=load_comparison(Path(saved["pending_comparison"]),plan)
@@ -110,12 +116,22 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
     if previous is not None:plan["pending_comparison"]=str(Path(previous).resolve())
     save()
     try:
-        for action in (() if resume is not None else ("build","render")):
+        for action in (("build","render") if resume is None else ("render",) if saved["resume_stage"]=="render" else ()):
             plan["status"]=action
             save()
             subprocess.run([sys.executable,"-m","studio",action,str(project/"production.json"),"--output",str(output),"--blender",blender,"--device",device],check=True)
+            if action=="build":
+                checkpoint={}
+                for shot in plan["shots"]:
+                    rel=shot["id"]+"/scene.blend";path=output/rel
+                    if not path.is_file() or not path.stat().st_size:raise ValueError("Missing native scene: "+rel)
+                    checkpoint[rel]=digest(path)
+                plan["build_checkpoint"]=checkpoint
+                plan["resume_stage"]="render"
+                save()
         if inspect_plan(project)["inputs"]!=plan["inputs"]:
             raise ValueError("project inputs changed during execution")
+        from .frame_integrity import complete_png
         artifacts=[]
         for shot in plan["shots"]:
             folder=output/shot["id"]
@@ -123,9 +139,11 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
             for path in paths:
                 if not path.is_file() or not path.stat().st_size:
                     raise ValueError(f"missing or empty artifact: {path}")
+                if path.suffix==".png" and not complete_png(path):
+                    raise ValueError(f"Invalid rendered PNG: {path}")
                 artifacts.append({"path":str(path.relative_to(output)),"bytes":path.stat().st_size})
         checkpoint=[dict(a,sha256=digest(output/a["path"])) for a in artifacts]
-        if resume is not None and checkpoint!=saved.get("render_checkpoint"):
+        if resume is not None and saved["resume_stage"]=="post_render" and checkpoint!=saved.get("render_checkpoint"):
             raise ValueError("Rendered artifacts changed since checkpoint")
         plan["render_checkpoint"]=checkpoint
         plan["resume_stage"]="post_render"
@@ -197,7 +215,7 @@ def main():
     p.add_argument("--root",type=Path,default=Path("output"))
     p.add_argument("--ffmpeg",help="FFmpeg binary for animated previews")
     p.add_argument("--previous",type=Path,help="Completed baseline run for comparison")
-    p.add_argument("--resume",type=Path,help="Resume a failed post-render run with unchanged inputs")
+    p.add_argument("--resume",type=Path,help="Resume a failed render or post-render run with unchanged inputs")
     p.add_argument("--blender",default="blender")
     p.add_argument("--device",choices=["CPU","CUDA","OPTIX"],default="CPU")
     p=sub.add_parser("revise")

@@ -111,6 +111,9 @@ def configure_physics(scene,cfg,objects):
         if item.get("thickness_m",0):
             solid=mesh.modifiers.new("Fabric thickness","SOLIDIFY")
             solid.thickness=item["thickness_m"]
+    if cfg.get("fluid"):
+        from fluid import configure_fluid
+        configure_fluid(scene,cfg["fluid"],objects)
     for item in cfg.get("soft_bodies",[]):
         configure_soft_body(scene,item,objects)
     scene.frame_set(scene.frame_start)

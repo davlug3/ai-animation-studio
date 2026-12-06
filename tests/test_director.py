@@ -85,11 +85,12 @@ class DirectorTests(unittest.TestCase):
         from studio.director import digest
         out=self.root/"failed-run";out.mkdir()
         plan=inspect_plan(self.project)
+        from test_frame_integrity import png
         checkpoint=[]
         for shot in plan["shots"]:
             for name in ["scene.blend",*[f"{f:06d}.png" for f in range(1,shot["frames"]+1)]]:
-                path=out/shot["id"]/name;path.parent.mkdir(exist_ok=True);path.write_bytes(b"fixture")
-                checkpoint.append(dict(path=str(path.relative_to(out)),bytes=7,sha256=digest(path)))
+                path=out/shot["id"]/name;path.parent.mkdir(exist_ok=True);path.write_bytes(png() if path.suffix==".png" else b"fixture")
+                checkpoint.append(dict(path=str(path.relative_to(out)),bytes=path.stat().st_size,sha256=digest(path)))
         manifest=out/"run.json"
         saved=dict(plan,status="failed",device="CPU",visual_approval="pending",resume_stage="post_render",render_checkpoint=checkpoint)
         manifest.write_text(json.dumps(saved))

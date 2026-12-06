@@ -1,0 +1,1 @@
+{"prompt":"Native liquid drop in a closed simulation domain.","required_capabilities":["physics.fluid"],"limitations":["Low resolution smoke test, not calibrated fluid dynamics."]}

@@ -971,6 +971,115 @@
                     }
                   }
                 }
+              },
+              "fluid": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "domain": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "instance": {
+                        "type": "string"
+                      },
+                      "part": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "enum": [
+                          "LIQUID",
+                          "GAS"
+                        ]
+                      },
+                      "resolution": {
+                        "type": "integer",
+                        "minimum": 16,
+                        "maximum": 128
+                      },
+                      "time_scale": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 4
+                      }
+                    },
+                    "required": [
+                      "instance",
+                      "part",
+                      "type"
+                    ]
+                  },
+                  "flows": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "instance": {
+                          "type": "string"
+                        },
+                        "part": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "enum": [
+                            "LIQUID",
+                            "SMOKE",
+                            "FIRE",
+                            "BOTH"
+                          ]
+                        },
+                        "behavior": {
+                          "enum": [
+                            "GEOMETRY",
+                            "INFLOW",
+                            "OUTFLOW"
+                          ]
+                        },
+                        "density": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 10
+                        },
+                        "fuel": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 10
+                        }
+                      },
+                      "required": [
+                        "instance",
+                        "part",
+                        "type",
+                        "behavior"
+                      ]
+                    }
+                  },
+                  "effectors": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "instance": {
+                          "type": "string"
+                        },
+                        "part": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "instance",
+                        "part"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "domain",
+                  "flows"
+                ]
               }
             }
           }

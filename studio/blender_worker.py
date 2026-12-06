@@ -49,8 +49,18 @@ else:
         for x in prefs.devices: x.use=x in available
         sc.cycles.device='GPU'
     else: sc.cycles.device='CPU'
+    if any(m.type=='FLUID' and m.fluid_type=='DOMAIN' for o in sc.objects for m in o.modifiers):
+        sys.path.insert(0,str(Path(__file__).parent))
+        from fluid import bake
+        bake(sc)
+    sys.path.insert(0,str(Path(__file__).parent))
+    from frame_integrity import complete_png
     for f in range(sc.frame_start,sc.frame_end+1):
         target=root/f'{f:06d}.png'
         sc.frame_set(f)
-        if target.exists() and target.stat().st_size>0: continue
-        sc.render.filepath=str(target); bpy.ops.render.render(write_still=True)
+        if complete_png(target): continue
+        partial=target.with_name(target.stem+'.partial.png')
+        partial.unlink(missing_ok=True)
+        sc.render.filepath=str(partial); bpy.ops.render.render(write_still=True)
+        if not complete_png(partial):raise RuntimeError('Incomplete rendered frame: '+str(partial))
+        partial.replace(target)

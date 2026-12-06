@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 CAPABILITIES = {
+    "physics.fluid":{"status":"supported","limitations":["Native Mantaflow; independent shot caches; gas requires OpenVDB-enabled Blender; native verification pending"]},
     "physics.soft_body":{"status":"supported","limitations":["Explicit surface mesh spring model; no volumetric FEM or guaranteed volume conservation"]},
     "physics.force_fields":{"status":"supported","limitations":["Native wind and turbulence; constant field settings; cloth interaction; not CFD"]},
     "physics.cloth":{"status":"supported","limitations":["Explicit mesh topology; static colliders; vertex-index pinning; independent shot simulation"]},
