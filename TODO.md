@@ -281,3 +281,14 @@ MVP non-negotiables: canonical project state, editable Blender-native output, ca
 - [x] Tracked proof artifacts copied to `docs/poc-faceless-explainer/` (report, run/assembly manifest, SRT, master+captioned mp4, shot previews, review html/json). Full frame/blend render remains in ignored `output/poc-faceless-explainer/` locally.
 - [x] v2 text PoC: added `geometry.text` primitive/capability (schema + scene_v2 builder); rebuilt faceless explainer with real 3D text (360x640, 108 frames, 4.5s) and updated tracked proof artifacts.
 - [ ] Visual approval pending (human review). Caption burn not visually verified. No TTS/VO/music/real claim research in this PoC.
+
+## Checkpoint — 2026-12-06 (prompt→reel slice)
+
+- [x] `studio/reel.py`: prompt -> script -> compiled v2 spec -> render -> ffmpeg assembly -> `captions.srt` -> burned `production.captioned.mp4` -> `qa_report.json`.
+  - `python -m studio.reel build --prompt "..." --output output/reel-smoke-02 --profile draft --max-seconds 6 --blender blender --device CPU --ffmpeg ffmpeg`
+  - Smoke verified: 5 beats / 145 frames / 360x640 h264 24fps ~6.04s, captions+qa written, `status=ok`.
+- [x] Profiles: `draft` (360x640/24fps/8 samples), `preview` (360x640/30fps/16), `final` (1080x1920/30fps/64) — Reels target in `final`.
+- [x] Planner: deterministic heuristic (offline, testable) + optional LLM planner (`--provider ollama|openai-compatible --model ...`) with validated `normalize_script` and heuristic fallback recorded as `planner=heuristic-fallback`.
+- [x] QA: ffprobe stream facts, captions/master presence, audio `missing`, heuristic text-length warnings, `ready_to_publish=false`, notes on limits.
+- [x] Tests: `tests/test_reel.py` (4 tests). Full suite 131 passed.
+- [ ] Not yet: TTS/music/audio mix, rendered safe-area/text-overflow measurement, rights/release gate, LLM-planner live verification, final-profile (1080x1920) proof, visual approval of burned captions.
