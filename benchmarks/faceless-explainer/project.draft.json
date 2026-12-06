@@ -1,0 +1,36 @@
+{
+  "schema_version": "0.1-draft",
+  "project_id": "faceless-explainer-001",
+  "title": "Faceless Explainer Scaffold",
+  "mode": "nonfiction",
+  "platform": {"name": "reels", "aspect": "9:16", "duration_s": 3, "fps": 24, "resolution": [270, 480]},
+  "brief": {
+    "prompt": "Faceless 9:16 explainer scaffold: hook, key point, CTA.",
+    "audience": "general short-form viewers",
+    "goal": "speed+novelty",
+    "constraints": ["no likeness", "captions required", "safe margins"]
+  },
+  "providers": {
+    "llm": {"id": "external-agent", "kind": "llm", "mode": "manual"},
+    "image": {"id": "none", "kind": "image", "mode": "manual", "notes": "optional mockup only"},
+    "video": {"id": "flow-or-runway", "kind": "video", "mode": "manual", "notes": "target auto-driving; default manual/assisted until official API proven"},
+    "tts": {"id": "none", "kind": "tts", "mode": "manual"}
+  },
+  "research": {"status": "draft", "claims": []},
+  "script": {"status": "draft", "hook": "", "beats": []},
+  "shotlist": [
+    {"id":"hook","intent":"hook","duration_s":1,"visual":"accent bar + moving dot"},
+    {"id":"point","intent":"explain","duration_s":1,"visual":"card pulse"},
+    {"id":"cta","intent":"cta","duration_s":1,"visual":"bar drop"}
+  ],
+  "storyboard": [],
+  "assets": [],
+  "production": {"engine": "blender", "production_spec_ref": "production.json"},
+  "audio": {"voiceover": null, "music": null, "loudness_lufs": -14},
+  "captions": {"artifact": null, "style": "bold-safe-area"},
+  "renders": [],
+  "qa": {"facts_ok": false, "rights_ok": false, "safe_area_ok": false, "visual_approval": "pending"},
+  "rights": {"ai_disclosure": true, "voice_consent": null, "third_party": []},
+  "cost_ledger": [],
+  "history": [{"rev": "r1", "note": "draft scaffold"}]
+}

@@ -1,0 +1,4 @@
+{
+  "prompt": "Faceless 9:16 explainer scaffold: hook, key point, CTA. Minimal motion-graphics layout using primitives/annotations only.",
+  "required_capabilities": ["geometry.primitives", "materials.principled", "lighting.area", "lighting.world_strength", "camera.perspective", "animation.transforms", "visualization.annotations", "render.cycles"]
+}

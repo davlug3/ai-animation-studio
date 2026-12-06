@@ -1,0 +1,308 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    270,
+    480
+  ],
+  "asset_catalog": "assets.json",
+  "render": {
+    "samples": 8,
+    "denoise": false
+  },
+  "scenes": [
+    {
+      "id": "explainer",
+      "instances": [
+        {
+          "id": "bg",
+          "asset": "bg_plane",
+          "transform": {
+            "location": [
+              0,
+              0,
+              -0.1
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "bar",
+          "asset": "accent_bar",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.95
+            ]
+          }
+        },
+        {
+          "id": "card1",
+          "asset": "card_a",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.45
+            ]
+          }
+        },
+        {
+          "id": "card2",
+          "asset": "card_b",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "card3",
+          "asset": "card_c",
+          "transform": {
+            "location": [
+              0,
+              0,
+              -0.45
+            ]
+          }
+        },
+        {
+          "id": "dot",
+          "asset": "dot",
+          "transform": {
+            "location": [
+              -0.45,
+              0,
+              0.95
+            ]
+          }
+        }
+      ],
+      "world_strength": 0.3,
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            0.8,
+            -1.2,
+            1.2
+          ],
+          "target": [
+            0,
+            0,
+            0.2
+          ],
+          "power_w": 80,
+          "size_m": 0.6,
+          "color": [
+            1,
+            0.98,
+            0.95
+          ]
+        },
+        {
+          "id": "fill",
+          "location": [
+            -0.8,
+            -0.8,
+            0.6
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "power_w": 30,
+          "size_m": 0.8,
+          "color": [
+            0.8,
+            0.9,
+            1.0
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "hook",
+      "scene": "explainer",
+      "frames": 24,
+      "camera": {
+        "lens_mm": 35,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0,
+              -2.2,
+              0.2
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          },
+          {
+            "frame": 24,
+            "location": [
+              0,
+              -2.0,
+              0.2
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          }
+        ]
+      },
+      "animation": [
+        {
+          "instance": "dot",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                -0.45,
+                0,
+                0.95
+              ]
+            },
+            {
+              "frame": 24,
+              "location": [
+                0.45,
+                0,
+                0.95
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "point",
+      "scene": "explainer",
+      "frames": 24,
+      "camera": {
+        "lens_mm": 35,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0,
+              -2.0,
+              0.0
+            ],
+            "target": [
+              0,
+              0,
+              0.0
+            ]
+          }
+        ]
+      },
+      "animation": [
+        {
+          "instance": "card2",
+          "keys": [
+            {
+              "frame": 1,
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 12,
+              "scale": [
+                1.04,
+                1.04,
+                1
+              ]
+            },
+            {
+              "frame": 24,
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "scene": "explainer",
+      "frames": 24,
+      "camera": {
+        "lens_mm": 35,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0,
+              -2.0,
+              -0.2
+            ],
+            "target": [
+              0,
+              0,
+              -0.2
+            ]
+          },
+          {
+            "frame": 24,
+            "location": [
+              0,
+              -1.9,
+              -0.2
+            ],
+            "target": [
+              0,
+              0,
+              -0.2
+            ]
+          }
+        ]
+      },
+      "animation": [
+        {
+          "instance": "bar",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                0,
+                0.95
+              ]
+            },
+            {
+              "frame": 24,
+              "location": [
+                0,
+                0,
+                -0.7
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

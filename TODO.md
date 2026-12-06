@@ -239,6 +239,15 @@ Active execution plan: [docs/PRODUCTION_PLAN.md](docs/PRODUCTION_PLAN.md). Read 
 
 Fluid adapter is experimental; Termux Blender 4.0.2 native execution failed and lacks OpenVDB. Full suite after d69190e and browser interactions remain unverified. Start A0 and D1, then independent P0 lanes; do not repeat this handoff instead of implementing.
 
+## MVP decision — 2026-12-06 (faceless explainer wedge)
+
+Locked by user direction:
+- Audience/product wedge: **faceless explainer reels** (9:16, 15–25s), not character/story reels.
+- Media generation: **auto-driving Google Flow/Runway end-to-end** is the target direction, but must be treated as risky/integration-gated. Core uses a provider adapter contract with `api|manual|desktop_automation` modes; default `manual`/assisted until official ToS-compliant API path is proven. Never claim end-to-end when any step was manual. Store provider/prompt/settings/cost/rights/provenance per clip.
+- Growth goal: both **production speed/volume** and **novel visual style**. Sequence = volume first via templates/variants; style via constrained style packs (palette/type/motion/camera/texture), hook/pacing variants, deterministic variant generation.
+
+MVP non-negotiables: canonical project state, editable Blender-native output, captions/audio/QA gates, rights/disclosure metadata, fallback to Blender/mockup when external provider fails, no likeness/voice consent gaps.
+
 ## Checkpoint — 2026-12-06 (A0 baseline + D1 smoke, this pass)
 
 - [x] Python regression: `python -m unittest discover -s tests` -> 121 tests, OK (14.2s).
@@ -250,6 +259,14 @@ Fluid adapter is experimental; Termux Blender 4.0.2 native execution failed and 
 - [x] D1 minimal proof: assembled the two rendered shots via `studio.assembly` into `production.mp4` (h264 160x90, 8 frames, frame-count verified) with `assembly.json`.
 - [x] A0 hardening (small): editor server restart reconciliation extracted/tested (`reconcile_runs`), corrupt status handled, cooperative cancel endpoint (`/api/jobs/cancel` + cancel flag) and cancel-aware job runner; 3 new tests (`tests/test_editor_server.py`), full suite now 124 passed.
 - [x] A0 recovery/failure-injection tests: director resume covers interrupted render-stage (`resume_stage=render`, build checkpoint preserved, frames regenerated) and input-drift rejection; existing post-render artifact-change rejection retained. Full suite now 126 passed.
-- [ ] A0 remaining: disk-backed run lock / multi-process safety, process-kill mid-render integration test on real Blender job, server-restart HTTP integration test, director browser interaction smoke.
-- [x] D1 benchmark spec checked in: `benchmarks/d1-two-shot/` (2 shots, 48 frames each, 320x180, 8 samples, validated by `studio.director inspect_plan`). Not rendered in this pass (device disk/time constraint); pipeline proven by 8-frame smoke above.
-- [ ] D1 remaining: render/assemble this benchmark on a compatible runtime, produce review package, visual review, then expand to 5–10s story beat.
+- [ ] A0 remaining: disk-backed run lock / multi-process safety, process-kill mid-render integration test on real Blender job, real HTTP server restart integration test (subprocess module-level reconcile test added), director browser interaction smoke.
+- [x] D1 benchmark spec checked in and rendered: `benchmarks/d1-two-shot/` (2 shots, 48 frames each, 320x180, 8 samples, validated by `studio.director inspect_plan`). Rendered/assembled on Termux Blender 4.0.2 CPU via director+assembly (96 frames, 4s, H.264 320x180, frame-count verified, review generated). Temp artifacts cleaned.
+- [ ] D1 remaining: publish review package for human visual review, expand to 5–10s story beat with captions/audio/QA.
+
+## Checkpoint — 2026-12-06 (MVP decision + schema draft + D1 render)
+
+- [x] MVP decision recorded (user-locked): faceless 9:16 explainer reels; Flow/Runway auto-driving target but manual/assisted adapter default until official ToS-compliant API proven; speed/volume + constrained novelty style packs.
+- [x] Draft canonical project schema added: `studio/schemas/project.schema.json` (`0.1-draft`, not wired into runtime; preserves v2 production/assets contracts).
+- [x] Faceless explainer benchmark scaffold added: `benchmarks/faceless-explainer/` (9:16 270x480, 3 shots/72 frames, primitives/annotations/camera animation) + `project.draft.json`. Validates with `inspect_plan`.
+- [x] A0: server restart reconciliation integration test added (`tests/test_editor_server_http.py`); full suite 127 passed.
+- [x] D1: `benchmarks/d1-two-shot` executed end-to-end on Termux Blender 4.0.2 CPU and assembled (96 frames / 4s). Temp render artifacts cleaned for disk.

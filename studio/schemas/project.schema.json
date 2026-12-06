@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "faceless-reel-project-v0.1-draft",
+  "description": "Draft canonical project state for faceless explainer reels. Not yet wired into runtime; preserves existing production/assets schemas.",
+  "type": "object",
+  "required": ["schema_version", "project_id", "mode", "platform", "brief", "production"],
+  "properties": {
+    "schema_version": { "const": "0.1-draft" },
+    "project_id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "mode": { "enum": ["nonfiction", "fiction", "opinion"] },
+    "platform": {
+      "type": "object",
+      "required": ["name", "aspect", "duration_s", "fps"],
+      "properties": {
+        "name": { "enum": ["reels", "shorts", "tiktok", "custom"] },
+        "aspect": { "enum": ["9:16", "1:1", "16:9"] },
+        "duration_s": { "type": "number", "minimum": 1, "maximum": 180 },
+        "fps": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "resolution": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 }
+      },
+      "additionalProperties": false
+    },
+    "brief": {
+      "type": "object",
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string", "minLength": 1 },
+        "audience": { "type": "string" },
+        "goal": { "type": "string" },
+        "constraints": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "providers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["llm", "image", "video", "tts", "stt", "music", "vision"] },
+          "mode": { "enum": ["api", "manual", "desktop_automation"] },
+          "notes": { "type": "string" }
+        },
+        "required": ["id", "mode"],
+        "additionalProperties": true
+      }
+    },
+    "research": {
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["draft", "review", "approved", "blocked"] },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "text"],
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "mode": { "enum": ["cited", "invented", "opinion"] },
+              "approved": { "type": "boolean" },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": { "type": "string" },
+                    "quote": { "type": "string" },
+                    "retrieved_at": { "type": "string" }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "script": { "type": "object", "additionalProperties": true },
+    "shotlist": { "type": "array", "items": { "type": "object" } },
+    "storyboard": { "type": "array", "items": { "type": "object" } },
+    "assets": { "type": "array", "items": { "type": "object" } },
+    "production": {
+      "type": "object",
+      "description": "Reference to existing v2 production spec or inline engine config.",
+      "properties": {
+        "engine": { "enum": ["blender", "external_video", "hybrid"] },
+        "production_spec_ref": { "type": "string" }
+      },
+      "required": ["engine"],
+      "additionalProperties": true
+    },
+    "audio": { "type": "object", "additionalProperties": true },
+    "captions": { "type": "object", "additionalProperties": true },
+    "renders": { "type": "array", "items": { "type": "object" } },
+    "qa": { "type": "object", "additionalProperties": true },
+    "rights": { "type": "object", "additionalProperties": true },
+    "cost_ledger": { "type": "array", "items": { "type": "object" } },
+    "history": { "type": "array", "items": { "type": "object" } }
+  },
+  "additionalProperties": true
+}
