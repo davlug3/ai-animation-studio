@@ -2,12 +2,12 @@
   "schema_version": 2,
   "fps": 24,
   "resolution": [
-    270,
-    480
+    360,
+    640
   ],
   "asset_catalog": "assets.json",
   "render": {
-    "samples": 8,
+    "samples": 16,
     "denoise": false
   },
   "scenes": [
@@ -20,8 +20,8 @@
           "transform": {
             "location": [
               0,
-              0,
-              -0.1
+              0.2,
+              0
             ],
             "rotation_deg": [
               90,
@@ -31,46 +31,101 @@
           }
         },
         {
-          "id": "bar",
+          "id": "bar_top",
           "asset": "accent_bar",
           "transform": {
             "location": [
               0,
-              0,
-              0.95
+              -0.05,
+              1.25
             ]
           }
         },
         {
-          "id": "card1",
-          "asset": "card_a",
+          "id": "panel",
+          "asset": "panel_card",
           "transform": {
             "location": [
               0,
-              0,
-              0.45
+              -0.02,
+              -0.05
             ]
           }
         },
         {
-          "id": "card2",
-          "asset": "card_b",
+          "id": "hook",
+          "asset": "hook_text",
           "transform": {
             "location": [
               0,
+              -0.08,
+              0.25
+            ]
+          }
+        },
+        {
+          "id": "hooksub",
+          "asset": "hook_sub",
+          "transform": {
+            "location": [
               0,
+              -0.08,
+              -0.05
+            ]
+          }
+        },
+        {
+          "id": "phead",
+          "asset": "point_head",
+          "transform": {
+            "location": [
+              0,
+              -0.08,
+              0.35
+            ]
+          }
+        },
+        {
+          "id": "pbody",
+          "asset": "point_body",
+          "transform": {
+            "location": [
+              0,
+              -0.08,
               0.0
             ]
           }
         },
         {
-          "id": "card3",
-          "asset": "card_c",
+          "id": "pbody2",
+          "asset": "point_body2",
           "transform": {
             "location": [
               0,
+              -0.08,
+              -0.25
+            ]
+          }
+        },
+        {
+          "id": "cta",
+          "asset": "cta_text",
+          "transform": {
+            "location": [
               0,
-              -0.45
+              -0.08,
+              0.1
+            ]
+          }
+        },
+        {
+          "id": "ctasub",
+          "asset": "cta_sub",
+          "transform": {
+            "location": [
+              0,
+              -0.08,
+              -0.2
             ]
           }
         },
@@ -79,20 +134,20 @@
           "asset": "dot",
           "transform": {
             "location": [
-              -0.45,
-              0,
-              0.95
+              -0.55,
+              -0.08,
+              1.25
             ]
           }
         }
       ],
-      "world_strength": 0.3,
+      "world_strength": 0.2,
       "lights": [
         {
           "id": "key",
           "location": [
             0.8,
-            -1.2,
+            -2.0,
             1.2
           ],
           "target": [
@@ -100,8 +155,8 @@
             0,
             0.2
           ],
-          "power_w": 80,
-          "size_m": 0.6,
+          "power_w": 120,
+          "size_m": 0.8,
           "color": [
             1,
             0.98,
@@ -111,20 +166,20 @@
         {
           "id": "fill",
           "location": [
-            -0.8,
-            -0.8,
-            0.6
+            -1.0,
+            -1.5,
+            0.4
           ],
           "target": [
             0,
             0,
             0
           ],
-          "power_w": 30,
-          "size_m": 0.8,
+          "power_w": 40,
+          "size_m": 1.0,
           "color": [
-            0.8,
-            0.9,
+            0.7,
+            0.85,
             1.0
           ]
         }
@@ -135,7 +190,7 @@
     {
       "id": "hook",
       "scene": "explainer",
-      "frames": 24,
+      "frames": 36,
       "camera": {
         "lens_mm": 35,
         "keys": [
@@ -143,48 +198,285 @@
             "frame": 1,
             "location": [
               0,
-              -2.2,
-              0.2
+              -3.0,
+              0.15
             ],
             "target": [
               0,
               0,
-              0.2
+              0.15
             ]
           },
           {
-            "frame": 24,
+            "frame": 36,
             "location": [
               0,
-              -2.0,
-              0.2
+              -2.7,
+              0.15
             ],
             "target": [
               0,
               0,
-              0.2
+              0.15
             ]
           }
         ]
       },
       "animation": [
         {
+          "instance": "hook",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                0.55
+              ],
+              "scale": [
+                0.7,
+                0.7,
+                0.7
+              ]
+            },
+            {
+              "frame": 10,
+              "location": [
+                0,
+                -0.08,
+                0.25
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                0.25
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "hooksub",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                -0.35
+              ],
+              "scale": [
+                0.8,
+                0.8,
+                0.8
+              ]
+            },
+            {
+              "frame": 14,
+              "location": [
+                0,
+                -0.08,
+                -0.05
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                -0.05
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
           "instance": "dot",
           "keys": [
             {
               "frame": 1,
               "location": [
-                -0.45,
-                0,
-                0.95
+                -0.55,
+                -0.08,
+                1.25
               ]
             },
             {
-              "frame": 24,
+              "frame": 36,
               "location": [
-                0.45,
+                0.55,
+                -0.08,
+                1.25
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "phead",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
                 0,
-                0.95
+                -0.08,
+                2.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "pbody",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "pbody2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                -2.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                -2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "ctasub",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                -2.3
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                -2.3
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "panel",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.02,
+                -0.05
+              ],
+              "scale": [
+                0.9,
+                1,
+                0.9
+              ]
+            },
+            {
+              "frame": 12,
+              "location": [
+                0,
+                -0.02,
+                -0.05
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.02,
+                -0.05
+              ],
+              "scale": [
+                1,
+                1,
+                1
               ]
             }
           ]
@@ -194,7 +486,7 @@
     {
       "id": "point",
       "scene": "explainer",
-      "frames": 24,
+      "frames": 36,
       "camera": {
         "lens_mm": 35,
         "keys": [
@@ -202,43 +494,286 @@
             "frame": 1,
             "location": [
               0,
-              -2.0,
-              0.0
+              -2.8,
+              0.1
             ],
             "target": [
               0,
               0,
-              0.0
+              0.1
+            ]
+          },
+          {
+            "frame": 36,
+            "location": [
+              0,
+              -2.7,
+              0.1
+            ],
+            "target": [
+              0,
+              0,
+              0.1
             ]
           }
         ]
       },
       "animation": [
         {
-          "instance": "card2",
+          "instance": "hook",
           "keys": [
             {
               "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "hooksub",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "phead",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                0.8
+              ],
+              "scale": [
+                0.8,
+                0.8,
+                0.8
+              ]
+            },
+            {
+              "frame": 10,
+              "location": [
+                0,
+                -0.08,
+                0.45
+              ],
               "scale": [
                 1,
                 1,
                 1
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                0.45
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "pbody",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                -1.5,
+                -0.08,
+                0.0
               ]
             },
             {
               "frame": 12,
+              "location": [
+                0,
+                -0.08,
+                0.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "pbody2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                1.5,
+                -0.08,
+                -0.25
+              ]
+            },
+            {
+              "frame": 16,
+              "location": [
+                0,
+                -0.08,
+                -0.25
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                -0.25
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                -2.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                -2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "ctasub",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                -2.3
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                -2.3
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "dot",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                -0.55,
+                -0.08,
+                1.25
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0.0,
+                -0.08,
+                1.25
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "panel",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.02,
+                -0.05
+              ],
               "scale": [
-                1.04,
-                1.04,
+                1,
+                1,
                 1
               ]
             },
             {
-              "frame": 24,
+              "frame": 36,
+              "location": [
+                0,
+                -0.02,
+                -0.05
+              ],
               "scale": [
                 1,
                 1,
                 1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "bar_top",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.05,
+                1.25
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.05,
+                1.25
               ]
             }
           ]
@@ -248,7 +783,7 @@
     {
       "id": "cta",
       "scene": "explainer",
-      "frames": 24,
+      "frames": 36,
       "camera": {
         "lens_mm": 35,
         "keys": [
@@ -256,48 +791,304 @@
             "frame": 1,
             "location": [
               0,
-              -2.0,
-              -0.2
+              -2.8,
+              -0.05
             ],
             "target": [
               0,
               0,
-              -0.2
+              -0.05
             ]
           },
           {
-            "frame": 24,
+            "frame": 36,
             "location": [
               0,
-              -1.9,
-              -0.2
+              -2.6,
+              -0.05
             ],
             "target": [
               0,
               0,
-              -0.2
+              -0.05
             ]
           }
         ]
       },
       "animation": [
         {
-          "instance": "bar",
+          "instance": "hook",
           "keys": [
             {
               "frame": 1,
               "location": [
                 0,
-                0,
-                0.95
+                -0.08,
+                2.0
               ]
             },
             {
-              "frame": 24,
+              "frame": 36,
               "location": [
                 0,
+                -0.08,
+                2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "hooksub",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
                 0,
-                -0.7
+                -0.08,
+                2.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "phead",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "pbody",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "pbody2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                2.0
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                0.5
+              ],
+              "scale": [
+                0.7,
+                0.7,
+                0.7
+              ]
+            },
+            {
+              "frame": 10,
+              "location": [
+                0,
+                -0.08,
+                0.1
+              ],
+              "scale": [
+                1.05,
+                1.05,
+                1.05
+              ]
+            },
+            {
+              "frame": 18,
+              "location": [
+                0,
+                -0.08,
+                0.1
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                0.1
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "ctasub",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.08,
+                -0.6
+              ]
+            },
+            {
+              "frame": 14,
+              "location": [
+                0,
+                -0.08,
+                -0.2
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.08,
+                -0.2
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "dot",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0.0,
+                -0.08,
+                1.25
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0.55,
+                -0.08,
+                1.25
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "panel",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.02,
+                -0.05
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 10,
+              "location": [
+                0,
+                -0.02,
+                -0.05
+              ],
+              "scale": [
+                1.03,
+                1,
+                1.03
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.02,
+                -0.05
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "bar_top",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.05,
+                1.25
+              ]
+            },
+            {
+              "frame": 36,
+              "location": [
+                0,
+                -0.05,
+                -0.65
               ]
             }
           ]

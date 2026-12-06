@@ -249,7 +249,8 @@
                     "lathe",
                     "torus",
                     "curve",
-                    "mesh"
+                    "mesh",
+                    "text"
                   ]
                 },
                 "material": {
@@ -495,6 +496,47 @@
                 },
                 "visible": {
                   "type": "boolean"
+                },
+                "text": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 100
+                    },
+                    "extrude": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "align_x": {
+                      "enum": [
+                        "LEFT",
+                        "CENTER",
+                        "RIGHT"
+                      ]
+                    },
+                    "align_y": {
+                      "enum": [
+                        "TOP",
+                        "CENTER",
+                        "BOTTOM",
+                        "TOP_BASELINE",
+                        "BOTTOM_BASELINE"
+                      ]
+                    },
+                    "font": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [

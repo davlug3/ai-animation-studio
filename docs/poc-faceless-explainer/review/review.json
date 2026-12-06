@@ -9,12 +9,12 @@
           "path": "hook/000001.png"
         },
         {
-          "frame": 12,
-          "path": "hook/000012.png"
+          "frame": 18,
+          "path": "hook/000018.png"
         },
         {
-          "frame": 24,
-          "path": "hook/000024.png"
+          "frame": 36,
+          "path": "hook/000036.png"
         }
       ],
       "blend": "hook/scene.blend",
@@ -28,12 +28,12 @@
           "path": "point/000001.png"
         },
         {
-          "frame": 12,
-          "path": "point/000012.png"
+          "frame": 18,
+          "path": "point/000018.png"
         },
         {
-          "frame": 24,
-          "path": "point/000024.png"
+          "frame": 36,
+          "path": "point/000036.png"
         }
       ],
       "blend": "point/scene.blend",
@@ -47,12 +47,12 @@
           "path": "cta/000001.png"
         },
         {
-          "frame": 12,
-          "path": "cta/000012.png"
+          "frame": 18,
+          "path": "cta/000018.png"
         },
         {
-          "frame": 24,
-          "path": "cta/000024.png"
+          "frame": 36,
+          "path": "cta/000036.png"
         }
       ],
       "blend": "cta/scene.blend",

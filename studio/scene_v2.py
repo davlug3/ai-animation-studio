@@ -137,6 +137,21 @@ def build(d, catalog, shot, path):
                     bpy.ops.object.select_all(action="DESELECT")
                     bpy.context.view_layer.objects.active=mesh
                     mesh.select_set(True)
+                elif p["primitive"]=="text":
+                    cfg=p["text"]
+                    bpy.ops.object.select_all(action="DESELECT")
+                    bpy.ops.object.text_add(location=(0,0,0))
+                    mesh=bpy.context.object; mesh.name=pivot.name+".mesh"
+                    mesh.data.body=cfg["value"]
+                    mesh.data.size=cfg.get("size",1.0)
+                    mesh.data.extrude=cfg.get("extrude",0.0)
+                    mesh.data.align_x=cfg.get("align_x","CENTER")
+                    mesh.data.align_y=cfg.get("align_y","CENTER")
+                    if cfg.get("font"):
+                        f=bpy.data.fonts.load(cfg["font"])
+                        mesh.data.font=f
+                    bpy.ops.object.convert(target='MESH')
+                    mesh=bpy.context.object
                 else:
                     primitive={"cube":bpy.ops.mesh.primitive_cube_add,"sphere":bpy.ops.mesh.primitive_uv_sphere_add,"cylinder":bpy.ops.mesh.primitive_cylinder_add}[p["primitive"]]
                     if p["primitive"]=="cube": primitive(size=1)

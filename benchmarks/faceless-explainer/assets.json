@@ -1,35 +1,380 @@
 {
   "schema_version": 2,
   "materials": [
-    {"id":"bg","base_color":[0.06,0.07,0.10],"metallic":0.0,"roughness":0.8},
-    {"id":"accent","base_color":[0.20,0.65,0.95],"metallic":0.1,"roughness":0.3},
-    {"id":"card","base_color":[0.14,0.16,0.20],"metallic":0.0,"roughness":0.5},
-    {"id":"white","base_color":[0.92,0.93,0.95],"metallic":0.0,"roughness":0.4}
+    {
+      "id": "bg",
+      "base_color": [
+        0.04,
+        0.05,
+        0.09
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    {
+      "id": "panel",
+      "base_color": [
+        0.1,
+        0.12,
+        0.18
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6
+    },
+    {
+      "id": "accent",
+      "base_color": [
+        0.18,
+        0.72,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.25
+    },
+    {
+      "id": "accent2",
+      "base_color": [
+        0.35,
+        1.0,
+        0.72
+      ],
+      "metallic": 0.05,
+      "roughness": 0.25
+    },
+    {
+      "id": "white",
+      "base_color": [
+        0.95,
+        0.96,
+        0.98
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4
+    },
+    {
+      "id": "muted",
+      "base_color": [
+        0.62,
+        0.68,
+        0.76
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5
+    }
   ],
   "assets": [
     {
-      "id":"bg_plane","kind":"procedural","license":"original",
-      "parts":[{"id":"body","primitive":"cube","material":"bg","transform":{"location":[0,0,0],"scale":[0.9,0.02,1.6]}}]
+      "id": "bg_plane",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "bg",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.2,
+              0.02,
+              2.2
+            ]
+          }
+        }
+      ]
     },
     {
-      "id":"card_a","kind":"procedural","license":"original",
-      "parts":[{"id":"body","primitive":"cube","material":"card","transform":{"location":[0,0,0],"scale":[0.6,0.03,0.175]}}]
+      "id": "accent_bar",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "accent",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.55,
+              0.03,
+              0.05
+            ]
+          }
+        }
+      ]
     },
     {
-      "id":"card_b","kind":"procedural","license":"original",
-      "parts":[{"id":"body","primitive":"cube","material":"card","transform":{"location":[0,0,0],"scale":[0.6,0.03,0.175]}}]
+      "id": "panel_card",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "panel",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.85,
+              0.03,
+              0.28
+            ]
+          }
+        }
+      ]
     },
     {
-      "id":"card_c","kind":"procedural","license":"original",
-      "parts":[{"id":"body","primitive":"cube","material":"card","transform":{"location":[0,0,0],"scale":[0.6,0.03,0.175]}}]
+      "id": "hook_text",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "white",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "STOP SCROLLING",
+            "size": 0.18,
+            "extrude": 0.03,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
     },
     {
-      "id":"accent_bar","kind":"procedural","license":"original",
-      "parts":[{"id":"body","primitive":"cube","material":"accent","transform":{"location":[0,0,0],"scale":[0.4,0.03,0.04]}}]
+      "id": "hook_sub",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "muted",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "3 facts in 3 seconds",
+            "size": 0.08,
+            "extrude": 0.015,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
     },
     {
-      "id":"dot","kind":"procedural","license":"original",
-      "parts":[{"id":"body","primitive":"sphere","material":"accent","transform":{"location":[0,0,0],"scale":[0.08,0.08,0.08]}}]
+      "id": "point_head",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "accent",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "THE KEY POINT",
+            "size": 0.14,
+            "extrude": 0.025,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "point_body",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "white",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "Make it simple.",
+            "size": 0.11,
+            "extrude": 0.02,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "point_body2",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "muted",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "Make it visual.",
+            "size": 0.11,
+            "extrude": 0.02,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cta_text",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "white",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "FOLLOW FOR MORE",
+            "size": 0.14,
+            "extrude": 0.025,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cta_sub",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "accent2",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "Save this tip",
+            "size": 0.09,
+            "extrude": 0.015,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dot",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "sphere",
+          "material": "accent2",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.07,
+              0.07,
+              0.07
+            ]
+          }
+        }
+      ]
     }
   ]
 }

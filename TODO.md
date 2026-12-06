@@ -279,4 +279,5 @@ MVP non-negotiables: canonical project state, editable Blender-native output, ca
   - Assembled master via `studio.assembly`: `production.mp4` (H.264, 270x480, 72 frames, 3.0s, frame-count verified).
   - Caption artifact: `captions.srt`; caption-burn attempt: `production.captioned.mp4` (ffmpeg subtitles filter, 72 frames, 3.0s) — visual caption correctness not inspected.
 - [x] Tracked proof artifacts copied to `docs/poc-faceless-explainer/` (report, run/assembly manifest, SRT, master+captioned mp4, shot previews, review html/json). Full frame/blend render remains in ignored `output/poc-faceless-explainer/` locally.
+- [x] v2 text PoC: added `geometry.text` primitive/capability (schema + scene_v2 builder); rebuilt faceless explainer with real 3D text (360x640, 108 frames, 4.5s) and updated tracked proof artifacts.
 - [ ] Visual approval pending (human review). Caption burn not visually verified. No TTS/VO/music/real claim research in this PoC.
