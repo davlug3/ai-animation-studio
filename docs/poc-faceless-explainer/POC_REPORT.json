@@ -1,0 +1,43 @@
+{
+  "name": "faceless-explainer-poc",
+  "date": "2026-12-06",
+  "status": "technical-proof-complete",
+  "visual_approval": "pending",
+  "brief": "Faceless 9:16 explainer scaffold: hook, key point, CTA. Minimal motion-graphics layout using primitives/annotations only.",
+  "pipeline_proof": [
+    "validated project spec (studio.director inspect_plan)",
+    "native Blender build+render (3 shots x 24 frames, 270x480, 8 samples, CPU, Blender 4.0.2 proot)",
+    "structural inspection per shot (pass)",
+    "per-shot preview encoding (ffmpeg)",
+    "editorial assembly into master (studio.assembly, frame-count verified)",
+    "caption artifact (captions.srt) + caption-burn attempt (ffmpeg subtitles filter, not visually verified)",
+    "review package generated (review/index.html)"
+  ],
+  "artifacts": {
+    "run_manifest": "run.json",
+    "review": "review/index.html",
+    "master_video": "production.mp4",
+    "captioned_video": "production.captioned.mp4",
+    "captions": "captions.srt",
+    "assembly": "assembly.json",
+    "shots": ["hook", "point", "cta"]
+  },
+  "qa": {
+    "structural_inspections": "pass (3/3)",
+    "ffprobe_master": "h264 270x480 72 frames 3.0s",
+    "ffprobe_captioned": "h264 270x480 72 frames 3.0s",
+    "visual_review": "pending (not human-approved in this pass)",
+    "caption_burn_visual": "not verified"
+  },
+  "limitations": [
+    "No TTS/VO/music; captions are placeholder text.",
+    "No research/fact-check stage (fictional/explainer scaffold).",
+    "No character/lip-sync; faceless motion-graphics only.",
+    "Rendered on CPU (Blender 4.0.2 proot), preview quality.",
+    "Caption burn used ffmpeg subtitles filter; visual correctness not inspected."
+  ],
+  "reproduce": [
+    "python -m studio.director execute benchmarks/faceless-explainer --output output/poc-faceless-explainer --blender blender --device CPU --ffmpeg ffmpeg",
+    "python -m studio.assembly output <assembly-config.json> output/poc-faceless-explainer"
+  ]
+}

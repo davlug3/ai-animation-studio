@@ -270,3 +270,13 @@ MVP non-negotiables: canonical project state, editable Blender-native output, ca
 - [x] Faceless explainer benchmark scaffold added: `benchmarks/faceless-explainer/` (9:16 270x480, 3 shots/72 frames, primitives/annotations/camera animation) + `project.draft.json`. Validates with `inspect_plan`.
 - [x] A0: server restart reconciliation integration test added (`tests/test_editor_server_http.py`); full suite 127 passed.
 - [x] D1: `benchmarks/d1-two-shot` executed end-to-end on Termux Blender 4.0.2 CPU and assembled (96 frames / 4s). Temp render artifacts cleaned for disk.
+
+## Checkpoint — 2026-12-06 (Faceless explainer PoC build)
+
+- [x] Full working technical PoC built from `benchmarks/faceless-explainer` on Termux Blender 4.0.2 CPU (proot):
+  - `python -m studio.director execute benchmarks/faceless-explainer --output output/poc-faceless-explainer --blender blender --device CPU --ffmpeg ffmpeg`
+  - 3 shots (hook/point/cta) × 24 frames = 72 frames, 270x480 (9:16), 8 samples, structural inspections pass (3/3), per-shot previews encoded, review generated.
+  - Assembled master via `studio.assembly`: `production.mp4` (H.264, 270x480, 72 frames, 3.0s, frame-count verified).
+  - Caption artifact: `captions.srt`; caption-burn attempt: `production.captioned.mp4` (ffmpeg subtitles filter, 72 frames, 3.0s) — visual caption correctness not inspected.
+- [x] Tracked proof artifacts copied to `docs/poc-faceless-explainer/` (report, run/assembly manifest, SRT, master+captioned mp4, shot previews, review html/json). Full frame/blend render remains in ignored `output/poc-faceless-explainer/` locally.
+- [ ] Visual approval pending (human review). Caption burn not visually verified. No TTS/VO/music/real claim research in this PoC.

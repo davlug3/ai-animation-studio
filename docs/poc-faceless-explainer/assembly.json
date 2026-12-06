@@ -1,0 +1,27 @@
+{
+  "run": "director-poc-faceless-explainer-run-01",
+  "clips": [
+    {
+      "shot": "hook",
+      "start": 1,
+      "end": 24,
+      "transition": 0
+    },
+    {
+      "shot": "point",
+      "start": 1,
+      "end": 24,
+      "transition": 0
+    },
+    {
+      "shot": "cta",
+      "start": 1,
+      "end": 24,
+      "transition": 0
+    }
+  ],
+  "fps": 24,
+  "audio": [],
+  "frames": 72,
+  "duration": 3.0
+}
