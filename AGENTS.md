@@ -26,3 +26,25 @@ When Local Commander read_image is available, retrieve representative frames dir
 
 ## Runtime physics calibration
 Implement and smoke-test reusable native solver capabilities during development. Do not block subsequent capability development on scene-specific aesthetic calibration. At production time, agents and users revise validated physics settings, create immutable snapshots, run simulation and compare measured and rendered results. Preserve source projects. Distinguish functional solver verification from production acceptance and calibrated physical accuracy.
+
+## Active implementation plan and handoff (2026-12-06)
+
+Read [docs/PRODUCTION_PLAN.md](docs/PRODUCTION_PLAN.md) before choosing work. It is the authoritative active execution plan; ROADMAP.md is strategic context and TODO.md preserves history and the latest checkpoint. Follow workstream dependencies, parallel lanes, acceptance gates and phased cinematic benchmark. Keep the complete-film objective above individual demonstrations.
+
+### Execution discipline
+
+When the user approves a phase or says continue/next, execute the agreed next tasks instead of repeating plans. Group independent tasks in the same pass when feasible. Coordinate shared schemas, job contracts and server changes; use isolated worktrees where needed and preserve unrelated user changes. Do not ask for routine confirmation within agreed scope. Ask only when an essential decision, destructive operation, authorization or unavailable resource requires it. Inspect actual job state and artifacts; never claim queued work is complete. When blocked, continue unblocked lanes and record the missing prerequisite.
+
+Maintain explicit status: planned, in progress, blocked, implemented, verified, accepted. Code changes are not native execution evidence; HTTP success is not browser interaction testing; numerical QA is not visual approval. Report skipped tests, runtime limitations and unverified outputs. Update TODO.md and plan evidence after substantive changes. Commit/push only when authorized and verify resulting Git state.
+
+### Shared production contracts
+
+Keep stable IDs, immutable revisions/runs, versioned schemas, explicit units/timing, native Blender scenes and reproducible authoring specs. Shared CLI/API/UI validation and runtime parameter definitions are mandatory. Probe installed Blender features, solver support and GPU devices; never silently fall back or advertise experimental features as verified. Mantaflow fluid/smoke/fire remain experimental until native bake and rendered output succeed on a supported runtime. Preserve v2 compatibility.
+
+Cache and resume only verified artifacts under input/runtime/settings fingerprints. Use atomic writes, path confinement, locks and resource limits; protect approved dependencies. Separate simulation time from shot/editorial time. Distinguish authored proxy layout from evaluated native geometry. QA must specify coverage, tolerance, intentional-contact exceptions and limitations; never claim exact collision guarantees from AABBs.
+
+### Required verification and delivery
+
+Run relevant regression, schema, native build/render/inspection and media checks, plus actual browser tests for UX changes where accessible. Record commands, runtime versions, artifact paths, measured performance and results. For visual changes, retrieve actual images/video, compare equivalent baseline views and publish existing review interface. Never substitute generated footage for native Blender output. Preserve source, licenses, voice consent and approval. Final delivery must retain editable scene/asset/animation/audio/timeline data and reproducible manifest, not just MP4.
+
+Use the phased 60-second cinematic benchmark and unrelated second brief to prove reusability. Keep preview and final-quality settings separate; defaults are configurable. Do not spend entire cycles perfecting one asset while production-level gaps remain.

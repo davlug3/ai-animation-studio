@@ -1,0 +1,4 @@
+{
+  "prompt": "Two-shot product proof: a wide establishing shot holds on the bottle, then a closer cut reveals label/detail. Minimal D1 benchmark for build-render-inspect-encode-assembly proof.",
+  "required_capabilities": ["geometry.primitives", "materials.principled", "lighting.area", "lighting.world_strength", "camera.perspective", "render.cycles"]
+}

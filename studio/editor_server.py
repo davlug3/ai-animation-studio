@@ -1,20 +1,22 @@
 """Loopback-only runtime editor with registered pipelines and immutable run snapshots."""
 import json
-import re
-import subprocess
-import threading
-import uuid
-import sys
-import time
-from studio.render_progress import progress
 import mimetypes
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import uuid
 from datetime import datetime,timezone
-from urllib.parse import urlsplit,parse_qs
-from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
 from studio.parameter_spec import load_parameters
-from studio.timeline import validate_timeline
 from studio.projects import Projects
+from studio.render_progress import progress
+from studio.timeline import validate_timeline
 
 ROOT=Path(__file__).resolve().parents[1]
 OUTPUT=ROOT/'output'
@@ -40,31 +42,77 @@ def write_json(path,data):
     tmp.write_text(json.dumps(data,indent=2))
     tmp.replace(path)
 
+TERMINAL_JOB_STATUSES={'complete','failed','cancelled'}
+
+def read_status(path):
+    try:
+        data=json.loads(path.read_text())
+        return data if isinstance(data,dict) else None
+    except (OSError,ValueError,TypeError):
+        return None
+
+def cancel_requested(folder):
+    status=read_status(folder/'status.json') or {}
+    return status.get('status')=='cancel_requested' or (folder/'cancel.flag').is_file()
+
+def reconcile_runs(runs=RUNS):
+    runs=Path(runs)
+    runs.mkdir(parents=True,exist_ok=True)
+    recovered=[]
+    for p in sorted(runs.glob('*/status.json')):
+        s=read_status(p)
+        if s is None:
+            recovered.append({'id':p.parent.name,'status':'corrupt'})
+            continue
+        if s.get('status') in ('queued','running','cancel_requested'):
+            s.update(status='failed',stage='Interrupted by server restart',error=s.get('error') or 'Interrupted by server restart',finished_at=time.time())
+            write_json(p,s)
+            recovered.append({'id':s.get('id',p.parent.name),'status':'failed'})
+    return recovered
+
 def run_job(module,folder):
     state={'id':folder.name,'module':module,'status':'running','stage':'Starting','started_at':time.time()}
     def update(**kw):
         state.update(kw)
-        if state['status'] in ('complete','failed'):state['finished_at']=time.time()
+        if state['status'] in TERMINAL_JOB_STATUSES:state['finished_at']=time.time()
         write_json(folder/'status.json',state)
+    def ensure_not_cancelled():
+        if cancel_requested(folder):
+            raise RuntimeError('Cancelled by user')
     try:
+        if cancel_requested(folder):
+            raise RuntimeError('Cancelled by user')
         spec=json.loads((folder/'pipeline.json').read_text())
         with (folder/'job.log').open('w') as log:
             for step in spec['steps']:
                 if step.get('video_only') and spec.get('mode')=='geometry':continue
+                ensure_not_cancelled()
                 update(stage=step['label'])
                 args=[a.replace('@run',str(folder)).replace('@root',str(ROOT)) for a in step['args']]
                 subprocess.run(args,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=1800)
+            ensure_not_cancelled()
+            ffmpeg=shutil.which("ffmpeg")
+            if not ffmpeg:
+                win_ffmpeg='/mnt/c/msys64/mingw64/bin/ffmpeg.exe'
+                if Path(win_ffmpeg).exists():
+                    ffmpeg=win_ffmpeg
+            if not ffmpeg:
+                raise RuntimeError("FFmpeg required for editor preview encoding")
+            def native(p):
+                return subprocess.check_output(['wslpath','-w',str(p)],text=True).strip() if ffmpeg.endswith('.exe') else str(p)
             for angle in spec.get('views',[]):
+                ensure_not_cancelled()
                 update(stage='Encoding '+angle)
                 base=folder/'preview'/angle
-                def win(p):
-                    return subprocess.check_output(['wslpath','-w',str(p)],text=True).strip()
-                subprocess.run(['/mnt/c/msys64/mingw64/bin/ffmpeg.exe','-v','error','-y','-framerate','24','-i',win(base/'frame-%04d.png'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',win(base/'demo.mp4')],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=300)
+                subprocess.run([ffmpeg,'-v','error','-nostdin','-y','-framerate','24','-i',native(base/'frame-%04d.png'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',native(base/'demo.mp4')],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=300)
                 if not (base/'demo.mp4').stat().st_size:raise RuntimeError('Empty preview')
         reviews=list(folder.glob('director-*/review/index.html'))
         update(status='complete',stage='Complete',video=str((folder/'production.mp4').relative_to(OUTPUT)) if (folder/'production.mp4').is_file() else None,views=spec.get('views',[]),geometry=(folder/'viewport/mesh.json').exists(),review=str(reviews[0].relative_to(OUTPUT)) if reviews else None)
     except Exception as e:
-        update(status='failed',stage='Failed',error=str(e))
+        if str(e)=='Cancelled by user' or cancel_requested(folder):
+            update(status='cancelled',stage='Cancelled',error='Cancelled by user')
+        else:
+            update(status='failed',stage='Failed',error=str(e))
     finally:
         with LOCK:ACTIVE.discard(folder.name)
 
@@ -149,13 +197,16 @@ class Handler(SimpleHTTPRequestHandler):
             jobs=[]
             for p in sorted(RUNS.glob('*/status.json'),key=lambda p:p.stat().st_mtime,reverse=True):
                 try:
-                    job=json.loads(p.read_text())
-                    if job['status'] in ('running','complete','failed'):
+                    job=read_status(p)
+                    if not isinstance(job,dict):
+                        jobs.append({'id':p.parent.name,'status':'corrupt','stage':'Corrupt status file'})
+                        continue
+                    if job.get('status') in ('running','complete','failed','cancel_requested','cancelled'):
                         detail=progress(p.parent)
                         if detail:job['progress']=detail
                     if job.get('started_at'):job['elapsed_seconds']=round(max(0,job.get('finished_at',time.time())-job['started_at']))
                     jobs.append(job)
-                except ValueError:pass
+                except OSError:pass
             return self.reply(jobs[:100])
         if path.startswith("/api/"):return self.reply({"error":"API endpoint not found. Reload the studio after updating."},404)
         return super().do_GET()
@@ -164,13 +215,27 @@ class Handler(SimpleHTTPRequestHandler):
         b=path.read_bytes();self.send_response(200);self.send_header("Content-Type",mimetypes.guess_type(str(path))[0] or "application/octet-stream");self.send_header("Content-Length",str(len(b)));self.send_header("Cache-Control","no-cache");self.end_headers();self.wfile.write(b)
 
     def do_POST(self):
-        if self.path not in ('/api/jobs','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export'):return self.reply({'error':'Unknown endpoint'},404)
+        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export'):return self.reply({'error':'Unknown endpoint'},404)
         if self.headers.get('Origin') not in tuple(f'http://{host}:{self.server.server_port}' for host in ('localhost','127.0.0.1')) or self.headers.get('Content-Type')!='application/json':
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=(16*1024*1024 if self.path=="/api/projects/save" else 16384):raise ValueError('Invalid request size')
             data=json.loads(self.rfile.read(n))
+            if self.path=='/api/jobs/cancel':
+                job_id=data.get('id')
+                if not isinstance(job_id,str) or not re.fullmatch(r'[a-f0-9]{32}',job_id):raise ValueError('Invalid job id')
+                folder=(RUNS/job_id).resolve()
+                if not folder.is_relative_to(RUNS.resolve()):raise ValueError('Invalid job path')
+                status_path=folder/'status.json'
+                status=read_status(status_path)
+                if status is None:raise ValueError('Unknown job')
+                if status.get('status') in ('queued','running'):
+                    status.update(status='cancel_requested',stage='Cancelling')
+                    write_json(status_path,status)
+                    (folder/'cancel.flag').write_text('cancelled\n')
+                    return self.reply({'id':job_id,'status':'cancel_requested'})
+                return self.reply({'id':job_id,'status':status.get('status')})
             if self.path=='/api/assembly/export':
                 from studio.assembly import validate
                 with LOCK:
@@ -265,11 +330,7 @@ class Handler(SimpleHTTPRequestHandler):
         return self.reply({'id':ident},202)
 
 if __name__=='__main__':
-    RUNS.mkdir(parents=True,exist_ok=True)
-    for p in RUNS.glob('*/status.json'):
-        s=json.loads(p.read_text())
-        if s['status'] in ('queued','running'):
-            s.update(status='failed',stage='Interrupted by server restart');write_json(p,s)
+    reconcile_runs(RUNS)
     import argparse
     parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8088);args=parser.parse_args()
     ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()

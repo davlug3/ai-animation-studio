@@ -89,3 +89,7 @@ and two static LOD tiers. Optional full integer-frame motion and AABB
 candidate gates are available to the director. Actual high-quality licensed
 third-party art, camera-dependent LOD and continuous geometric collision
 are future capability gaps, not verified features.
+
+## Active execution plan — 2026-12-06
+
+[docs/PRODUCTION_PLAN.md](docs/PRODUCTION_PLAN.md) supersedes older execution priorities while preserving strategic milestones. It defines P0 reliability, P1 production capabilities, P2 integration/delivery, parallel dependencies, acceptance gates and a phased cinematic benchmark. Baseline d69190e includes verified frame recovery and limited audiovisual assembly; fluid simulation remains experimental. See the active plan for current gaps and next work.

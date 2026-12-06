@@ -101,8 +101,94 @@ class DirectorTests(unittest.TestCase):
             result=execute(self.project,resume=out)
             self.assertEqual(result["status"],"ready_for_review")
             self.assertEqual(run.call_count,len(plan["shots"]))
+
+    def test_resume_interrupted_render_stage(self):
+        from unittest.mock import patch
+        from studio.director import digest
+        out=self.root/"failed-render";out.mkdir()
+        plan=inspect_plan(self.project)
+        from test_frame_integrity import png
+        # simulate build completed, render interrupted (no frames)
+        build_checkpoint={}
+        for shot in plan["shots"]:
+            rel=shot["id"]+"/scene.blend";path=out/rel;path.parent.mkdir(exist_ok=True)
+            path.write_bytes(b"fixture")
+            build_checkpoint[rel]=digest(path)
+        manifest=out/"run.json"
+        saved=dict(plan,status="failed",device="CPU",visual_approval="pending",resume_stage="render",build_checkpoint=build_checkpoint,render_checkpoint=[])
+        manifest.write_text(json.dumps(saved))
+        def fake_run(args,**kwargs):
+            cmd=" ".join(map(str,args))
+            if args[:3]==[__import__('sys').executable,"-m","studio"] and args[3]=="render":
+                for shot in plan["shots"]:
+                    for f in range(1,shot["frames"]+1):
+                        (out/shot["id"]/f"{f:06d}.png").write_bytes(png())
+                return type("R",(),{"returncode":0})()
+            if "scene_inspector.py" in cmd:
+                Path(args[-1]).write_text(json.dumps(dict(structural_pass=True,issues=[])))
+                return type("R",(),{"returncode":0})()
+            raise AssertionError(args)
+        with patch("studio.director.subprocess.run",side_effect=fake_run) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
+            result=execute(self.project,resume=out)
+            self.assertEqual(result["status"],"ready_for_review")
+            self.assertEqual(run.call_count,1+len(plan["shots"]))
+
+    def test_resume_rejects_input_drift(self):
+        from unittest.mock import patch
+        from studio.director import digest
+        out=self.root/"drift-run";out.mkdir()
+        plan=inspect_plan(self.project)
+        manifest=out/"run.json"
+        saved=dict(plan,status="failed",device="CPU",visual_approval="pending",resume_stage="post_render",render_checkpoint=[])
+        manifest.write_text(json.dumps(saved))
+        p=self.project/"brief.json";d=json.loads(p.read_text());d["prompt"]="changed";p.write_text(json.dumps(d))
+        with self.assertRaisesRegex(ValueError,"Resume inputs or device changed"):
+            execute(self.project,resume=out)
             with self.assertRaisesRegex(ValueError,"Only failed"):execute(self.project,resume=out)
             manifest.write_text(json.dumps(saved))
             (out/checkpoint[0]["path"]).write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError,"artifacts changed"):execute(self.project,resume=out)
             self.assertEqual(run.call_count,len(plan["shots"]))
+
+    def test_resume_interrupted_render_stage(self):
+        from unittest.mock import patch
+        from studio.director import digest
+        out=self.root/"failed-render";out.mkdir()
+        plan=inspect_plan(self.project)
+        from test_frame_integrity import png
+        # simulate build completed, render interrupted (no frames)
+        build_checkpoint={}
+        for shot in plan["shots"]:
+            rel=shot["id"]+"/scene.blend";path=out/rel;path.parent.mkdir(exist_ok=True)
+            path.write_bytes(b"fixture")
+            build_checkpoint[rel]=digest(path)
+        manifest=out/"run.json"
+        saved=dict(plan,status="failed",device="CPU",visual_approval="pending",resume_stage="render",build_checkpoint=build_checkpoint,render_checkpoint=[])
+        manifest.write_text(json.dumps(saved))
+        def fake_run(args,**kwargs):
+            cmd=" ".join(map(str,args))
+            if args[:3]==[__import__('sys').executable,"-m","studio"] and args[3]=="render":
+                for shot in plan["shots"]:
+                    for f in range(1,shot["frames"]+1):
+                        (out/shot["id"]/f"{f:06d}.png").write_bytes(png())
+                return type("R",(),{"returncode":0})()
+            if "scene_inspector.py" in cmd:
+                Path(args[-1]).write_text(json.dumps(dict(structural_pass=True,issues=[])))
+                return type("R",(),{"returncode":0})()
+            raise AssertionError(args)
+        with patch("studio.director.subprocess.run",side_effect=fake_run) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
+            result=execute(self.project,resume=out)
+            self.assertEqual(result["status"],"ready_for_review")
+            self.assertEqual(run.call_count,1+len(plan["shots"]))
+
+    def test_resume_rejects_input_drift(self):
+        from unittest.mock import patch
+        from studio.director import digest
+        out=self.root/"drift-run";out.mkdir()
+        plan=inspect_plan(self.project)
+        manifest=out/"run.json"
+        saved=dict(plan,status="failed",device="CPU",visual_approval="pending",resume_stage="post_render",render_checkpoint=[])
+        manifest.write_text(json.dumps(saved))
+        p=self.project/"brief.json";d=json.loads(p.read_text());d["prompt"]="changed";p.write_text(json.dumps(d))
+        with self.assertRaisesRegex(ValueError,"Resume inputs or device changed"):
+            execute(self.project,resume=out)

@@ -224,3 +224,32 @@ User approved outdoor and engineering revised visual baselines at run-02.
 - Exposed solver error threshold, step bounds, collision inner margin and soft-body damping.
 - Schema-driven runtime revision API and benchmark parameter editor at /physics; original projects preserved, render jobs use the existing director. CLI: python -m studio.physics_runtime PROJECT CONFIG.json --render (CONFIG maps scene IDs to physics objects).
 - Remaining: production project picker beyond benchmarks, automatic physics-specific QA and cache reuse, calibrated presets, fluid/smoke/fire, integrated production assembly.
+
+## Current handoff — 2026-12-06 (d69190e)
+
+Active execution plan: [docs/PRODUCTION_PLAN.md](docs/PRODUCTION_PLAN.md). Read updated AGENTS.md first. Earlier entries are historical, not the active priority order.
+
+- [x] Unified project workspace, revision editor, proxy layout viewport, shot sequence and assembly interfaces implemented.
+- [x] Native pendulum recovery: 36 valid frames after regenerating one corrupt and one missing frame; valid frame preserved.
+- [x] Limited cut, crossfade, trim and multiple-audio H.264/AAC integration tests passed.
+- [ ] A0: full regression, runtime audit, browser smoke, director recovery and durable jobs.
+- [ ] A1/A2/A3/A4: native geometry, cache lifecycle, QA coverage, supported-runtime fluid verification; parallel lanes after shared contracts.
+- [ ] B/C: assets, characters, sequencing, cinematography, environments, audio, review, optimization and packaging.
+- [ ] D: incremental cinematic benchmark, final 60-second production and unrelated second brief.
+
+Fluid adapter is experimental; Termux Blender 4.0.2 native execution failed and lacks OpenVDB. Full suite after d69190e and browser interactions remain unverified. Start A0 and D1, then independent P0 lanes; do not repeat this handoff instead of implementing.
+
+## Checkpoint — 2026-12-06 (A0 baseline + D1 smoke, this pass)
+
+- [x] Python regression: `python -m unittest discover -s tests` -> 121 tests, OK (14.2s).
+- [x] JS syntax: `node --check` passed for all 11 review JS modules. `git diff --check` clean.
+- [x] Runtime probe (Termux ARM64, proot Ubuntu): Blender 4.0.2, Python 3.12.3, FFmpeg 9.1 on host. Blender probe: fluid modifier/mantaflow present, `cache_data_formats=["NONE"]` so OpenVDB unavailable; Cycles compute NONE/no devices exposed. Confirms fluid is experimental/blocked on this runtime.
+- [x] Director contract/inspect CLI works. Editor server HTTP smoke: `/api/modules,/api/projects,/api/projects/templates,/api/library,/api/media,/api/physics/projects,/api/jobs` returned 200.
+- [x] Fixed portability bug: `studio/editor_server.py` hardcoded Windows FFmpeg/wslpath; now resolves `ffmpeg` from PATH with Windows fallback (matches `video_preview.py` behavior).
+- [x] Native A0 smoke (real build/render/encode/inspect): `python -m studio.director execute` on a tiny 2-shot/4-frame@160x90/1-sample project completed on CPU (Blender 4.0.2 proot) -> `status=ready_for_review`, 2 shots, 8 PNGs, 2 scene.blend, 2 previews (h264 160x90, 4 frames each), structural inspections passed, review generated.
+- [x] D1 minimal proof: assembled the two rendered shots via `studio.assembly` into `production.mp4` (h264 160x90, 8 frames, frame-count verified) with `assembly.json`.
+- [x] A0 hardening (small): editor server restart reconciliation extracted/tested (`reconcile_runs`), corrupt status handled, cooperative cancel endpoint (`/api/jobs/cancel` + cancel flag) and cancel-aware job runner; 3 new tests (`tests/test_editor_server.py`), full suite now 124 passed.
+- [x] A0 recovery/failure-injection tests: director resume covers interrupted render-stage (`resume_stage=render`, build checkpoint preserved, frames regenerated) and input-drift rejection; existing post-render artifact-change rejection retained. Full suite now 126 passed.
+- [ ] A0 remaining: disk-backed run lock / multi-process safety, process-kill mid-render integration test on real Blender job, server-restart HTTP integration test, director browser interaction smoke.
+- [x] D1 benchmark spec checked in: `benchmarks/d1-two-shot/` (2 shots, 48 frames each, 320x180, 8 samples, validated by `studio.director inspect_plan`). Not rendered in this pass (device disk/time constraint); pipeline proven by 8-frame smoke above.
+- [ ] D1 remaining: render/assemble this benchmark on a compatible runtime, produce review package, visual review, then expand to 5–10s story beat.
