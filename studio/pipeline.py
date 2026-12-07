@@ -15,6 +15,7 @@ from . import reel
 from .providers import create_provider
 from .planner import CommandProvider
 from .video_providers import create_video_provider
+from .context import default_context, sync_context
 
 CLASSIFICATION_TYPES = ("artistic", "factful", "fiction", "scientific", "hybrid")
 
@@ -455,6 +456,8 @@ def plan_project(prompt: str, max_seconds: float = 30.0, style: str = "clean-exp
         "rights": build_rights(),
         "qa": {"visual_approval": "pending"},
     }
+    project["context"] = default_context(project)
+    project["context"]["style_pack"] = style
     project["qa"].update(evaluate_gates(project))
     return project
 
@@ -463,6 +466,7 @@ def write_project(project: dict, path: Path) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(project, indent=2) + "\n")
+    sync_context(path, project)
     return path
 
 
@@ -485,7 +489,8 @@ def build_from_project(project: dict, out: Path, profile: str = "draft", blender
         voiceover=voiceover, music=music, tts_provider=tts_provider, tts_model=tts_model,
         tts_base_url=tts_base_url, tts_voice=tts_voice, tts_command=tts_command,
         music_gain=music_gain, script=project["script"],
-        shotlist=project.get("shotlist"), storyboard=project.get("storyboard"))
+        shotlist=project.get("shotlist"), storyboard=project.get("storyboard"),
+        style_pack=STYLE_PACKS.get(project.get("style_pack",""), project.get("style")))
     project["qa"].update(result["qa"])
     project["qa"]["critique"] = critique_project(project, result["qa"])
     write_project(project, out / "project.json")
@@ -534,6 +539,25 @@ def main():
     approve.add_argument("--research", action="store_true")
     approve.add_argument("--rights", action="store_true")
     approve.add_argument("--visual", action="store_true")
+    chat = sub.add_parser("chat", help="Propose project changes without applying them")
+    chat.add_argument("--project", type=Path, required=True)
+    chat.add_argument("--request", required=True)
+    chat.add_argument("--provider", choices=["command", "ollama", "openai-compatible"])
+    chat.add_argument("--model")
+    chat.add_argument("--base-url")
+    chat.add_argument("--provider-args", nargs=argparse.REMAINDER)
+    chat.add_argument("--proposal-out", type=Path)
+    chat_apply = sub.add_parser("chat-apply", help="Apply an approved chat proposal")
+    chat_apply.add_argument("--project", type=Path, required=True)
+    chat_apply.add_argument("--proposal", type=Path, required=True)
+    chat_apply.add_argument("--approve", action="store_true")
+    context = sub.add_parser("context", help="Show persistent project context")
+    context.add_argument("--project", type=Path, required=True)
+    context_add = sub.add_parser("context-add", help="Record an approved or rejected decision")
+    context_add.add_argument("--project", type=Path, required=True)
+    context_add.add_argument("--note", required=True)
+    context_add.add_argument("--reason", default="")
+    context_add.add_argument("--rejected", action="store_true")
     critique = sub.add_parser("critique", help="Report gate and QA issues")
     critique.add_argument("--project", type=Path, required=True)
     improve_rendered = sub.add_parser("improve-rendered", help="Render bounded safe-area improvements to fresh outputs")
@@ -559,9 +583,9 @@ def main():
     imp.add_argument("--bundle", type=Path, required=True)
     args = parser.parse_args()
     provider = None
-    if args.cmd in ("plan", "build") and args.provider == "command" and args.provider_args:
+    if args.cmd in ("plan", "build", "chat") and args.provider == "command" and args.provider_args:
         provider = CommandProvider(args.provider_args)
-    elif args.cmd in ("plan", "build") and args.provider and args.model:
+    elif args.cmd in ("plan", "build", "chat") and args.provider and args.model:
         provider = create_provider(args.provider, args.model, args.base_url)
     if args.cmd == "plan":
         project = plan_project(args.prompt, args.max_seconds, args.style, provider, research_web=args.research)
@@ -570,6 +594,23 @@ def main():
         project = json.loads(args.project.read_text())
         approve_project(project, research=args.research, rights=args.rights, visual=args.visual)
         print(write_project(project, args.project))
+        from .context import append_decision
+        append_decision(args.project, "Approval flags", approved=True, reason="approve command")
+    elif args.cmd == "chat":
+        from .chat import propose_change
+        result = propose_change(args.project, args.request, provider=provider)
+        output = args.proposal_out or args.project.with_suffix(".proposal.json")
+        output.write_text(json.dumps(result, indent=2) + "\n")
+        print(json.dumps(result, indent=2))
+    elif args.cmd == "chat-apply":
+        from .chat import apply_chat_proposal
+        print(json.dumps(apply_chat_proposal(args.project, args.proposal, approve=args.approve), indent=2))
+    elif args.cmd == "context":
+        from .context import context_packet
+        print(json.dumps(context_packet(args.project), indent=2))
+    elif args.cmd == "context-add":
+        from .context import append_decision
+        print(json.dumps(append_decision(args.project, args.note, approved=not args.rejected, reason=args.reason), indent=2))
     elif args.cmd == "critique":
         project = json.loads(args.project.read_text())
         print(json.dumps(critique_project(project), indent=2))

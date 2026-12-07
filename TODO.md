@@ -325,6 +325,17 @@ MVP non-negotiables: canonical project state, editable Blender-native output, ca
 - [x] Tests: 140 passed.
 - [ ] Visual review still pending; safe-area probe reported one horizontal overflow on `beat_p3` under Blender 5.0.1.
 
+## Checkpoint — 2026-12-07 (context, chat, research, style)
+
+- [x] Added `studio/context.py`: project-local `context/`, brief, decisions, summary, history; persistent across sessions/providers.
+- [x] Added `studio.chat`: validated proposals, unified diff, explicit approval, `chat`, `chat-apply`, `context`, `context-add`.
+- [x] Added `research.verify_claim`: claim-level lexical checking against retrieved source text; human verification still required.
+- [x] Style packs now affect palette, accents, camera lens/push; typeface remains runtime-dependent.
+- [x] Tests: 164 passed.
+- [ ] Full web chat panel, per-shot mockups, per-stage independent CLI, persistent cross-provider provider settings still pending.
+
+### Handoff — next actions
+
 ## Checkpoint — 2026-12-07 (rendered improve loop)
 
 - [x] Added `studio.pipeline improve-rendered`.

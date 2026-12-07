@@ -131,17 +131,31 @@ def _box_asset(asset_id, material, width, depth, height):
 def _emissive(color, strength=1.0):
     return {"base_color":color,"metallic":0.0,"roughness":0.5,"surface":{"kind":"emissive","emission_strength":strength}}
 
-def compile_reel(script: dict, profile_name="preview", shotlist=None, storyboard=None) -> tuple[dict, dict, dict]:
+def _hex_rgb(value, fallback):
+    try:
+        text=str(value).lstrip("#")
+        if len(text)!=6: raise ValueError
+        return [int(text[i:i+2],16)/255.0 for i in (0,2,4)]
+    except Exception:
+        return list(fallback)
+
+def compile_reel(script: dict, profile_name="preview", shotlist=None, storyboard=None, style_pack=None) -> tuple[dict, dict, dict]:
     profile = PROFILES[profile_name]
     fps = profile["fps"]; res = profile["resolution"]; beats = script["beats"]
+    style = dict(style_pack or {})
+    palette = list(style.get("palette") or [])
+    p0=_hex_rgb(palette[0] if len(palette)>0 else "#0b1020",[0.030,0.036,0.058])
+    p1=_hex_rgb(palette[1] if len(palette)>1 else "#1d4ed8",[0.18,0.72,1.0])
+    p2=_hex_rgb(palette[2] if len(palette)>2 else "#22c55e",[0.35,1.0,0.72])
+    p3=_hex_rgb(palette[3] if len(palette)>3 else "#f8fafc",[0.97,0.98,1.0])
     materials = [
-        dict(id="bg", **_emissive([0.030,0.036,0.058],0.6)),
-        dict(id="panel", **_emissive([0.045,0.055,0.090],0.45)),
-        dict(id="accent", **_emissive([0.18,0.72,1.0],2.4)),
-        dict(id="accent2", **_emissive([0.35,1.0,0.72],2.4)),
-        dict(id="white", **_emissive([0.97,0.98,1.0],3.0)),
-        dict(id="muted", **_emissive([0.55,0.62,0.74],1.6)),
-        dict(id="track", **_emissive([0.14,0.17,0.24],0.8)),
+        dict(id="bg", **_emissive(p0,0.6)),
+        dict(id="panel", **_emissive([x*0.8 for x in p0],0.45)),
+        dict(id="accent", **_emissive(p1,2.4)),
+        dict(id="accent2", **_emissive(p2,2.4)),
+        dict(id="white", **_emissive(p3,3.0)),
+        dict(id="muted", **_emissive([x*0.85 for x in p3],1.6)),
+        dict(id="track", **_emissive([x*0.5 for x in p0],0.8)),
     ]
     assets=[
         _box_asset("bg_plane","bg",1.9,0.02,3.4),
@@ -205,8 +219,16 @@ def compile_reel(script: dict, profile_name="preview", shotlist=None, storyboard
             {"frame":frames,"location":[-0.72+1.44*end_frac,-0.04,-0.85],"scale":[max(0.02,1.44*end_frac),1,1]},
         ]})
         anim.append({"instance":"panel","keys":[{"frame":1,"location":[0,-0.02,0.28],"scale":[0.97,1,0.97]},{"frame":min(8,frames),"location":[0,-0.02,0.28],"scale":[1,1,1]},{"frame":frames,"location":[0,-0.02,0.28],"scale":[1,1,1]}]})
+        camera_style=str(style.get("camera","")).lower()
+        lens_mm=28 if "depth" in camera_style or "dolly" in camera_style else 35
+        if "locked" in camera_style:
+            push_amount=0.03
+        elif "parallax" in camera_style or "drift" in camera_style:
+            push_amount=0.18
+        else:
+            push_amount=0.13
         shots.append({"id":f"beat_{b['id']}","scene":"main","frames":frames,
-            "camera":{"lens_mm":35,"keys":[{"frame":1,"location":[0,-3.05,0.0],"target":[0,0,0.2]},{"frame":frames,"location":[0,-2.92,0.0],"target":[0,0,0.2]}]},
+            "camera":{"lens_mm":lens_mm,"keys":[{"frame":1,"location":[0,-3.05,0.0],"target":[0,0,0.2]},{"frame":frames,"location":[0,-3.05+push_amount,0.0],"target":[0,0,0.2]}]},
             "animation":anim})
         frame_cursor += frames
     production={"schema_version":2,"fps":fps,"resolution":res,"asset_catalog":"assets.json","render":{"samples":profile["samples"],"denoise":profile["denoise"]},
@@ -317,7 +339,7 @@ def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = No
     (out/"qa_report.json").write_text(json.dumps(qa,indent=2))
     return qa
 
-def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None, probe=True, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, script=None, shotlist=None, storyboard=None):
+def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None, probe=True, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, script=None, shotlist=None, storyboard=None, style_pack=None):
     out=Path(out)
     if out.exists(): raise FileExistsError(f"Output exists: {out}")
     project=out/"project"; project.mkdir(parents=True)
@@ -335,7 +357,7 @@ def build_reel(prompt: str, out: Path, profile="preview", blender="blender", dev
             script=plan_script(prompt, max_seconds=max_seconds)
     else:
         planner=script.get("_planner","heuristic")
-    brief, assets, production = compile_reel(script, profile, shotlist=shotlist, storyboard=storyboard)
+    brief, assets, production = compile_reel(script, profile, shotlist=shotlist, storyboard=storyboard, style_pack=style_pack)
     (project/"brief.json").write_text(json.dumps(brief,indent=2))
     (project/"assets.json").write_text(json.dumps(assets,indent=2))
     (project/"production.json").write_text(json.dumps(production,indent=2))

@@ -22,11 +22,20 @@ Providers may be `command`, `ollama` or `openai-compatible`. Storyboard, shotlis
 
 Video provider `manual`, `flow`, `google-flow` or `runway` records a manual/assisted handoff with provenance; it does not claim auto-driving.
 
-Additional commands: `approve --research --rights --visual`, `improve`, `improve-rendered`, `critique`, `export`, `import`.
+Additional commands: `approve --research --rights --visual`, `improve`, `improve-rendered`, `critique`, `export`, `import`, `chat`, `chat-apply`, `context`, `context-add`.
 
 ## Contracts
 
 * The external chat agent is the primary director.
+* **Context persistence**
+  * `context/` files.
+  * `brief.md`, `decisions.jsonl`, `summary.md`, `history/`.
+  * `context`, `context-add`.
+
+* **Chat proposals**
+  * `chat` outputs a validated diff.
+  * `chat-apply --approve`.
+  * Nothing is silently applied.
 * Optional providers: command, Ollama, OpenAI-compatible.
 * Blender is the native renderer.
 * Factual claims require sources.
