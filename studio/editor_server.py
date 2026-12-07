@@ -216,6 +216,28 @@ def pipeline_shots(name):
     return shot_grid(project, path.parent, name)
 
 
+def assisted_path(name, create_root=False):
+    if not isinstance(name,str) or not re.fullmatch(r"[a-zA-Z0-9_-]+",name):raise ValueError("Invalid assisted session")
+    output=OUTPUT.resolve();root=(output/"assisted").resolve()
+    if create_root:root.mkdir(parents=True,exist_ok=True)
+    path=(root/name/"session.json").resolve()
+    if not path.is_relative_to(root):raise ValueError("Invalid assisted session path")
+    return path
+
+
+def assisted_projects():
+    root=OUTPUT/"assisted"
+    if not root.is_dir():return []
+    return [p.parent.name for p in sorted(root.glob("*/session.json")) if p.is_file()]
+
+
+def assisted_document(name):
+    from studio.assisted import evaluate, load_session
+    path=assisted_path(name)
+    if not path.is_file():raise ValueError("Unknown assisted session")
+    return {"id":name,"session":load_session(path),"evaluation":evaluate(path)}
+
+
 def physics_source(name):
     if name not in physics_projects():raise ValueError('Unknown physics project')
     return ROOT/'benchmarks'/name
@@ -338,6 +360,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.ui_file(ROOT/"review"/"studio.html")
         if path in ("/pipeline","/pipeline.html","/reeler"):
             return self.ui_file(ROOT/"review"/"pipeline.html")
+        if path in ("/assisted","/assist","/external-ai","/assisted.html"):
+            return self.ui_file(ROOT/"review"/"assisted.html")
         if path=="/api/pipeline/projects":return self.reply(pipeline_projects())
         if path=="/api/pipeline/document":
             query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0]
@@ -352,6 +376,18 @@ class Handler(SimpleHTTPRequestHandler):
         if path=="/api/pipeline/shots":
             query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0]
             return self.reply(pipeline_shots(name))
+        if path=="/api/assisted/projects":return self.reply(assisted_projects())
+        if path=="/api/assisted/document":
+            query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0]
+            return self.reply(assisted_document(name))
+        if path=="/api/assisted/prompt":
+            query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0];stage=(query.get("stage") or ["intent"])[0];shot=(query.get("shot") or [""])[0];app=(query.get("app") or [""])[0] or None
+            from studio.assisted import load_session,prompt_pack
+            session_path=assisted_path(name);session=load_session(session_path);return self.reply(prompt_pack(session,stage,shot,app))
+        if path=="/api/assisted/shots":
+            query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0];app=(query.get("app") or [""])[0] or None
+            from studio.assisted import load_session,shot_prompts
+            return self.reply(shot_prompts(load_session(assisted_path(name)),app))
         if path=="/api/projects":return self.reply(PROJECTS.list())
         if path=="/api/projects/templates":return self.reply(PROJECTS.templates_list())
         if path=="/api/projects/template-status":return self.reply(PROJECTS.template_status())
@@ -377,7 +413,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path=="/api/media":return self.reply(legacy_media())
         if path.startswith("/tools/"):
             name=path.removeprefix("/tools/")
-            if name in {"editor.html","editor.js","timeline.html","timeline.js","timeline-model.js","timeline.css","viewport.html","viewport.js","theme.css","physics.html","index.html","review.js","review.json","studio.css","studio.js","studio.html","projects.html","projects.js","projects.css","pipeline.html","pipeline.js","render-status.js","scene-view.js","shot-sequence.js","assembly.html","assembly.js"}:
+            if name in {"editor.html","editor.js","timeline.html","timeline.js","timeline-model.js","timeline.css","viewport.html","viewport.js","theme.css","physics.html","index.html","review.js","review.json","studio.css","studio.js","studio.html","projects.html","projects.js","projects.css","pipeline.html","pipeline.js","render-status.js","scene-view.js","shot-sequence.js","assembly.html","assembly.js","assisted.js"}:
                 return self.ui_file(ROOT/"review"/name)
             return self.reply({"error":"Unknown tool"},404)
         if path.startswith("/parameters/"):
@@ -423,13 +459,58 @@ class Handler(SimpleHTTPRequestHandler):
         b=path.read_bytes();self.send_response(200);self.send_header("Content-Type",mimetypes.guess_type(str(path))[0] or "application/octet-stream");self.send_header("Content-Length",str(len(b)));self.send_header("Cache-Control","no-cache");self.end_headers();self.wfile.write(b)
 
     def do_POST(self):
-        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export','/api/pipeline/chat','/api/pipeline/chat-apply','/api/pipeline/stage','/api/pipeline/mockups','/api/pipeline/approve','/api/providers'):return self.reply({'error':'Unknown endpoint'},404)
+        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export','/api/pipeline/chat','/api/pipeline/chat-apply','/api/pipeline/stage','/api/pipeline/mockups','/api/pipeline/approve','/api/providers','/api/assisted/new','/api/assisted/chat','/api/assisted/output','/api/assisted/revise','/api/assisted/approve','/api/assisted/revision'):return self.reply({'error':'Unknown endpoint'},404)
         if self.headers.get('Origin') not in tuple(f'http://{host}:{self.server.server_port}' for host in ('localhost','127.0.0.1')) or self.headers.get('Content-Type')!='application/json':
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=(16*1024*1024 if self.path=="/api/projects/save" else 16384):raise ValueError('Invalid request size')
             data=json.loads(self.rfile.read(n))
+            if self.path=="/api/assisted/new":
+                name=data.get("id") or data.get("name") or uuid.uuid4().hex
+                session_path=assisted_path(name,create_root=True);session_path.parent.mkdir(parents=True,exist_ok=True)
+                from studio.assisted import new_session
+                with LOCK:
+                    new_session(
+                        data.get("prompt") or data.get("message") or "",session_path,
+                        app=data.get("app","chatgpt"),style=data.get("style",""),
+                        duration_seconds=int(data.get("duration_seconds") or data.get("duration") or 30),
+                        aspect_ratio=data.get("aspect_ratio") or data.get("aspect") or "9:16",
+                        output_type=data.get("output_type","video"),session_id=name,
+                    )
+                return self.reply(assisted_document(name))
+            if self.path=="/api/assisted/chat":
+                name=data["id"];session_path=assisted_path(name)
+                from studio.assisted import handle_message
+                with LOCK:
+                    result=handle_message(session_path,data.get("message") or data.get("request") or "",stage=data.get("stage"),app=data.get("app"))
+                result.pop("session",None);return self.reply(result)
+            if self.path=="/api/assisted/output":
+                name=data["id"];session_path=assisted_path(name)
+                from studio.assisted import add_output
+                with LOCK:
+                    result=add_output(
+                        session_path,data.get("stage","production"),data.get("kind","text"),data.get("content",""),
+                        data.get("path",""),data.get("source_url",""),data.get("shot",""),data.get("provider",""),
+                        data.get("model",""),data.get("rights","pending"),data.get("consent","pending"),data.get("source",""),data.get("notes",""),
+                    )
+                return self.reply(result)
+            if self.path in ("/api/assisted/revise","/api/assisted/revision"):
+                name=data["id"];session_path=assisted_path(name)
+                from studio.assisted import revise
+                with LOCK:
+                    result=revise(session_path,data.get("message") or data.get("request") or "",data.get("stage","review"),data.get("shot",""))
+                return self.reply(result)
+            if self.path=="/api/assisted/approve":
+                name=data["id"];session_path=assisted_path(name)
+                from studio.assisted import approve
+                with LOCK:
+                    result=approve(
+                        session_path,research=bool(data.get("research")),factual=bool(data.get("factual")),rights=bool(data.get("rights")),
+                        voice_consent=bool(data.get("voice_consent")),visual=bool(data.get("visual")),audio=bool(data.get("audio")),
+                        render=bool(data.get("render")),captions=bool(data.get("captions")),release=bool(data.get("release")),shot=data.get("shot",""),
+                    )
+                return self.reply(result)
             if self.path=="/api/pipeline/chat":
                 name=data["id"];request=data["request"];project=pipeline_project_path(name);proposal=project.with_suffix(".proposal.json")
                 from studio.chat import propose_change

@@ -46,4 +46,24 @@ class CreativeRenderingTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"unsupported"): render_creative_response(response,root/"out")
 
 
+class CreativePromptTests(unittest.TestCase):
+    def test_prompt_to_agent_to_validated_blender_render(self):
+        from studio.creative import render_creative_prompt
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"rendered";source=Path(tmp)/"rendered-source"
+            provider=object()
+            with patch("studio.creative.compile_project",return_value=source) as compile_project, patch("studio.creative.execute") as execute:
+                result=render_creative_prompt("Invent an original production scene",out,provider,blender="blender",device="CPU",ffmpeg="ffmpeg")
+            self.assertEqual(result,out)
+            compile_project.assert_called_once_with("Invent an original production scene",provider,source)
+            execute.assert_called_once_with(source,out,blender="blender",device="CPU",ffmpeg="ffmpeg")
+
+    def test_prompt_is_required_and_outputs_must_be_fresh(self):
+        from studio.creative import render_creative_prompt
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):render_creative_prompt(" ",Path(tmp)/"x",object())
+            out=Path(tmp)/"x";out.mkdir()
+            with self.assertRaises(FileExistsError):render_creative_prompt("x",out,object())
+
+
 if __name__=="__main__":unittest.main()

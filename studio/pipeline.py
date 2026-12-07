@@ -757,6 +757,48 @@ def main():
     creative.add_argument("--blender", default="blender")
     creative.add_argument("--device", choices=["CPU", "CUDA", "OPTIX"], default="CPU")
     creative.add_argument("--ffmpeg", default="ffmpeg")
+    creative_prompt = sub.add_parser("creative-prompt", help="AI-invent + render an original supported Blender production from a plain-language prompt")
+    creative_prompt.add_argument("--prompt", required=True)
+    creative_prompt.add_argument("output", type=Path, help="Fresh output directory")
+    creative_prompt.add_argument("--provider", choices=["command", "ollama", "openai-compatible", "chatgpt", "claude"], required=True)
+    creative_prompt.add_argument("--model")
+    creative_prompt.add_argument("--base-url")
+    creative_prompt.add_argument("--provider-args", nargs=argparse.REMAINDER, help="Trusted command argv for provider=command")
+    creative_prompt.add_argument("--blender", default="blender")
+    creative_prompt.add_argument("--device", choices=["CPU", "CUDA", "OPTIX"], default="CPU")
+    creative_prompt.add_argument("--ffmpeg", default="ffmpeg")
+    assisted = sub.add_parser("assisted", help="Conversational external-AI production without Blender")
+    assisted.add_argument("action", choices=["new","chat","prompt","shots","add-output","revise","approve","show","evaluate"])
+    assisted.add_argument("session", type=Path, help="Session directory or session.json")
+    assisted.add_argument("--prompt", default="")
+    assisted.add_argument("--message", default="")
+    assisted.add_argument("--app", choices=["chatgpt","google-flow","runway","google-veo","other"], default="chatgpt")
+    assisted.add_argument("--stage", default="intent")
+    assisted.add_argument("--shot", default="")
+    assisted.add_argument("--style", default="")
+    assisted.add_argument("--duration", type=int, default=30)
+    assisted.add_argument("--aspect", default="9:16")
+    assisted.add_argument("--output-type", default="video")
+    assisted.add_argument("--kind", default="text")
+    assisted.add_argument("--content", default="")
+    assisted.add_argument("--path", default="")
+    assisted.add_argument("--source-url", default="")
+    assisted.add_argument("--provider", default="")
+    assisted.add_argument("--model", default="")
+    assisted.add_argument("--base-url", default="")
+    assisted.add_argument("--rights", default="pending")
+    assisted.add_argument("--consent", default="pending")
+    assisted.add_argument("--source", default="")
+    assisted.add_argument("--notes", default="")
+    assisted.add_argument("--research", action="store_true")
+    assisted.add_argument("--factual", action="store_true")
+    assisted.add_argument("--rights-approved", action="store_true")
+    assisted.add_argument("--voice-consent", action="store_true")
+    assisted.add_argument("--visual", action="store_true")
+    assisted.add_argument("--audio", action="store_true")
+    assisted.add_argument("--render", action="store_true")
+    assisted.add_argument("--captions", action="store_true")
+    assisted.add_argument("--release", action="store_true")
     args = parser.parse_args()
     provider = None
     if args.cmd in ("plan", "build", "chat") and args.provider == "command" and args.provider_args:
@@ -860,6 +902,42 @@ def main():
     elif args.cmd == "creative":
         from .creative import render_creative_response
         print(render_creative_response(args.response,args.output,blender=args.blender,device=args.device,ffmpeg=args.ffmpeg))
+    elif args.cmd == "creative-prompt":
+        from .creative import render_creative_prompt
+        if args.provider == "command":
+            if not args.provider_args: raise ValueError("provider=command requires trusted provider args after --provider-args")
+            provider = CommandProvider(args.provider_args)
+        else:
+            if not args.model: raise ValueError("--model required")
+            provider = create_provider(args.provider,args.model,args.base_url)
+        print(render_creative_prompt(args.prompt,args.output,provider,blender=args.blender,device=args.device,ffmpeg=args.ffmpeg))
+    elif args.cmd == "assisted":
+        from .assisted import add_output, approve, evaluate, handle_message, load_session, new_session, prompt_pack, revise, shot_prompts
+        if args.action == "new":
+            if not args.prompt.strip():raise ValueError("--prompt required")
+            result={"session":str(new_session(args.prompt,args.session,args.app,args.style,args.duration,args.aspect,args.output_type))}
+        elif args.action == "chat":
+            provider=None
+            if args.provider:
+                if not args.model:raise ValueError("--model required when --provider is set")
+                provider=create_provider(args.provider,args.model,args.base_url or None)
+            message=args.message or args.prompt
+            result=handle_message(args.session,message,provider=provider,stage=args.stage,app=args.app);result.pop("session",None)
+        elif args.action == "prompt":
+            result=prompt_pack(load_session(args.session),args.stage,args.shot,args.app)
+        elif args.action == "shots":
+            result=shot_prompts(load_session(args.session),args.app)
+        elif args.action == "add-output":
+            result=add_output(args.session,args.stage,args.kind,args.content,args.path,args.source_url,args.shot,args.provider or args.app,args.model,args.rights,args.consent,args.source,args.notes)
+        elif args.action == "revise":
+            result=revise(args.session,args.message or args.prompt,args.stage,args.shot)
+        elif args.action == "approve":
+            result=approve(args.session,research=args.research,factual=args.factual,rights=args.rights_approved,voice_consent=args.voice_consent,visual=args.visual,audio=args.audio,render=args.render,captions=args.captions,release=args.release,shot=args.shot)
+        elif args.action == "show":
+            result=load_session(args.session)
+        elif args.action == "evaluate":
+            result=evaluate(args.session)
+        print(json.dumps(result,indent=2,ensure_ascii=False))
     elif args.cmd == "build":
         project = plan_project(args.prompt, args.max_seconds, args.style, provider, research_web=args.research)
         result = build_from_project(project, args.output, args.profile, args.blender, args.device, args.ffmpeg, args.max_seconds, args.voiceover, args.music, args.tts_provider, args.tts_model, args.tts_base_url, args.tts_voice, args.tts_command, args.music_gain, not args.no_probe, video_provider=args.video_provider, transcription_command=args.transcription_command)

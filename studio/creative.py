@@ -10,7 +10,27 @@ import json
 from pathlib import Path
 
 from studio.director import execute
-from studio.planner import validate_response
+from studio.planner import compile_project, validate_response
+
+
+def render_creative_prompt(
+    prompt: str,
+    out: Path,
+    provider,
+    blender: str = "blender",
+    device: str = "CPU",
+    ffmpeg: str = "ffmpeg",
+) -> Path:
+    """Ask a configured AI provider to invent + validate, then render Blender output."""
+    if not isinstance(prompt, str) or not prompt.strip(): raise ValueError("prompt required")
+    out = Path(out).absolute()
+    if out.exists(): raise FileExistsError(f"Output exists: {out}")
+    source = out.with_name(out.name + "-source")
+    if source.exists(): raise FileExistsError(f"Output exists: {source}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    compile_project(prompt, provider, source)
+    execute(source, out, blender=blender, device=device, ffmpeg=ffmpeg)
+    return out
 
 
 def render_creative_response(

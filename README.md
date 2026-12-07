@@ -82,6 +82,10 @@ Prompt
 
 Every stage can run on its own. Factual claims and third-party rights block publish until approved; visual approval remains manual.
 
+### Assisted external-AI production: explicitly choose no Blender
+
+If Blender isn’t wanted or available, choose **Assisted external AI** instead of silently substituting generated video. Use `/assisted`, `/assist`, `/external-ai`, or `/studio#pipeline` link; `reeler-pipeline assisted`; `python3 -m studio.assisted`; `reeler-assisted`. Conversational per-stage + per-shot prompts for ChatGPT / Google Flow / Runway / Google Veo / other apps; research/fact checking; script/storyboard/shotlist/audio; reference + output collection; provenance + rights/consent + disclosure; QA + revision + approvals. `mode="assisted-ai"`, `renderer="external-ai"`, `blender_used=false`. No auto-driving; **Google Flow official API not claimed**. Manual copy-ready handoffs + returned artifacts + source URLs + local checksum + optional FFprobe + explicit human verification. Source `SKILL.md` Creative vs Assisted modes.
+
 ### Creative rendering: no required examples, presets, title-card structure, or shot limits
 
 The convenience pipeline above intentionally produces five short title cards. It is **not Reeler’s creative ceiling**. For invented scenes, arbitrary supported shots, custom pacing, camera, materials, lighting, motion, original styling, or no style pack, use agent-authored Blender v2 **Creative mode**.

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reeler Assisted AI</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1180px;margin:auto;padding:24px;background:#0f172a;color:#e2e8f0}
+a{color:#7dd3fc}section{margin:20px 0;padding:16px;border:1px solid #334155;border-radius:10px;background:#111c30}
+button,input,select,textarea{padding:8px;margin:4px;border:1px solid #475569;border-radius:6px;background:#1e293b;color:#e2e8f0}
+button{cursor:pointer}button:focus,input:focus,select:focus,textarea:focus{outline:2px solid #38bdf8;outline-offset:2px}button:hover{background:#334155}
+textarea,input[type=text],input[type=url]{width:min(100%,42rem)}textarea{width:100%;min-height:88px}label{display:block;margin:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;background:#020617;padding:12px;border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.card{border:1px solid #334155;border-radius:8px;padding:12px;min-width:0;background:#0f172a}.card h3{margin:4px 0;overflow-wrap:anywhere;font-size:16px}.card p{margin:4px 0;color:#cbd5e1}.meta{font-size:12px;color:#94a3b8}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.conversation{display:flex;flex-direction:column;gap:8px;max-height:480px;overflow:auto;padding:8px}.message{padding:10px 12px;border-radius:8px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-end;background:#1d4ed8}.message.assistant{align-self:flex-start;background:#1e293b}.empty{color:#94a3b8;padding:16px;border:1px dashed #475569;border-radius:8px}.stage{padding:4px 8px;border:1px solid #475569;border-radius:4px;margin:2px;display:inline-block}.stage.done{border-color:#22c55e}.mode{display:flex;gap:12px;flex-wrap:wrap}.hidden{display:none}@media(max-width:480px){body{padding:12px}.grid{grid-template-columns:1fr}.message{max-width:100%}}</style>
+</head>
+<body>
+<nav class="mode" aria-label="Production mode">
+  <strong>Reeler</strong><a href="/pipeline">Creative Blender mode</a><a href="/assisted" aria-current="page">Assisted external AI</a><a href="/studio#pipeline">Studio pipeline</a>
+</nav>
+<h1>Assisted AI production</h1>
+<p>Conversational production using <strong>ChatGPT, Google Flow, Runway, Google Veo, or other external AI apps</strong>. No Blender. Copy prompts out; return outputs with provenance. Nothing is auto-driven. Research, rights, consent, factual, audio, rendered, visual, caption, and release approvals are separate. <strong>Google Flow has no verified official API here.</strong></p>
+
+<section aria-label="Project">
+  <h2>Project</h2>
+  <div class="row"><select id="project" aria-label="Assisted session"><option value="">Select session</option></select><button id="refresh">Refresh</button><span id="status" role="status" aria-live="polite"></span></div>
+  <label>New production request<textarea id="newPrompt" placeholder="Invent an original reel. Tell me audience, goal, length, format, style, factual vs fiction, available references, and what must not change. You can invent missing details."></textarea></label>
+  <div class="row">
+    <label>External app <select id="app"><option value="chatgpt">ChatGPT</option><option value="google-flow">Google Flow</option><option value="runway">Runway</option><option value="google-veo">Google Veo</option><option value="other">Other external AI</option></select></label>
+    <label>Style <input id="style" type="text" placeholder="Warm, funny, cinematic…"></label>
+    <label>Seconds <input id="duration" type="number" min="1" max="3600" value="30"></label>
+    <label>Aspect <select id="aspect"><option value="9:16">9:16</option><option value="16:9">16:9</option><option value="1:1">1:1</option><option value="4:5">4:5</option><option value="3:4">3:4</option><option value="auto">auto</option></select></label>
+    <label>Output <select id="outputType"><option value="video">Video</option><option value="image">Image</option><option value="audio">Audio</option><option value="mixed">Mixed</option><option value="text">Text</option></select></label>
+    <button id="create">Create session</button>
+  </div>
+</section>
+
+<section aria-label="Conversation">
+  <h2>Conversation + revision</h2>
+  <div id="conversation" class="conversation"><p class="empty">Start a session, then talk through ideas, requirements, corrections, and revision. Nothing is applied to accepted shots without explicit revision + review.</p></div>
+  <label>Message<textarea id="message" placeholder="What do you want? What’s wrong? Revise shot_03 only; preserve shot_01 shot_02…"></textarea></label>
+  <div class="row"><button id="send">Send</button><button id="revise">Request targeted revision</button><label>Shot <input id="shot" type="text" placeholder="shot_01"></label><label>Stage <select id="stage"></select></label></div>
+</section>
+
+<section aria-label="Current prompt">
+  <h2>Copy-ready prompt for this stage</h2>
+  <div id="appGuide" class="meta"></div><pre id="prompt">Choose a session + stage.</pre><button id="copy">Copy prompt</button><button id="loadPrompt">Refresh prompt</button>
+</section>
+
+<section aria-label="Shot grid">
+  <h2>Shot grid + per-shot external AI prompts</h2><p class="meta">Stable shot IDs; generated output returned per shot; accepted shots preserved; revisions target named shots. No Blender claim.</p><div id="shots" class="grid"><p class="empty">No shotlist yet. Ask for shots or add a shotlist output.</p></div>
+</section>
+
+<section aria-label="Add output">
+  <h2>Return output + provenance</h2>
+  <div class="row"><label>Stage <select id="outputStage"></select></label><label>Kind <select id="kind"><option>text</option><option>transcript</option><option>image</option><option>video</option><option>audio</option><option>file</option><option>url</option><option>prompt</option></select></label><label>Shot <input id="outputShot" type="text" placeholder="shot_01"></label></div>
+  <label>Pasted output / notes<textarea id="content" placeholder="Paste script, research, storyboard, generated prompt, transcript, critique…"></textarea></label>
+  <label>Local output path <input id="path" type="text" placeholder="/path/to/generated.mp4"></label>
+  <label>Source / output URL <input id="sourceUrl" type="url" placeholder="https://…"></label>
+  <div class="row"><label>App/provider <input id="provider" type="text" placeholder="google-flow"></label><label>Model / version <input id="model" type="text"></label><label>Source <input id="source" type="text" placeholder="app export + reference sources"></label></div>
+  <label>Rights <select id="rights"><option value="pending">Pending</option><option value="original">Original</option><option value="licensed">Licensed</option><option value="public-domain">Public domain</option><option value="generated-provider-terms">Generated + provider terms</option><option value="approved">Approved</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select></label>
+  <label>Consent / attribution <input id="consent" type="text" value="pending"></label><label>Revision / limitation notes <input id="notes" type="text"></label><button id="addOutput">Add output</button>
+</section>
+
+<section aria-label="Approvals">
+  <h2>Approvals + evaluation</h2><p class="meta">Only check what you actually verified. Explicit approval doesn’t replace evidence. Revision resets relevant approvals.</p>
+  <div class="grid">
+    <label><input type="checkbox" id="approveResearch"> Research checked</label><label><input type="checkbox" id="approveFactual"> Facts checked</label><label><input type="checkbox" id="approveRights"> Rights + attribution</label><label><input type="checkbox" id="approveVoice"> Voice / music / image consent</label><label><input type="checkbox" id="approveVisual"> Actual visual review</label><label><input type="checkbox" id="approveAudio"> Actual listening + sync</label><label><input type="checkbox" id="approveRender"> Output + QA checked</label><label><input type="checkbox" id="approveCaptions"> Captions checked</label><label><input type="checkbox" id="approveRelease"> Release / disclosure</label>
+  </div><button id="approve">Approve checked items</button><pre id="evaluation">No evaluation.</pre>
+</section>
+
+<section aria-label="Saved outputs"><h2>Outputs + provenance</h2><div id="outputs" class="grid"><p class="empty">No outputs yet.</p></div></section>
+<script src="/tools/assisted.js"></script>
+</body></html>

@@ -12,6 +12,7 @@ dependencies = []
 [project.scripts]
 reeler = "studio.pipeline:main"
 reeler-pipeline = "studio.pipeline:main"
+reeler-assisted = "studio.assisted:main"
 studio = "studio.__main__:main"
 studio-pipeline = "studio.pipeline:main"
 
