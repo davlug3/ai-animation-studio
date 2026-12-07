@@ -1,10 +1,14 @@
+import json
 import tempfile
+import threading
 import unittest
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
+from urllib.request import Request, urlopen
 
 from studio.assisted import new_session
-from studio.editor_server import assisted_document, assisted_path, assisted_projects
+from studio.editor_server import Handler, assisted_document, assisted_path, assisted_projects
 
 
 class AssistedWebTests(unittest.TestCase):
@@ -18,6 +22,42 @@ class AssistedWebTests(unittest.TestCase):
                 self.assertEqual(doc["id"],name);self.assertEqual(doc["session"]["mode"],"assisted-ai");self.assertFalse(doc["session"]["blender_used"]);self.assertFalse(doc["evaluation"]["ready_to_publish"])
                 for invalid in ("../x","x/y","","x.y","x y"):
                     with self.assertRaises(ValueError):assisted_path(invalid)
+
+    def test_http_interview_stage_output_and_package_routes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output=Path(tmp);root=output/"assisted";root.mkdir();name="http-assisted"
+            session_path=root/name/"session.json";session_path.parent.mkdir();new_session("HTTP assisted reel",session_path,app="chatgpt",session_id=name)
+            with patch("studio.editor_server.OUTPUT",output):
+                server=ThreadingHTTPServer(("127.0.0.1",0),Handler)
+                thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+                base=f"http://127.0.0.1:{server.server_port}"
+                def call(path,data=None):
+                    if data is None:
+                        request=Request(base+path)
+                    else:
+                        request=Request(base+path,data=json.dumps(data).encode(),headers={"Content-Type":"application/json","Origin":base},method="POST")
+                    with urlopen(request,timeout=10) as response:
+                        return response.status,json.loads(response.read())
+                try:
+                    status,doc=call("/api/assisted/document?id="+name)
+                    self.assertEqual(status,200);self.assertEqual(doc["id"],name)
+                    self.assertFalse(doc["questions"]["complete"])
+                    status,result=call("/api/assisted/answer",{"id":name,"question_id":"platform","value":"YouTube Shorts"})
+                    self.assertEqual(status,200);self.assertEqual(result["brief"]["platform"],"YouTube Shorts")
+                    status,questions_payload=call("/api/assisted/questions?id="+name+"&stage=intent")
+                    self.assertEqual(status,200);self.assertEqual(questions_payload["stage"],"intent")
+                    status,next_payload=call("/api/assisted/next?id="+name)
+                    self.assertEqual(status,200);self.assertEqual(next_payload["action"],"answer_questions")
+                    status,rights_payload=call("/api/assisted/rights",{"id":name,"ai_disclosure":False})
+                    self.assertEqual(status,200);self.assertEqual(rights_payload["rights"]["ai_disclosure"],False)
+                    status,result=call("/api/assisted/stage-output",{"id":name,"stage":"shotlist","payload":{"shots":[{"id":"shot_01","title":"Hook","prompt":"blue card"}]},"source":"fixture","rights":"original","consent":"not-required"})
+                    self.assertEqual(status,200);self.assertEqual(result["shots"][0]["id"],"shot_01")
+                    status,shots=call("/api/assisted/shots?id="+name)
+                    self.assertEqual(status,200);self.assertEqual(shots[0]["shot"],"shot_01")
+                    status,result=call("/api/assisted/package",{"id":name,"require_release":False})
+                    self.assertEqual(status,200);self.assertTrue(result["url"].startswith("/assisted-packages/"))
+                finally:
+                    server.shutdown();server.server_close();thread.join(timeout=5)
 
 
 if __name__=="__main__":unittest.main()

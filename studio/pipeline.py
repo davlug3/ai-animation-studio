@@ -808,13 +808,18 @@ def main():
     creative_prompt.add_argument("--device", choices=["CPU", "CUDA", "OPTIX"], default="CPU")
     creative_prompt.add_argument("--ffmpeg", default="ffmpeg")
     assisted = sub.add_parser("assisted", help="Conversational external-AI production without Blender")
-    assisted.add_argument("action", choices=["new","chat","prompt","shots","add-output","revise","approve","show","evaluate"])
-    assisted.add_argument("session", type=Path, help="Session directory or session.json")
+    assisted.add_argument("action", choices=["new","chat","prompt","shots","questions","answer","rights","next","advance","add-output","stage-output","import","revise","approve","approve-output","approve-shot","assemble","package","verify","show","evaluate"])
+    assisted.add_argument("session", type=Path, help="Session directory, session.json, or package bundle")
     assisted.add_argument("--prompt", default="")
     assisted.add_argument("--message", default="")
     assisted.add_argument("--app", choices=["chatgpt","google-flow","runway","google-veo","other"], default="chatgpt")
-    assisted.add_argument("--stage", default="intent")
+    assisted.add_argument("--mode", choices=["handoff","in_chat"], default="handoff")
+    assisted.add_argument("--stage", default="")
+    assisted.add_argument("stage_arg", nargs="?", default="", help="Stage for prompt/add-output/stage-output/import")
     assisted.add_argument("--shot", default="")
+    assisted.add_argument("--question", default="")
+    assisted.add_argument("--value", default="")
+    assisted.add_argument("--output-id", default="")
     assisted.add_argument("--style", default="")
     assisted.add_argument("--duration", type=int, default=30)
     assisted.add_argument("--aspect", default="9:16")
@@ -830,10 +835,21 @@ def main():
     assisted.add_argument("--consent", default="pending")
     assisted.add_argument("--source", default="")
     assisted.add_argument("--notes", default="")
+    assisted.add_argument("--audio-kind", default="")
+    assisted.add_argument("--no-copy", action="store_true")
+    assisted.add_argument("--json", default="", help="JSON payload for stage-output")
+    assisted.add_argument("--dest", type=Path)
+    assisted.add_argument("--require-release", action="store_true")
+    assisted.add_argument("--reviewer", default="")
+    assisted.add_argument("--note", default="")
+    assisted.add_argument("--force", action="store_true")
+    assisted.add_argument("--next", action="store_true")
+    assisted.add_argument("--reject", action="store_true")
     assisted.add_argument("--research", action="store_true")
     assisted.add_argument("--factual", action="store_true")
     assisted.add_argument("--rights-approved", action="store_true")
     assisted.add_argument("--voice-consent", action="store_true")
+    assisted.add_argument("--music", action="store_true")
     assisted.add_argument("--visual", action="store_true")
     assisted.add_argument("--audio", action="store_true")
     assisted.add_argument("--render", action="store_true")
@@ -959,7 +975,14 @@ def main():
             provider = create_provider(args.provider,args.model,args.base_url)
         print(render_creative_prompt(args.prompt,args.output,provider,blender=args.blender,device=args.device,ffmpeg=args.ffmpeg))
     elif args.cmd == "assisted":
-        from .assisted import add_output, approve, evaluate, handle_message, load_session, new_session, prompt_pack, revise, shot_prompts
+        from .assisted import (
+            add_output, advance_session, approve, approve_output, approve_shot, assemble_session,
+            answer_question, evaluate, handle_message, import_stage_output, load_session,
+            new_session, next_step, package_session, prompt_pack, questions, revise, set_rights,
+            shot_prompts, verify_session_package,
+        )
+        explicit_stage = bool(args.stage_arg or args.stage)
+        stage = args.stage_arg or args.stage or "intent"
         if args.action == "new":
             if not args.prompt.strip():raise ValueError("--prompt required")
             result={"session":str(new_session(args.prompt,args.session,args.app,args.style,args.duration,args.aspect,args.output_type))}
@@ -969,21 +992,54 @@ def main():
                 if not args.model:raise ValueError("--model required when --provider is set")
                 provider=create_provider(args.provider,args.model,args.base_url or None)
             message=args.message or args.prompt
-            result=handle_message(args.session,message,provider=provider,stage=args.stage,app=args.app);result.pop("session",None)
+            result=handle_message(args.session,message,provider=provider,stage=stage,app=args.app,mode=args.mode);result.pop("session",None)
         elif args.action == "prompt":
-            result=prompt_pack(load_session(args.session),args.stage,args.shot,args.app)
+            result=prompt_pack(load_session(args.session),stage,args.shot,args.app,args.mode)
         elif args.action == "shots":
             result=shot_prompts(load_session(args.session),args.app)
+        elif args.action == "questions":
+            result=questions(load_session(args.session),stage if explicit_stage else None)
+        elif args.action == "answer":
+            if not args.question:raise ValueError("--question required")
+            result=answer_question(args.session,args.question,args.value)
+        elif args.action == "rights":
+            result=set_rights(args.session,**(json.loads(args.json) if args.json.strip() else {}))
+        elif args.action == "next":
+            result=next_step(args.session)
+        elif args.action == "advance":
+            result=advance_session(args.session,args.force)
         elif args.action == "add-output":
-            result=add_output(args.session,args.stage,args.kind,args.content,args.path,args.source_url,args.shot,args.provider or args.app,args.model,args.rights,args.consent,args.source,args.notes)
+            result=add_output(args.session,stage,args.kind,args.content,args.path,args.source_url,args.shot,args.provider or args.app,args.model,args.rights,args.consent,args.source,args.notes,args.audio_kind,not args.no_copy)
+        elif args.action in ("stage-output","import"):
+            payload=json.loads(args.json) if args.json.strip() else None
+            result=import_stage_output(args.session,stage,args.content,payload,path=args.path,shot=args.shot,provider=args.provider or args.app,model=args.model,rights=args.rights,consent=args.consent,source=args.source,notes=args.notes,audio_kind=args.audio_kind)
+            result.pop("session",None)
         elif args.action == "revise":
-            result=revise(args.session,args.message or args.prompt,args.stage,args.shot)
+            result=revise(args.session,args.message or args.prompt,stage,args.shot,args.mode)
         elif args.action == "approve":
-            result=approve(args.session,research=args.research,factual=args.factual,rights=args.rights_approved,voice_consent=args.voice_consent,visual=args.visual,audio=args.audio,render=args.render,captions=args.captions,release=args.release,shot=args.shot)
+            result=approve(args.session,research=args.research,factual=args.factual,rights=args.rights_approved,voice_consent=args.voice_consent,visual=args.visual,audio=args.audio,render=args.render,captions=args.captions,release=args.release,shot=args.shot,reviewer=args.reviewer,note=args.note,music=args.music)
+        elif args.action == "approve-output":
+            output_id = args.output_id or args.stage_arg
+            if not output_id:raise ValueError("--output-id required")
+            result=approve_output(args.session,output_id,not args.reject,args.note,args.reviewer)
+            result["evaluation"].pop("session",None)
+        elif args.action == "approve-shot":
+            shot = args.shot or args.stage_arg
+            if not shot:raise ValueError("--shot required")
+            result=approve_shot(args.session,shot,args.note,args.reviewer)
+            result["evaluation"].pop("session",None)
+        elif args.action == "assemble":
+            result=assemble_session(args.session);result["evaluation"].pop("session",None)
+        elif args.action == "package":
+            dest = args.dest or (Path(args.stage_arg) if args.stage_arg else None)
+            if dest is None:raise ValueError("--dest required")
+            result=package_session(args.session,dest,args.require_release)
+        elif args.action == "verify":
+            result=verify_session_package(args.session,args.require_release)
         elif args.action == "show":
-            result=load_session(args.session)
+            result=next_step(args.session) if args.next else load_session(args.session)
         elif args.action == "evaluate":
-            result=evaluate(args.session)
+            result=evaluate(args.session);result.pop("session",None)
         print(json.dumps(result,indent=2,ensure_ascii=False))
     elif args.cmd == "build":
         project = plan_project(args.prompt, args.max_seconds, args.style, provider, research_web=args.research)

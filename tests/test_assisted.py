@@ -1,11 +1,16 @@
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
 
+import subprocess
+
 from studio.assisted import (
-    APP_PROFILES, STAGES, add_output, approve, evaluate, handle_message,
-    load_session, new_session, prompt_pack, revise, save_session, shot_prompts,
+    APP_PROFILES, STAGES, add_output, advance_session, answer_question, approve,
+    approve_output, assemble_session, evaluate, handle_message, import_stage_output,
+    load_session, new_session, next_step, package_session, prompt_pack, questions,
+    revise, save_session, set_rights, shot_prompts, verify_session_package,
 )
 
 
@@ -80,4 +85,123 @@ class AssistedSessionTests(unittest.TestCase):
             data=load_session(p);self.assertNotIn("supersecret",json.dumps(data))
 
 
+    def test_rights_and_music_approval_are_explicit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"s";new_session("Original reel",p)
+            result=set_rights(p,ai_disclosure=True,disclosure_text="Made with AI assistance",music_license="approved")
+            self.assertEqual(result["rights"]["ai_disclosure"],True)
+            self.assertEqual(load_session(p)["brief"]["disclosure_required"],True)
+            approved=approve(p,music=True,reviewer="Reviewer")
+            self.assertEqual(approved["release"]["approvals"]["music"],"approved")
+            self.assertTrue(load_session(p)["approvals"]["music"])
+            with self.assertRaises(ValueError):
+                set_rights(p,unknown_field=True)
+
+
 if __name__=="__main__":unittest.main()
+
+class AssistedWorkflowTests(unittest.TestCase):
+    def _make_clip(self, path: Path, color: str):
+        subprocess.check_call([
+            "ffmpeg","-y","-v","error","-f","lavfi","-i",f"color=c={color}:s=320x240:d=1",
+            "-f","lavfi","-i","anullsrc=r=48000:cl=mono","-shortest","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac",str(path)
+        ])
+
+    def test_interview_answers_advance_and_prompt_context(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"s"
+            new_session("Original reel",p,app="chatgpt",duration_seconds=20,aspect_ratio="9:16")
+            q=questions(load_session(p),"intent")
+            self.assertFalse(q["complete"])
+            for qid,value in [("platform","TikTok"),("audience","New gardeners"),("goal","Teach one watering tip"),("format","video"),("duration_seconds",20),("aspect_ratio","9:16"),("tone","warm"),("factual_status","factual"),("disclosure_required",True),("disclosure_text","Made with AI assistance")]:
+                answer_question(p,qid,value)
+            doc=load_session(p)
+            self.assertTrue(questions(doc,"intent")["complete"])
+            self.assertEqual(doc["brief"]["platform"],"TikTok")
+            self.assertEqual(doc["rights"]["ai_disclosure"], True)
+            nxt=next_step(p)
+            self.assertEqual(nxt["action"],"advance")
+            adv=advance_session(p)
+            self.assertEqual(adv["stage"],"research")
+            add_output(p,"research","text",content="Verified source: example.com",rights="original",consent="not-required",source="manual research")
+            pack=prompt_pack(load_session(p),"script",app="chatgpt")
+            self.assertIn("Verified source", pack["prompt"])
+            self.assertIn("TikTok", pack["prompt"])
+            self.assertIn("previous_stage_outputs", pack["prompt"])
+
+    def test_shotlist_json_import_and_shot_prompts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"s"
+            new_session("Original reel",p)
+            payload={"shots":[{"id":"shot_01","title":"Hook","duration_seconds":2,"prompt":"Open on a seedling"},{"shot_number":2,"title":"Tip","prompt":"Show watering can"}]}
+            result=import_stage_output(p,"shotlist",payload=payload,source="chatgpt",rights="original",consent="not-required")
+            self.assertEqual(len(result["shots"]),2)
+            self.assertEqual(result["shots"][1]["id"],"shot_02")
+            session=load_session(p)
+            self.assertEqual(session["shots"][0]["id"],"shot_01")
+            prompts=shot_prompts(session,app="google-flow")
+            self.assertEqual(prompts[0]["shot"],"shot_01")
+            self.assertIn("Open on a seedling", prompts[0]["prompt"])
+            bad=Path(tmp)/"s2";new_session("x",bad)
+            with self.assertRaises(ValueError):
+                import_stage_output(bad,"shotlist",content="not json")
+
+    def test_in_chat_prompt_and_per_output_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"s";new_session("Original reel",p,app="chatgpt")
+            pack=prompt_pack(load_session(p),"research",mode="in_chat")
+            self.assertEqual(pack["mode"],"in_chat")
+            self.assertIn("produce the stage output directly", pack["prompt"].lower())
+            out=add_output(p,"production","text",content="shot draft",shot="shot_01",rights="original",consent="not-required",source="chatgpt")
+            approved=approve_output(p,out["id"],True,note="looks ok",reviewer="Reviewer")
+            self.assertTrue(approved["output"]["approved"])
+            self.assertEqual(approved["shot_approval"]["status"],"accepted")
+
+    def test_fail_closed_release_and_local_fixture_package(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);session=root/"assisted";new_session("Local labeled fixture reel",session,app="chatgpt",duration_seconds=4,aspect_ratio="9:16")
+            for qid,value in [("platform","TikTok"),("audience","Test audience"),("goal","Demonstrate assisted workflow"),("format","video"),("duration_seconds",4),("aspect_ratio","9:16"),("tone","clear"),("factual_status","fiction"),("disclosure_required",False)]:
+                answer_question(session,qid,value)
+            import_stage_output(session,"research",payload={"notes":"Local fixture research","claims":[]},source="fixture",rights="original",consent="not-required")
+            import_stage_output(session,"script",payload={"shots":[{"id":"shot_01","narration":"hello"}]},source="fixture",rights="original",consent="not-required")
+            import_stage_output(session,"storyboard",payload={"frames":[{"shot":"shot_01"}]},source="fixture",rights="original",consent="not-required")
+            import_stage_output(session,"shotlist",payload={"shots":[{"id":"shot_01","title":"One","prompt":"blue card"},{"id":"shot_02","title":"Two","prompt":"green card"}]},source="fixture",rights="original",consent="not-required")
+            audio=root/"voice.wav"
+            subprocess.check_call(["ffmpeg","-y","-v","error","-f","lavfi","-i","anullsrc=r=48000:cl=mono","-t","1",str(audio)])
+            add_output(session,"audio","audio",path=str(audio),audio_kind="voiceover",rights="original",consent="not-required",source="local labeled test fixture")
+            clip1=root/"shot1.mp4";clip2=root/"shot2.mp4";self._make_clip(clip1,"blue");self._make_clip(clip2,"green")
+            add_output(session,"production","video",path=str(clip1),shot="shot_01",provider="fixture",model="ffmpeg-testsrc",rights="original",consent="not-required",source="local labeled test fixture")
+            add_output(session,"production","video",path=str(clip2),shot="shot_02",provider="fixture",model="ffmpeg-testsrc",rights="original",consent="not-required",source="local labeled test fixture")
+            assembled=assemble_session(session)
+            self.assertTrue(Path(session/"artifacts").exists())
+            self.assertTrue((session/"review/index.html").is_file())
+            # fail closed before approval
+            blocked=evaluate(session)
+            self.assertFalse(blocked["ready_to_publish"])
+            self.assertEqual(blocked["release_gate"],"fail")
+            # approve outputs and explicit human gates
+            doc=load_session(session)
+            for out in doc["outputs"]:
+                approve_output(session,out["id"],True,note="fixture reviewed",reviewer="Test Reviewer")
+            final=evaluate(session)
+            # stage/approval checks may pass but release still needs global approvals
+            approved=approve(session,research=True,factual=True,rights=True,voice_consent=True,visual=True,audio=True,render=True,captions=True,release=True,reviewer="Test Reviewer")
+            self.assertTrue(approved["release_gate"] in ("pass","fail"))
+            # ensure release pass once required release fields satisfied
+            final2=evaluate(session)
+            self.assertFalse(final2["blender_used"])
+            self.assertEqual(final2["mode"],"assisted-ai")
+            self.assertTrue(final2["ready_to_publish"],final2["blockers"])
+            self.assertEqual(final2["release_gate"],"pass")
+            dest=root/"package"
+            pkg=package_session(session,dest,require_release=True)
+            self.assertTrue((dest/"manifest.json").is_file())
+            self.assertTrue((dest/"release.json").is_file())
+            verify=verify_session_package(dest,require_release=True)
+            self.assertTrue(verify["ok"])
+            self.assertEqual(verify["release_gate"],"pass")
+            review_html=(dest/"review/index.html").read_text()
+            sources=re.findall(r"src='([^']+)'",review_html)
+            self.assertTrue(sources)
+            for source in sources:
+                self.assertTrue((dest/"review"/source).resolve().is_file(),source)

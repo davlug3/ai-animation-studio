@@ -18,6 +18,8 @@ Use this skill when the user wants a short video, animation, reel, scene, storyb
 
 ### Assisted external AI workflow
 
+Read `docs/assisted-agent.md` for the full agent loop. This mode is **no Blender** and **fail-closed** for release.
+
 ```sh
 python3 -m studio.pipeline assisted new output/assisted/my-project \
   --prompt "YOUR COMPLETE ORIGINAL IDEA; invent missing details if safe" \
@@ -27,15 +29,21 @@ python3 -m studio.pipeline assisted new output/assisted/my-project \
 
 `--app`: `chatgpt`, `google-flow`, `runway`, `google-veo`, `other`. No provider key/Blender needed for local guidance. No secrets in session content.
 
+**Two execution modes:**
+- **ChatGPT in-chat** (`--mode in_chat`): ChatGPT is the agent. Ask the standard interview, produce stage outputs directly, then record returned artifacts with `stage-output`/`add-output`. No copy-paste prompt ceremony needed.
+- **Manual handoff** (`--mode handoff`): use copy-ready prompts for Google Flow/Runway/Veo/other UIs. Return outputs with provenance.
+
 ```sh
-python3 -m studio.pipeline assisted chat output/assisted/my-project \
-  --stage intent --message "What details do we need? Make it emotional." --app chatgpt
-python3 -m studio.pipeline assisted prompt output/assisted/my-project research --app chatgpt
-python3 -m studio.pipeline assisted prompt output/assisted/my-project shotlist --app google-flow
+python3 -m studio.pipeline assisted questions output/assisted/my-project --stage intent
+python3 -m studio.pipeline assisted answer output/assisted/my-project --question platform --value "YouTube Shorts"
+python3 -m studio.pipeline assisted rights output/assisted/my-project --json '{"ai_disclosure":true,"disclosure_text":"Made with AI assistance","music_license":"approved"}'
+python3 -m studio.pipeline assisted next output/assisted/my-project
+python3 -m studio.pipeline assisted prompt output/assisted/my-project research --app chatgpt --mode handoff
+python3 -m studio.pipeline assisted stage-output output/assisted/my-project shotlist --json '{"shots":[{"id":"shot_01","title":"...","prompt":"..."}]}'
 python3 -m studio.pipeline assisted shots output/assisted/my-project --app google-flow
 ```
 
-Stages: `intent`, `research`, `structure`, `script`, `storyboard`, `shotlist`, `audio`, `mockups`, `production`, `render`, `review`, `revision`, `final`. Per-shot stable IDs + prompts. Per stage copy prompt → external app → return output + provenance. Web `/assisted`, `/assist`, `/external-ai`, `/studio#pipeline` link; conversation + shot grid + output + revision + evaluation. Shared CLI + API. `python3 -m studio.assisted`, `reeler-assisted`, `reeler-pipeline assisted`, `studio-pipeline assisted`.
+Stages: `intent`, `research`, `structure`, `script`, `storyboard`, `shotlist`, `audio`, `mockups`, `production`, `render`, `review`, `revision`, `final`. Intent uses a structured interview/brief. Later prompts include prior accepted outputs, brief, and schema. Shotlist output must be valid JSON with stable IDs.
 
 **App guides**
 
@@ -45,7 +53,7 @@ Stages: `intent`, `research`, `structure`, `script`, `storyboard`, `shotlist`, `
 * **Google Veo** verify product/model availability + settings + account/project permission + rights; manual app output or separate optional `google-veo`; don’t call Google Flow API.
 * **Other** record app/model + version + exact prompt + settings + inputs + output + license + consent + disclosure.
 
-Add outputs:
+Add outputs/artifacts:
 
 ```sh
 python3 -m studio.pipeline assisted add-output output/assisted/my-project \
@@ -54,16 +62,28 @@ python3 -m studio.pipeline assisted add-output output/assisted/my-project \
   --source "licensed references + provider output" --notes "check sync"
 ```
 
-Supported output kinds `text`, `transcript`, `image`, `video`, `audio`, `file`, `url`, `prompt`. Local output `path` must exist; SHA-256 + bytes + optional FFprobe; source URL recorded not factual/rights verified. Pasted content checked for accidental secrets. Source outputs don’t imply approval.
+Local paths are copied into the session as checksummed artifacts. URLs are recorded but not verified. Secrets are rejected.
 
-Targeted revision:
+Targeted revision + per-shot acceptance:
 
 ```sh
 python3 -m studio.pipeline assisted revise output/assisted/my-project \
   --stage review --shot shot_03 --message "Fix lighting only; preserve shot_01 shot_02; render fresh; keep baseline."
+python3 -m studio.pipeline assisted approve-output output/assisted/my-project OUTPUT_ID --reviewer "Name" --note "checked"
+python3 -m studio.pipeline assisted approve-shot output/assisted/my-project shot_03 --reviewer "Name"
 ```
 
-Approve only verified items `--research --factual --rights --voice-consent --visual --audio --render --captions --release`. `approve` records explicit human claims; doesn’t independently verify. `evaluate`. Research/rights/factual/visual/audio + disclosure + output QA + human approval separate.
+Assemble/package/release:
+
+```sh
+python3 -m studio.pipeline assisted assemble output/assisted/my-project
+python3 -m studio.pipeline assisted package output/assisted/my-project output/assisted-packages/my-project --require-release
+python3 -m studio.pipeline assisted verify output/assisted-packages/my-project --require-release
+```
+
+`assemble` uses local FFmpeg on returned videos and writes a local review page. `package` is fresh-output and fail-closed. Release requires explicit rights/voice/music/disclosure/reviewer, and checksummed final outputs; it still does not prove factual correctness, visual quality, or audio sync.
+
+Approve only verified items `--research --factual --rights --voice-consent --music --visual --audio --render --captions --release --reviewer "Name"`. `evaluate` reports blockers; `ready_to_publish` is not approval. Web `/assisted` provides the same guided flow. `python3 -m studio.assisted`, `reeler-assisted`, `reeler-pipeline assisted`, `studio-pipeline assisted`.
 
 ## Creative Blender workflow
 

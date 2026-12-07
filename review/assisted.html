@@ -32,6 +32,16 @@ textarea,input[type=text],input[type=url]{width:min(100%,42rem)}textarea{width:1
   </div>
 </section>
 
+<section aria-label="Guided workflow">
+  <h2>Guided workflow</h2>
+  <p class="meta">Standard interview → research → structure → script → storyboard → shotlist → audio → production → render → review → final. The application guides the order; every output still needs source, rights/consent, and human review.</p>
+  <div id="stages" class="row" aria-label="Stage rail"></div>
+  <div class="row"><button id="advance">Advance stage</button><button id="nextRefresh">Refresh next step</button><label>Agent mode <select id="mode"><option value="handoff">Manual / handoff</option><option value="in_chat">ChatGPT in-chat</option></select></label></div>
+  <div id="nextStep" class="card" aria-live="polite"><p class="empty">Select a session to see the next guided action.</p></div>
+  <h3>Standard interview</h3>
+  <div id="questions" class="grid"><p class="empty">No interview questions yet.</p></div>
+</section>
+
 <section aria-label="Conversation">
   <h2>Conversation + revision</h2>
   <div id="conversation" class="conversation"><p class="empty">Start a session, then talk through ideas, requirements, corrections, and revision. Nothing is applied to accepted shots without explicit revision + review.</p></div>
@@ -54,15 +64,26 @@ textarea,input[type=text],input[type=url]{width:min(100%,42rem)}textarea{width:1
   <label>Pasted output / notes<textarea id="content" placeholder="Paste script, research, storyboard, generated prompt, transcript, critique…"></textarea></label>
   <label>Local output path <input id="path" type="text" placeholder="/path/to/generated.mp4"></label>
   <label>Source / output URL <input id="sourceUrl" type="url" placeholder="https://…"></label>
-  <div class="row"><label>App/provider <input id="provider" type="text" placeholder="google-flow"></label><label>Model / version <input id="model" type="text"></label><label>Source <input id="source" type="text" placeholder="app export + reference sources"></label></div>
+  <div class="row"><label>App/provider <input id="provider" type="text" placeholder="google-flow"></label><label>Model / version <input id="model" type="text"></label><label>Source <input id="source" type="text" placeholder="app export + reference sources"></label><label>Audio kind <select id="audioKind"><option value="">Auto</option><option value="voiceover">Voiceover</option><option value="tts">TTS</option><option value="music">Music</option><option value="ambience">Ambience</option><option value="foley">Foley</option><option value="sfx">SFX</option></select></label></div>
   <label>Rights <select id="rights"><option value="pending">Pending</option><option value="original">Original</option><option value="licensed">Licensed</option><option value="public-domain">Public domain</option><option value="generated-provider-terms">Generated + provider terms</option><option value="approved">Approved</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select></label>
-  <label>Consent / attribution <input id="consent" type="text" value="pending"></label><label>Revision / limitation notes <input id="notes" type="text"></label><button id="addOutput">Add output</button>
+  <label>Consent / attribution <input id="consent" type="text" value="pending"></label><label>Revision / limitation notes <input id="notes" type="text"></label>
+  <div class="row"><button id="addOutput">Add output</button><button id="stageOutput">Import structured stage output</button></div>
+  <p class="meta">Shotlist imports must be valid JSON with stable IDs; prose shotlists do not silently become machine-readable.</p>
+</section>
+
+<section aria-label="Assembly and package">
+  <h2>Local assembly + package</h2>
+  <p class="meta">FFmpeg concatenates returned local videos in shot order, then creates a review page. Packaging never overwrites an existing bundle and release packaging is fail-closed.</p>
+  <div class="row"><button id="assemble">Assemble returned videos</button><button id="package">Build package</button><label><input type="checkbox" id="requireRelease"> Require release gate</label></div>
+  <div id="packageResult" class="meta" aria-live="polite"></div>
+  <div id="reviewLink"></div>
 </section>
 
 <section aria-label="Approvals">
-  <h2>Approvals + evaluation</h2><p class="meta">Only check what you actually verified. Explicit approval doesn’t replace evidence. Revision resets relevant approvals.</p>
+  <h2>Approvals + evaluation</h2><p class="meta">Only check what you actually verified. Explicit approval doesn’t replace evidence. Revision resets relevant approvals. Rights release requires a named reviewer and declared AI disclosure.</p>
+  <div class="row"><label>Reviewer <input id="reviewer" type="text" placeholder="Human reviewer name"></label><label>Approval note <input id="approvalNote" type="text" placeholder="What was checked?"></label></div>
   <div class="grid">
-    <label><input type="checkbox" id="approveResearch"> Research checked</label><label><input type="checkbox" id="approveFactual"> Facts checked</label><label><input type="checkbox" id="approveRights"> Rights + attribution</label><label><input type="checkbox" id="approveVoice"> Voice / music / image consent</label><label><input type="checkbox" id="approveVisual"> Actual visual review</label><label><input type="checkbox" id="approveAudio"> Actual listening + sync</label><label><input type="checkbox" id="approveRender"> Output + QA checked</label><label><input type="checkbox" id="approveCaptions"> Captions checked</label><label><input type="checkbox" id="approveRelease"> Release / disclosure</label>
+    <label><input type="checkbox" id="approveResearch"> Research checked</label><label><input type="checkbox" id="approveFactual"> Facts checked</label><label><input type="checkbox" id="approveRights"> Rights + attribution</label><label><input type="checkbox" id="approveVoice"> Voice / image consent</label><label><input type="checkbox" id="approveMusic"> Music rights</label><label><input type="checkbox" id="approveVisual"> Actual visual review</label><label><input type="checkbox" id="approveAudio"> Actual listening + sync</label><label><input type="checkbox" id="approveRender"> Output + QA checked</label><label><input type="checkbox" id="approveCaptions"> Captions checked</label><label><input type="checkbox" id="approveRelease"> Release / disclosure</label>
   </div><button id="approve">Approve checked items</button><pre id="evaluation">No evaluation.</pre>
 </section>
 
