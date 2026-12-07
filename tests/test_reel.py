@@ -1,6 +1,8 @@
 import unittest, json, tempfile
 from pathlib import Path
-from studio.reel import plan_script, compile_reel, normalize_script, PROFILES, wrap_on_screen, fit_text_size, REELS_SAFE_AREA
+from unittest.mock import patch
+from studio.reel import plan_script, compile_reel, normalize_script, PROFILES, wrap_on_screen, fit_text_size, REELS_SAFE_AREA, qa_report
+from studio.audio import build_audio, mix
 from studio.director import inspect_plan
 
 class ReelTests(unittest.TestCase):
@@ -59,6 +61,70 @@ class ReelTests(unittest.TestCase):
     def test_profiles_have_reels_target(self):
         self.assertEqual(PROFILES["final"]["resolution"], [1080,1920])
         self.assertEqual(PROFILES["final"]["fps"], 30)
+
+    @patch("studio.reel.shutil.which", return_value=None)
+    def test_qa_audio_gate_fails_without_audio(self, _which):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)
+            (out/"render").mkdir()
+            (out/"render"/"run.json").write_text(json.dumps({"status":"ready_for_review","shots":[]}))
+            (out/"production.mp4").write_bytes(b"video")
+            script={"total_seconds":3,"beats":[],"_warnings":[]}
+            qa=qa_report(out,script,"draft")
+            self.assertEqual(qa["audio"],"missing")
+            self.assertEqual(qa["audio_gate"],"fail")
+            self.assertEqual(qa["status"],"failed")
+
+    @patch("studio.reel.shutil.which", return_value=None)
+    def test_qa_audio_gate_passes_with_mixed_audio(self, _which):
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)
+            (out/"render").mkdir()
+            (out/"render"/"run.json").write_text(json.dumps({"status":"ready_for_review","shots":[]}))
+            (out/"production.mp4").write_bytes(b"video")
+            (out/"audio").mkdir()
+            (out/"audio"/"mix.wav").write_bytes(b"audio")
+            (out/"audio"/"manifest.json").write_text(json.dumps({"mix":str(out/"audio"/"mix.wav")}))
+            script={"total_seconds":3,"beats":[],"_warnings":[]}
+            qa=qa_report(out,script,"draft")
+            self.assertEqual(qa["audio"],"present")
+            self.assertEqual(qa["audio_gate"],"pass")
+            self.assertEqual(qa["status"],"ok")
+
+    def test_build_audio_returns_none_without_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script={"total_seconds":3,"beats":[]}
+            self.assertIsNone(build_audio(script,Path(tmp)/"audio"))
+
+    def test_mix_command_places_inputs_before_filtergraph(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            voice=root/"voice.wav"; voice.write_bytes(b"voice")
+            music=root/"music.wav"; music.write_bytes(b"music")
+            with patch("studio.audio.subprocess.run") as run:
+                mix([{"path":str(voice),"start":0,"gain":1}],3,root/"mix.wav",music=str(music))
+            args=run.call_args.args[0]
+            self.assertLess(args.index("-i"),args.index("-filter_complex"))
+            self.assertIn("-filter_complex_threads",args)
+
+    def test_build_audio_mixes_music(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            music=root/"music.wav"; music.write_bytes(b"music")
+            script={"total_seconds":3,"beats":[]}
+            def fake_normalize(src,dst,**kw):
+                Path(dst).parent.mkdir(parents=True,exist_ok=True)
+                Path(dst).write_bytes(b"x")
+                return Path(dst)
+            def fake_mix(clips,duration,dest,**kw):
+                Path(dest).parent.mkdir(parents=True,exist_ok=True)
+                Path(dest).write_bytes(b"x")
+                return Path(dest)
+            with patch("studio.audio.normalize",side_effect=fake_normalize),patch("studio.audio.mix",side_effect=fake_mix) as mix:
+                manifest=build_audio(script,root/"audio",music=music,music_gain=0.2)
+            self.assertEqual(manifest["music_gain"],0.2)
+            self.assertEqual(manifest["sources"][0]["kind"],"music")
+            mix.assert_called_once()
 
 if __name__ == "__main__":
     unittest.main()

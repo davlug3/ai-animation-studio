@@ -5,6 +5,7 @@ from pathlib import Path
 from .director import execute
 from .providers import create_provider, ProviderError
 from .blender_runtime import command
+from . import audio as audio_tools
 
 PROFILES = {
     "draft": {"resolution":[360,640], "fps":24, "samples":16, "denoise":True},
@@ -221,7 +222,7 @@ def write_srt(script: dict, path: Path):
 def burn_captions(master: Path, srt: Path, out: Path, ffmpeg="ffmpeg"):
     # Burn captions; if subtitle filter fails, keep master as-is.
     if not shutil.which(ffmpeg) and not Path(ffmpeg).exists(): return False
-    cmd=[ffmpeg,"-v","error","-y","-i",str(master),"-vf",f"subtitles={srt}:fontsdir=/system/fonts:force_style='FontName=Droid Sans,FontSize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=1,Shadow=0,MarginV=30,Alignment=2'", "-c:v","libx264","-pix_fmt","yuv420p","-movflags","+faststart",str(out)]
+    cmd=[ffmpeg,"-v","error","-y","-i",str(master),"-vf",f"subtitles={srt}:fontsdir=/system/fonts:force_style='FontName=Droid Sans,FontSize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=1,Shadow=0,MarginV=30,Alignment=2'", "-map","0:v:0","-map","0:a:0?","-c:v","libx264","-pix_fmt","yuv420p","-c:a","copy","-movflags","+faststart",str(out)]
     r=subprocess.run(cmd,capture_output=True,text=True)
     return r.returncode==0 and out.exists() and out.stat().st_size>0
 
@@ -273,15 +274,18 @@ def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = No
         try:
             probe=json.loads(subprocess.check_output([ffprobe,"-v","error","-show_entries","stream=codec_name,width,height,nb_frames,r_frame_rate,duration","-of","json",str(master)],text=True))
         except Exception as e: probe={"error":str(e)}
-    audio_present=any((out/"audio").glob("*")) if (out/"audio").exists() else False
+    manifest_path=out/"audio"/"manifest.json"
+    audio_manifest=json.loads(manifest_path.read_text()) if manifest_path.is_file() else None
+    audio_present=bool(audio_manifest and (out/"audio"/"mix.wav").is_file())
     # basic text-fit heuristic (not a render measurement)
     text_warnings=list(script.get("_warnings",[]))
     for b in script.get("beats",[]):
         t=b.get("on_screen","")
         if len(t) > 42: text_warnings.append(f"{b['id']}: on_screen long ({len(t)} chars) may overflow")
         if len(t.split()) > 8: text_warnings.append(f"{b['id']}: many words ({len(t.split())}) for reel text")
+    render_ok=run.get("status")=="ready_for_review"
     qa={
-        "status":"ok" if run.get("status")=="ready_for_review" else "failed",
+        "status":"ok" if render_ok and audio_present else "failed",
         "visual_approval":"pending",
         "profile":profile,
         "planner": script.get("_planner","heuristic"),
@@ -291,30 +295,35 @@ def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = No
         "has_master":master.exists(),
         "has_captioned_master":(out/"production.captioned.mp4").exists(),
         "audio":"present" if audio_present else "missing",
+        "audio_gate":"pass" if audio_present else "fail",
+        "audio_manifest":audio_manifest,
         "text_warnings": text_warnings,
         "safe_area": safe_area or {"status":"not measured"},
         "ffprobe":probe,
         "ready_to_publish": False,
-        "notes":["Silent captioned reel unless TTS/audio is provided.","Visual review required.","Nonfiction claims are unverified by default.","Text length check is a heuristic; safe_area is measured from native scene geometry."]
+        "notes":["Audio gate requires a mixed voiceover, TTS or music track.","Visual review required.","Nonfiction claims are unverified by default.","Text length check is a heuristic; safe_area is measured from native scene geometry."]
     }
     (out/"qa_report.json").write_text(json.dumps(qa,indent=2))
     return qa
 
-def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None, probe=True):
+def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None, probe=True, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, script=None):
     out=Path(out)
     if out.exists(): raise FileExistsError(f"Output exists: {out}")
     project=out/"project"; project.mkdir(parents=True)
     planner="heuristic"
-    if provider_kind and model:
-        try:
-            provider=create_provider(provider_kind, model, base_url=base_url)
-            script=plan_script_llm(prompt, provider, max_seconds=max_seconds)
-            planner=f"{provider_kind}:{model}"
-        except Exception:
+    if script is None:
+        if provider_kind and model:
+            try:
+                provider=create_provider(provider_kind, model, base_url=base_url)
+                script=plan_script_llm(prompt, provider, max_seconds=max_seconds)
+                planner=f"{provider_kind}:{model}"
+            except Exception:
+                script=plan_script(prompt, max_seconds=max_seconds)
+                planner="heuristic-fallback"
+        else:
             script=plan_script(prompt, max_seconds=max_seconds)
-            planner="heuristic-fallback"
     else:
-        script=plan_script(prompt, max_seconds=max_seconds)
+        planner=script.get("_planner","heuristic")
     brief, assets, production = compile_reel(script, profile)
     (project/"brief.json").write_text(json.dumps(brief,indent=2))
     (project/"assets.json").write_text(json.dumps(assets,indent=2))
@@ -348,6 +357,15 @@ def build_reel(prompt: str, out: Path, profile="preview", blender="blender", dev
     subprocess.run([ffmpeg,"-v","error","-y","-f","concat","-safe","0","-i",str(list_path),"-c","copy","-movflags","+faststart",str(master)],check=True)
     for p in parts: p.unlink(missing_ok=True)
     list_path.unlink(missing_ok=True)
+    audio_manifest=audio_tools.build_audio(
+        script, out/"audio", ffmpeg=ffmpeg, voiceover=voiceover, music=music,
+        tts_provider=tts_provider, tts_model=tts_model, tts_base_url=tts_base_url,
+        tts_voice=tts_voice, tts_command=tts_command, music_gain=music_gain)
+    if audio_manifest:
+        (out/"audio"/"manifest.json").write_text(json.dumps(audio_manifest,indent=2))
+        muxed=out/"production.audio.mp4"
+        audio_tools.mux(master, audio_manifest["mix"], muxed, ffmpeg=ffmpeg)
+        muxed.replace(master)
     write_srt(script, out/"captions.srt")
     burn_captions(master, out/"captions.srt", out/"production.captioned.mp4", ffmpeg=ffmpeg)
     qa=qa_report(out, script, profile, safe_area=safe_area)
@@ -369,9 +387,17 @@ def main():
     b.add_argument("--model", default=None, help="Model name when --provider is set")
     b.add_argument("--base-url", default=None, help="Provider base URL")
     b.add_argument("--no-probe", action="store_true", help="Skip safe-area measurement")
+    b.add_argument("--voiceover", default=None, help="Recorded voiceover WAV/MP3/M4A/FLAC/OGG")
+    b.add_argument("--music", default=None, help="Licensed background music file")
+    b.add_argument("--music-gain", type=float, default=0.12, help="Background music volume multiplier")
+    b.add_argument("--tts-provider", default=None, help="Optional TTS provider (openai-compatible|command)")
+    b.add_argument("--tts-model", default=None, help="TTS model name when --tts-provider is set")
+    b.add_argument("--tts-base-url", default=None, help="TTS provider base URL")
+    b.add_argument("--tts-voice", default=None, help="TTS voice name")
+    b.add_argument("--tts-command", default=None, help="Command TTS template with {text} and {output}")
     args=ap.parse_args()
     if args.cmd=="build":
-        result=build_reel(args.prompt, Path(args.output), profile=args.profile, blender=args.blender, device=args.device, ffmpeg_bin=args.ffmpeg, max_seconds=args.max_seconds, provider_kind=args.provider, model=args.model, base_url=args.base_url, probe=not args.no_probe)
+        result=build_reel(args.prompt, Path(args.output), profile=args.profile, blender=args.blender, device=args.device, ffmpeg_bin=args.ffmpeg, max_seconds=args.max_seconds, provider_kind=args.provider, model=args.model, base_url=args.base_url, probe=not args.no_probe, voiceover=args.voiceover, music=args.music, tts_provider=args.tts_provider, tts_model=args.tts_model, tts_base_url=args.tts_base_url, tts_voice=args.tts_voice, tts_command=args.tts_command, music_gain=args.music_gain)
         print(json.dumps(result["qa"], indent=2))
 
 if __name__=="__main__":

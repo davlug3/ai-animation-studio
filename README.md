@@ -20,9 +20,30 @@ python -m studio render projects/demo/production.json --blender blender
 ```
 Use `--blender /path/to/blender` (Windows executable paths also supported on Windows). WSL users invoking Windows Blender need paths accessible to Windows and a native Windows Python invocation, or use native Linux Blender. `--device CPU`, `CUDA`, or `OPTIX` selects Cycles execution; unsupported GPU configurations fail rather than silently falling back. Each shot is a separate .blend file; existing rendered frames are retained. Use a fresh output directory after scene changes (automatic content fingerprint invalidation is not implemented).
 
-Demo: two shots of a geometric robot in a studio. It demonstrates reusable geometry, lighting, camera animation and headless rendering, not finished film-quality acting. Facial expressions, mocap retargeting, motion sequencing, deform rigs and timeline edits have prototype implementations. Voice generation, phonemes, lip-sync, audio mixing and synchronized video export are not implemented.
+Demo: two shots of a geometric robot in a studio. It demonstrates reusable geometry, lighting, camera animation and headless rendering, not finished film-quality acting. Facial expressions, mocap retargeting, motion sequencing, deform rigs and timeline edits have prototype implementations. Voiceover, TTS, music and audio mixing are implemented for the reel pipeline; phonemes and lip-sync are not.
 
 Colab is optional: open notebooks/production.ipynb, mount Drive if desired, install Blender, and invoke the same commands. Keep assets and outputs on persistent storage to survive session termination. Use Git for code and small specifications; do not commit large assets or renders.
+
+## Prompt-to-preview pipeline
+
+The director layer turns a plain-language prompt into a canonical project and a Blender draft:
+
+```sh
+python3 -m studio.pipeline plan --prompt "A scientific explainer about why the sky is blue." --output project.json
+python3 -m studio.pipeline build --prompt "A scientific explainer about why the sky is blue." --output output/reel --profile draft
+```
+
+The build emits `project.json`, editable `.blend` scenes, `production.mp4`, `production.captioned.mp4`, captions, audio stems and `qa_report.json`.
+
+The pipeline records:
+
+* Video classification: artistic, factful, fiction, scientific or hybrid.
+* Research plan and claim status.
+* Structure, script, storyboard and shotlist.
+* Audio plan and rights metadata.
+* Style pack and anti-slop gates.
+
+Factual claims and third-party rights block publish until approved. Visual approval remains manual.
 
 ## Working without an AI agent
 

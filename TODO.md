@@ -306,6 +306,36 @@ MVP non-negotiables: canonical project state, editable Blender-native output, ca
 - [x] Tests: `tests/test_reel.py` now 8 tests (wrap/truncation, size bounds, safe-area margins). Full suite 135 passed.
 - [ ] Not yet: TTS/music/audio mix, rights/release gate, LLM-planner live verification, final-profile (1080x1920) proof, visual approval of burned captions, probe wiring into `qa_report` for non-reel projects.
 
+## Checkpoint — 2026-12-07 (audio support)
+
+- [x] Added `studio/audio.py`: normalize voiceover/music, mix timed clips with optional looping music, mux AAC audio without re-encoding video.
+- [x] Added `studio/tts.py`: opt-in `openai-compatible` and `command` TTS adapters; no provider required.
+- [x] `studio.reel build` now accepts `--voiceover`, `--music`, `--music-gain`, `--tts-provider`, `--tts-model`, `--tts-base-url`, `--tts-voice`, `--tts-command`.
+- [x] `qa_report.json` now has `audio_gate` and fails when no mixed audio track exists.
+- [x] Caption burn now maps and copies an existing audio track.
+- [x] Tests: `tests/test_reel.py` now 12 tests; full suite 139 passed, 1 skipped.
+- [ ] Not yet: real TTS/voiceover/music end-to-end render, rights/release gate, final-profile proof, visual approval.
+
+## Checkpoint — 2026-12-07 (audio end-to-end)
+
+- [x] Installed `ffmpeg`/`ffprobe` 8.0.1 locally; Blender 5.0.1 already present.
+- [x] Fixed audio mix filtergraph to place `-i` inputs before `-filter_complex`; added regression test.
+- [x] End-to-end draft reel build with voiceover + music: `status=ok`, `audio=present`, `audio_gate=pass`.
+- [x] `production.mp4` and `production.captioned.mp4` both contain H.264 video + AAC audio (143 frames, ~6.01s).
+- [x] Tests: 140 passed.
+- [ ] Visual review still pending; safe-area probe reported one horizontal overflow on `beat_p3` under Blender 5.0.1.
+
+## Checkpoint — 2026-12-07 (director vertical slice)
+
+- [x] Added `studio/pipeline.py`: classify → research plan → structure → script → storyboard → shotlist → audio plan → draft.
+- [x] Added active `project.json` state with classification, claims, rights, style pack and gates.
+- [x] Added `SKILL.md`, `pyproject.toml`, and MIT `LICENSE`.
+- [x] Reused `studio/reel.py` for Blender render, captions, audio and QA.
+- [x] End-to-end draft build produced `project.json`, master, captioned master, audio stems and QA.
+- [x] Tests: 144 passed.
+- [ ] Research claims and rights are intentionally blocked until approved.
+- [ ] Visual approval and final-profile proof remain pending.
+
 ### Handoff — next actions
 1. Human visual review of `output/reel-smoke-07/production.captioned.mp4` and shot PNGs (safe-area probe is geometric, not aesthetic; captions were not image-inspected).
 2. Add TTS/VO + background audio and an audio-present gate in `qa_report`; then re-check caption burn timing.

@@ -1,0 +1,34 @@
+---
+name: ai-animation-studio
+description: Turn a plain-language prompt into a classified, researched, storyboarded, shotlisted, audio-planned Blender preview.
+---
+
+# AI Animation Studio skill
+
+Use this skill when the user wants a short video or animation from a prompt.
+
+## Workflow
+
+1. Run `python3 -m studio.pipeline plan --prompt "..." --output project.json`.
+2. Inspect `classification`, `research`, `rights`, `storyboard`, `shotlist` and `qa`.
+3. Resolve blocked research or rights before publishing.
+4. Run `python3 -m studio.pipeline build --prompt "..." --output output/reel --profile draft`.
+5. Review the generated `production.captioned.mp4`, frames and `qa_report.json`.
+6. Revise the project JSON and rebuild; never overwrite approved output.
+
+## Contracts
+
+* The external chat agent is the primary director.
+* Optional providers: command, Ollama, OpenAI-compatible.
+* Blender is the native renderer.
+* Factual claims require sources.
+* Third-party assets require rights metadata.
+* Voice requires consent metadata.
+* Visual approval is manual and separate from numerical QA.
+
+## Guardrails
+
+* Do not claim end-to-end when a step was manual.
+* Do not present a draft as final.
+* Do not substitute generated video for Blender output.
+* Do not silently approve unverified claims.

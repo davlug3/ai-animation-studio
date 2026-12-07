@@ -1,0 +1,86 @@
+# Decisions — 2026-12-07
+
+## Scope decision
+
+The repo already has a strong Blender execution layer. The missing product is the director layer. I am implementing that layer as a real vertical slice:
+
+`prompt → classify → research plan → structure → script → storyboard → shotlist → audio plan → draft → preview → critique → final`
+
+I am not claiming a finished 60-second film or visual approval. The deliverable is a working, testable prompt-to-preview pipeline with editable native Blender output.
+
+## Product decisions
+
+* **Canonical project state is now active.**
+  * `project.json` is the source of truth.
+  * It contains classification, research, structure, script, storyboard, shotlist, audio plan, rights, QA and render references.
+  * The existing v2 `production.json` remains the Blender execution contract.
+
+* **Video classification is deterministic first.**
+  * Types: `artistic`, `factful`, `fiction`, `scientific`, `hybrid`.
+  * A local keyword/heuristic classifier is the default.
+  * Optional LLM classification is accepted when a provider is configured.
+  * The classifier records confidence and rationale.
+
+* **Research is claim-gated, not fake-researched.**
+  * The core does not silently browse the web.
+  * It creates a research plan and claim slots.
+  * Factual/scientific claims require a source and approval before publish.
+  * Drafts may be produced with unverified claims, but `ready_to_publish` stays false.
+
+* **Storyboard and shotlist are real artifacts.**
+  * Storyboard is generated from script beats.
+  * Shotlist is generated from storyboard panels.
+  * The shotlist compiles into the existing v2 Blender shots.
+  * Optional providers may rewrite storyboard intent, but the deterministic compiler remains the fallback.
+
+* **Audio is a plan plus a mix.**
+  * The audio plan lists voiceover, music, ambience and effects tracks.
+  * The renderer consumes the plan through the existing audio mixer.
+  * Missing audio fails the audio gate.
+
+* **AI integration is provider-neutral.**
+  * External chat agent JSON import remains primary.
+  * CLI command adapters remain supported.
+  * Ollama and OpenAI-compatible providers remain optional.
+  * Google Flow and Runway are manual/assisted adapters only. No ToS-risky automation is claimed.
+
+* **Anti-slop controls are explicit gates.**
+  * No unsupported factual claim is marked approved.
+  * No third-party asset is approved without rights metadata.
+  * No voice is approved without consent metadata.
+  * Style packs constrain palette, type, motion and camera.
+  * Visual approval remains separate and manual.
+
+* **Standalone app packaging is added.**
+  * `pyproject.toml` defines the package and dependencies.
+  * `python3 -m studio.pipeline` is the prompt-to-preview entry point.
+  * `SKILL.md` documents the agent-facing skill contract.
+
+* **Final profile is defined but not claimed verified.**
+  * The default proof is `draft`.
+  * `final` remains configurable and unproven until a real 1080x1920 render is reviewed.
+
+## Implementation decisions
+
+* Reuse `studio/reel.py` for render, captions, audio and QA.
+* Add `studio/pipeline.py` as the director.
+* Add focused tests that do not require Blender for the planning stages.
+* Keep all generated media under ignored `output/` or `/tmp/opencode`.
+* Do not commit or push.
+* Do not overwrite approved outputs.
+* Report skipped or unverified stages honestly.
+
+## Verification
+
+* `python3 -m unittest discover -s tests` — 144 passed.
+* `python3 -m studio.pipeline build` — draft reel produced with `project.json`, master, captioned master, audio stems and QA.
+* `ffprobe` — master and captioned master contain H.264 video and AAC audio.
+* Research and rights gates intentionally block publish.
+
+## Non-goals for this pass
+
+* A complete 60-second film.
+* Real-time collaborative editing.
+* Automated Google Flow/Runway driving.
+* Claiming visual quality without human review.
+* Replacing Blender with generated video.
