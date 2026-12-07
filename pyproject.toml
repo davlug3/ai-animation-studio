@@ -17,7 +17,8 @@ studio = "studio.__main__:main"
 studio-pipeline = "studio.pipeline:main"
 
 [tool.setuptools]
-packages = ["studio", "studio.deformation"]
+packages = ["studio", "studio.deformation", "review"]
 
 [tool.setuptools.package-data]
 studio = ["schemas/*.json", "parameters/*.json"]
+review = ["*.html", "*.js", "*.css"]

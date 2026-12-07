@@ -15,6 +15,13 @@ Use the existing engine for all productions. Extend only where an actual capabil
 
 The optional Ollama, OpenAI-compatible and command providers are separate operating modes, not prerequisites.
 
+**Fast paths in current Reeler.**
+
+* `python3 -m studio.pipeline creative response.json output/fresh` renders an already agent-authored `{brief,production,assets}` Blender v2 response.
+* `python3 -m studio.pipeline creative-prompt --prompt "..." output/fresh --provider command|ollama|openai-compatible|chatgpt|claude ...` asks a configured provider to invent + validate supported original Blender content, then renders. Original procedural `studio.planner` route; licensed assets use `studio.director` + `blend_collection` + provenance. Fresh output.
+* `python3 -m studio.pipeline assisted` + `python3 -m studio.assisted` + `reeler-assisted` + `reeler-pipeline assisted` + `/assisted` provides **separate explicitly chosen no-Blender** conversation + per-stage + per-shot external-AI prompts + returned outputs + provenance + revision + approvals for ChatGPT / Google Flow / Runway / Google Veo / other apps. No auto-driving; Google Flow no verified official API; external generated output not mislabeled Blender.
+* Convenience `studio.pipeline build` remains five-title-card output, not full arbitrary scene invention.
+
 Local Commander image access requires the host to start with --image-root pointing to the studio output directory. Native image retrieval was verified on JBL-IHO-PC014 on 2026-12-04.
 
 ## Termux execution

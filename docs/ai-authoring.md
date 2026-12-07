@@ -7,11 +7,13 @@
 5. Build into a fresh output directory with python3 -m studio build, then render with python3 -m studio render. Keep native Blender files.
 6. Inspect the actual preview, compare against the brief, record missing features and revise the specification. Extend the reusable engine only if the contract cannot express a necessary operation.
 
-See benchmarks/interior for a complete minimal static scene. External agents can use this workflow without an API key. There is no bundled automatic natural-language compiler yet.
+See benchmarks/interior for a complete minimal static scene. External agents can use this workflow without an API key.
+
+**Prompt compilation choices.** `studio.director` itself has no bundled model; external agents author validated JSON. `studio.pipeline creative response.json output/fresh` renders agent-authored output. `studio.pipeline creative-prompt --prompt ... output/fresh --provider ...` can invoke optional `command`, `ollama`, `openai-compatible`, `chatgpt`, `claude` providers through `studio.planner`. `render_creative_prompt` uses `studio.planner.compile_project`. No generated video substitute. `assisted` mode offers no-Blender external-AI handoffs.
 
 ## Production director
 
-Use python3 -m studio.director contract to discover the external-agent workflow; inspect PROJECT to validate a brief and hash its inputs; execute PROJECT to build, render and verify artifacts in a fresh numbered output directory. Optional --output specifies an unused directory. Each successful run contains run.json and review/index.html. Static frame galleries are not motion approval. No bundled prompt compiler yet.
+Use python3 -m studio.director contract to discover the external-agent workflow; inspect PROJECT to validate a brief and hash its inputs; execute PROJECT to build, render and verify artifacts in a fresh numbered output directory. Optional `--output`. Each successful run contains `run.json`, rendered artifacts, inspection + `review/index.html`. Static frame galleries are not motion approval. `studio.director` has no bundled model; agents/providers author validated plans. **Other entrypoints:** `studio.pipeline creative`, `creative-prompt`, `render_creative_prompt`, `render_creative_response`, `assisted`. `creative-prompt` uses `studio.planner`. Revise into fresh outputs preserving accepted outputs + checking `--previous`.
 
 For the primary ChatGPT/Local Commander workflow, see [External chat agent workflow](external-agent.md). Use planner import to accept agent-authored JSON without calling a model endpoint.
 

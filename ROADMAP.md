@@ -19,7 +19,7 @@ Preserve existing v2 compatibility. Migrate modules incrementally rather than re
 
 Versioned production/asset schemas, validation, CLI, primitives, collection imports, materials, instances, area lights, cameras, animation, native Blender output, Cycles rendering, experimental character rigs and mocap, facial keys, browser review/editor/timeline and 52 passing tests.
 
-Gaps: general prompt planning, broader geometry/material/environment support, clean-clone advanced workflows, general scene editing and production assembly.
+Gaps: broader geometry/material/environment support, clean-clone advanced workflows, general scene editing, production assembly + production-quality verification. **Prompt compilation exists** in `studio.pipeline creative-prompt`, `render_creative_prompt`, `studio.planner`, agent-authored `creative`, and explicitly chosen `assisted`; `studio.director` itself has no bundled model.
 
 ## Milestones
 
@@ -67,9 +67,13 @@ These are planned benchmarks, not completed outputs. Each needs a brief, specifi
 4. Implement a provider-independent director loop: brief, capability resolution, plan, validated spec, build, inspect, targeted revision, export. Keep external-agent and shell workflows usable.
 5. Add licensed asset discovery/import and provenance, environment construction, then integrated character motion, physics and audio as driven by production briefs.
 
-Acceptance is an editable scene and rendered review from a new brief without changing core source for that particular scene. Record unsupported features and visual approval separately. Do not confuse authored specifications with automatic prompt compilation.
+Acceptance is an editable scene and rendered review from a new brief without changing core source for that particular scene. Record unsupported features and visual approval separately. Do not confuse authored specifications with automatic prompt compilation. Current prompt-to-Blender routes are `studio.pipeline creative-prompt`, `render_creative_prompt`, `studio.pipeline creative`, and external-agent `studio.planner`; simple `reel` remains convenience title-card output; explicitly chosen `assisted` does not render Blender.
 
 See [TODO.md](TODO.md) for specialist work and [AGENTS.md](AGENTS.md) for agent rules.
+
+### Current checkpoint — 2026-12-07 Reeler
+
+Implemented `creative`, `creative-prompt`, `render_creative_response`, `render_creative_prompt`, full supported Blender scene authoring, no convenience-restriction conflation; **Assisted external-AI mode** `/assisted` + `studio.assisted` + shared CLI/API + per-stage + per-shot + outputs + provenance + revision + approvals; rendered shotlist + audio + caption synchronization + optional lexical transcription; provider adapters + mockups + shot grid + packaging. **206 tests** recorded. Current `HANDOFF.md`, `HANDOVER.md`, `SKILL.md`, `docs`, `TODO`, `DECISIONS`. Actual production quality + factual + rights + visual + listening + live provider + D5 + D6 + full web/CLI + phoneme/lip sync remain separately gated. No generated-video replacement in Blender; `assisted` is explicitly separate external-AI output.
 
 ### Independent benchmark evidence (2026-12-04)
 

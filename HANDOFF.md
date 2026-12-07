@@ -1,70 +1,132 @@
-# Session handoff — 2026-12-07
+# Current session handoff — 2026-12-07
 
 ## Current status
 
-- Branch: `main`
-- Working tree: audit fixes are uncommitted.
-- Latest commit: see `git log -1`.
-- Active execution plan: `docs/PRODUCTION_PLAN.md`
+- **Product:** Reeler; repo directory + Python package remain `ai-animation-studio` / `studio`.
+- **Branch:** `main`
+- **Remote:** `origin/main`
+- **Implementation baseline:** `f3d5eb8` — `feat: add creative prompt + assisted external-AI production`
+- **Documentation checkpoint:** this handoff update; commit + push when checks pass. Latest revision at any time: `git rev-parse HEAD`.
+- **Working tree:** clean at start of documentation pass; generated test output is not committed.
+- **Active execution plan:** `docs/PRODUCTION_PLAN.md`; checkpoint recorded in `TODO.md`.
+- **Handover for next session:** `HANDOVER.md`.
 
-## Latest completed work
+Recent implemented checkpoints on `main`:
 
-- Added `studio/reel_probe.py` to project shot text bounds through the Blender camera and measure Reels safe-area compliance.
-- Updated `studio/reel.py` to include measured safe-area checks in `qa_report.json`, improve text wrapping, and tune typography for 9:16 Reels.
-- Added `studio/audio.py` and `studio/tts.py` for optional voiceover, music, and TTS audio.
-- Added `studio/pipeline.py` as the prompt-to-preview director.
-- Added `project.json`, `SKILL.md`, `pyproject.toml` and `LICENSE`.
-- Wired an audio-present gate into `qa_report.json`.
-- Expanded `tests/test_reel.py` and added `tests/test_pipeline.py`.
-- Updated `TODO.md` with the latest checkpoint.
+1. `f3d5eb8` — Creative Blender + Assisted external-AI modes; `creative`, `creative-prompt`, `assisted`; `/assisted`; shared CLI/API; `reeler-assisted`; docs + tests.
+2. `8dc896b` — `creative` arbitrary supported agent-authored Blender v2 rendering without title-card/style/shot-count/copy-preset restrictions.
+3. `f640623` — optional provider-invented scripts; rendered shotlist timing; captions + voiceover alignment; `audio_sync`; optional lexical transcription; shot-grid + packaging prerequisites + provider adapters.
+4. `900fe07` — Runway + Google Veo; AI mockups; shot grid; atomic portable packages; provider/security.
+5. `d56bc98`, `a88fd0a` — full pipeline workspace; persistent context + approved revision; research + rendered improvement + providers.
 
-## Verification
+## Choose a mode
 
-- Runtime: Blender 5.0.1 CPU; local `ffmpeg`/`ffprobe` 8.0.1.
-- Prior render: 360x640, 24 fps, 145 frames, 6.04 seconds.
-- Audio end-to-end: `status=ok`, `audio=present`, `audio_gate=pass`; master and captioned master both have AAC audio.
-- Pipeline end-to-end: `project.json` with 5 storyboard panels, 5 shots, classification, research, rights and gates.
-- Packaging: wheel includes 3 schema files and 5 parameter files.
-- Tests: `python3 -m unittest discover -s tests` -> 160 passed.
-- Visual approval: still pending.
+### Creative Blender
+
+```sh
+python3 -m studio.pipeline creative response.json output/my-creative-reel-01 --device CPU
+```
+
+- Input `{brief,production,assets}` validated against supported v2 schema + capability registry.
+- Real Blender native scene + render + inspection + per-shot previews + review + revision.
+- No required title-card, five shots, style pack, examples, copy truncation, or arbitrary unsupported features.
+- Fresh output; preserve approved baselines; revise into new outputs.
+
+### Creative Blender from a plain-language AI prompt
+
+```sh
+python3 -m studio.pipeline creative-prompt \
+  --prompt "YOUR COMPLETE ORIGINAL BRIEF" output/my-ai-creative-reel \
+  --provider command --provider-args trusted-agent-adapter
+```
+
+- Providers `command`, `ollama`, `openai-compatible`, `chatgpt`, `claude`.
+- Provider invents supported content; Reeler validates + renders Blender.
+- No generated-video shortcut.
+- `render_creative_prompt` shared engine.
+
+### Assisted external AI — explicitly no Blender
+
+```sh
+python3 -m studio.pipeline assisted new output/assisted/my-project \
+  --prompt "YOUR COMPLETE ORIGINAL IDEA" --app google-flow \
+  --duration 30 --aspect 9:16 --style "warm cinematic"
+```
+
+- `renderer="external-ai"`, `mode="assisted-ai"`, `blender_used=false`.
+- Apps ChatGPT / Google Flow / Runway / Google Veo / other.
+- Conversational `chat`, per-stage `prompt`, per-shot `shots`, `add-output`, targeted `revise`, explicit `approve`, `evaluate`, `show`.
+- Per-stage prompts; per-shot production prompts + references + camera + motion + audio; research + fact check; storyboard/shotlist; audio; review; revision; final.
+- Outputs + local checksum + optional FFprobe + source + provenance + rights + consent + disclosure; no secrets.
+- **No auto-driving ChatGPT/Google Flow/Runway/Google Veo.**
+- **Google Flow has no verified official API in Reeler.**
+- Explicitly chosen external-AI generated output is separate; not silently replace Blender output.
+- Web `/assisted`, `/assist`, `/external-ai`; `/studio#pipeline` + `/pipeline` links; `reeler-assisted`; `reeler-pipeline assisted`; `studio-pipeline assisted`; `reeler assisted`; `python3 -m studio.assisted`.
+- CLI aliases `reeler`, `reeler-pipeline`, `studio`, `studio-pipeline`.
+
+### Convenience reel
+
+Only when five short title cards + built-in styles are acceptable:
+
+```sh
+python3 -m studio.pipeline build --prompt "..." output/... --profile draft
+```
+
+### Simple pipeline vs convenience vs creative
+
+- `studio.pipeline plan` + `build` uses optional `reel.plan_script_llm`, five title-card shots, simple generated storyboards, style packs, rendered shotlist + audio + caption checks, approvals + package.
+- `creative` / `creative-prompt` full supported Blender scene, not convenience restrictions.
+- `assisted` no Blender, external apps, not Reeler rendered output.
+- No arbitrary unsupported content, production-quality guarantee, generated assets, generated-video substitution, or automatic approval.
+
+## What changed since earlier `HANDOFF.md`
+
+- Prompt-to-preview + research + storyboard + shotlist + audio + QA + mockups + shot grid + rendered revision.
+- `rendered_script` + rendered `shotlist` + `audio_sync` + `captions.srt` + `production` + `production.captioned`.
+- `audio_content_sync_gate` optional transcription; lexical checks only.
+- `RunwayAPIProvider` + `GoogleVeoProvider`; Google Flow manual; ChatGPT + Claude + Ollama + OpenAI-compatible + trusted command; secret scrubbing.
+- `package` + `verify-package` portable checksummed output.
+- `SKILL` + README + TODO + DECISIONS + HANDOFF + HANDOVER updated.
+
+## Verification recorded
+
+- `python3 -m unittest discover -s tests` — **206 passed**
+- All `review/**/*.js` `node --check` checks — passed
+- `git diff --check` — passed
+- `git diff --cached --check` — passed
+- Wheel build + clean-venv checks — passed, including `reeler-assisted`
+- Real Blender rendered test `/tmp/opencode/reeler-creative-cli-test`
+- Real Blender scene test `/tmp/opencode/reeler-agent-v2-render`
+- Real rendered timing test `/tmp/opencode/reeler-audio-sync-d3-fresh`
+- Real HTTP `/assisted` + API test `output/assisted/assisted-web-test-2`
+- Native `scene.blend`, rendered PNG + previews, `run.json`, `inspection.json`, `review`, `review.json`, `captions`, `audio_sync`, QA checks verified where outputs exist.
+- Numeric/render checks are **not** visual, audio, factual, rights, or production acceptance.
+
+Runtime on this checkout: Blender 5.0.1; FFmpeg + FFprobe 8.0.1; Python 3.11+ required. No provider API keys currently needed for deterministic / agent-authored Blender or assisted manual modes.
+
+## Remaining incomplete / blocked
+
+- **Production-quality output is not guaranteed by prompt.** Actual generated scene quality requires supported assets + scene construction + rendered evidence + measured QA + targeted revision + human review.
+- No actual **image-pixel inspection** in current model.
+- No actual **human listening**, visual, caption, audio-sync, acoustic, phoneme, viseme, lip-sync, pronunciation, factual, research, rights, consent, attribution, disclosure, release, or visual approval unless separately recorded.
+- No arbitrary generated scenes, photoreal guarantees, unsupported Blender operations, unlicensed assets, or external generated replacements.
+- **Spoken-word content** only checked with optional trusted transcription; **no local recognizer** tested; lexical recall/precision not phoneme/lip sync.
+- **Live provider testing blocked:** ChatGPT / OpenAI, Claude, Runway, Google Veo, Google Flow or other external apps require valid credentials + permission + supported model + acceptable provider terms. No secrets in repo.
+- **Google Flow official API not verified**; manual/assisted only; no third-party auto-driving.
+- **External-AI output** needs source + generated output + provenance + rights + consent + verification + human review.
+- **Research/fact checking** not automatic semantic proof; human/domain expert verification required for factual/scientific.
+- **D3** full speaking sync + audio content audit + visual/audio approval incomplete; earlier `audio=missing` outputs intentionally fail.
+- **D5 complete final render** + **D6 complete unrelated film** + production-quality full package + clean-checkout independent review not verified.
+- **Full web app** + **full CLI** incomplete; `assisted`, `creative`, `creative-prompt`, `render`, `render-shot`, `revision`, `package`, `providers`, `mockup`, `stage`, `shot grid`, etc. don’t imply every proposed screen/action/flag.
+- **Provider scene generation** in `creative-prompt` uses `studio.planner` **original procedural only**; licensed local assets use `studio.director` + `blend_collection` + provenance + validation + rights. No arbitrary external assets injected by `studio.planner`.
+- **No silent fallbacks** from unsupported content to title-card / generated video; failures are explicit.
+- **Rendered output** presence + checksum + structural QA ≠ production acceptance.
+- No cloud/paid service, generated video, API key, external upload, secrets, generated outputs, or approved outputs silently added.
 
 ## Next actions
 
-1. Visually review `output/reel-smoke-07/production.captioned.mp4` and the shot PNGs.
-2. Approve or reject the research claims and rights metadata in `project.json`.
-3. Review `/tmp/opencode/reel-final-proof-20261207/review/index.html`; image inspection is not available to this model.
-4. Live-test the optional LLM planner and record planner provenance.
-
-## Checkpoint — 2026-12-07 (rendered improve loop)
-
-- Added `studio.pipeline improve-rendered`.
-- Bounded safe-area rendered revision; fresh output per iteration; baseline preserved.
-- Re-render + `probe_safe_area`; comparison review page.
-- Actual `beat_p3` proof cleared in 2 iterations.
-- Remaining human gates: research, rights, visual.
-
-## Audio support
-
-- `studio/audio.py` normalizes voiceover/music, mixes timed clips, and muxes AAC audio without re-encoding video.
-- `studio/tts.py` provides opt-in `openai-compatible` and `command` TTS adapters.
-- `studio.reel build` accepts `--voiceover`, `--music`, `--music-gain`, `--tts-provider`, `--tts-model`, `--tts-base-url`, `--tts-voice`, and `--tts-command`.
-- `qa_report.json` now fails the audio gate when no mixed audio track exists.
-
-## Audit fixes
-
-- `pyproject.toml` and `MANIFEST.in` now ship `studio/schemas` and `studio/parameters`.
-- `studio/reel.py` consumes the generated shotlist frame counts and records storyboard metadata.
-- Storyboard panels influence per-beat material selection.
-- `studio/research.py` finds verified web sources.
-- `studio/video_providers.py` adds Flow/Runway manual adapters.
-- `studio/pipeline.py` exposes `approve`, `critique`, `improve`, `improve-rendered`, `export`, `import`; supports `approve --visual`, `build --research`, `build --video-provider`, and the command provider.
-- Added packaging, TTS and pipeline tests.
-- Corrected Python 3.11+ and install documentation.
-
-## Important limitations
-
-- Safe-area verification is geometric, not aesthetic.
-- Burned captions have not been visually inspected.
-- Audio is only present when a voiceover, TTS source, or music file is supplied.
-- The `final` render profile rendered at 1080x1920, 30 fps, 64 samples requested; visual approval is pending.
-- Fluid simulation remains experimental on the current runtime.
+1. Re-read `HANDOVER.md`, `AGENTS.md`, `docs/PRODUCTION_PLAN.md`, `SKILL.md`, current Git status + diff; check remote `origin/main`; preserve unrelated changes.
+2. Choose output mode + scene + source/rights + production-quality acceptance checks + human verifier.
+3. Run full regression + JS + `git diff --check` + wheel + real render/HTTP test in fresh output; inspect actual output if image/audio access is available; record exactly what was checked.
+4. Fresh targeted revision for measured + observed defects; preserve stable IDs + accepted shots + baseline.
+5. Package only after verified source + assets + captions + audio + QA + provenance + rights + reproduction + approval; verify checksums + clean directory rebuild.

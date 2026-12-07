@@ -4,7 +4,7 @@ Local-first, provider-independent AI-assisted Blender production framework for v
 
 Reeler turns natural-language instructions into complete, visually coherent, editable Blender scenes: geometry, assets, materials, environments, lighting, cameras, animation, effects and rendering. AI plans and selects capabilities; the deterministic engine validates and executes specifications. The same engine is reused across unrelated scenes.
 
-> The repository directory and legacy Python package modules remain `ai-animation-studio` / `studio`. The product name is **Reeler**. `reeler`, `reeler-pipeline`, `studio`, and `studio-pipeline` console scripts are provided; `studio-pipeline` remains the legacy alias.
+> The repository directory and legacy Python package modules remain `ai-animation-studio` / `studio`. The product name is **Reeler**. `reeler`, `reeler-pipeline`, `reeler-assisted`, `studio`, and `studio-pipeline` console scripts are provided; `studio-pipeline` remains the legacy alias.
 
 ## Vision
 
@@ -47,9 +47,9 @@ See [ROADMAP.md](ROADMAP.md) for authoritative priorities and acceptance gates. 
 | Mode | How |
 |------|-----|
 | **Prompt-driven** | `studio.pipeline` plans and builds a draft from a plain-language prompt. |
-| **Chat-driven** | Iterate conversationally in a chatbox with persistent context; CLI proposal/approval implemented, web panel planned. |
+| **Chat-driven** | Iterate conversationally in Blender `/pipeline`, `/studio`, or separate external-AI `/assisted`; persistent context; validated proposal/approval + revision; `assisted chat`. |
 | **UI-driven** | Browser pages for review, parameter editing, keyframe timelines and geometry viewing (prototype); a full web app is planned. |
-| **Code-driven** | Author JSON productions and run `validate`, `build` and `render` from a shell or script; a unified CLI is planned. |
+| **Code-driven** | Author JSON productions + `creative`, `creative-prompt`, `assisted`, rendering, revision, packaging; shared engine; partial unified CLI; full CLI remains incomplete. |
 
 All three operate on the same project files, so you can start from a prompt, tweak in the browser, and finish in code.
 
@@ -62,7 +62,7 @@ Prompt
 1. Research -> 2. Script -> 3. Storyboard -> 4. Shotlist
                                                   |
                                                   v
-                                           5. Mockup per shot (planned)
+                                           5. Mockup per shot
                                                   |
                                  +----------------+----------------+
                                  v                                 v

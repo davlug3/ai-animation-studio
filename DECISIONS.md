@@ -28,10 +28,11 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
   * Drafts may be produced with unverified claims, but `ready_to_publish` stays false.
 
 * **Storyboard and shotlist are real artifacts.**
-  * Storyboard is generated from script beats.
-  * Shotlist is generated from storyboard panels.
-  * The shotlist compiles into the existing v2 Blender shots.
-  * Optional providers may rewrite storyboard intent, but the deterministic compiler remains the fallback.
+  * Convenience storyboard is generated from script beats; shotlist from storyboard.
+  * Optional provider/agent-invented scripts rebuild structure + storyboard + shotlist + audio timing; storyboard illustration remains deterministic in convenience mode.
+  * `creative` / `creative-prompt` can author full supported Blender scene instead of convenience storyboard restrictions.
+  * Shotlist compiles into existing v2 Blender shots.
+  * Deterministic compiler remains fallback.
 
 * **Audio is a plan plus a mix.**
   * The audio plan lists voiceover, music, ambience and effects tracks.
@@ -41,15 +42,19 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 * **AI integration is provider-neutral.**
   * External chat agent JSON import remains primary.
   * CLI command adapters remain supported.
-  * Ollama and OpenAI-compatible providers remain optional.
-  * Google Flow and Runway are manual/assisted adapters only. No ToS-risky automation is claimed.
+  * Ollama, OpenAI-compatible, ChatGPT + Claude providers remain optional; `command` trusted adapters supported.
+  * **Google Flow** remains manual/assisted; no verified official Flow API or auto-driving claimed.
+  * **Runway** retains legacy manual + optional documented Runway API key-gated adapters.
+  * **Google Veo** optional key-gated `predictLongRunning`; currently supported model + account permission required.
+  * Explicitly chosen **Assisted external-AI mode** covers ChatGPT / Google Flow / Runway / Google Veo / other apps without Blender; no generated-video substitution in `creative*`.
 
 * **Anti-slop controls are explicit gates.**
   * No unsupported factual claim is marked approved.
   * No third-party asset is approved without rights metadata.
   * No voice is approved without consent metadata.
-  * Style packs constrain palette, type, motion and camera.
-  * Visual approval remains separate and manual.
+  * Built-in style packs constrain convenience pipeline palette/type/motion/camera; `creative` / `creative-prompt` don’t require them.
+  * No invented facts, sources, licenses, consent, generated quality, rendered checks, or visual approval.
+  * Research, rights, factual, audio, rendered, caption, release + visual approvals remain separate + human-gated.
 
 * **Standalone app packaging is added.**
   * `pyproject.toml` defines the package and dependencies.
@@ -67,13 +72,13 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 * Add `studio/pipeline.py` as the director.
 * Add focused tests that do not require Blender for the planning stages.
 * Keep all generated media under ignored `output/` or `/tmp/opencode`.
-* Do not commit or push.
+* Fresh outputs; never silently overwrite approved outputs. Commit/push only when requested + verify resulting Git state.
 * Do not overwrite approved outputs.
 * Report skipped or unverified stages honestly.
 
 ## Verification
 
-* `python3 -m unittest discover -s tests` — 160 passed.
+* `python3 -m unittest discover -s tests` — **206 passed** (current checkpoint).
 * `python3 -m studio.pipeline build` — draft reel produced with `project.json`, master, captioned master, audio stems and QA.
 * Wheel inspection — 3 schema files and 5 parameter files included.
 * `ffprobe` — master and captioned master contain H.264 video and AAC audio.
@@ -116,6 +121,6 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 
 * A complete 60-second film.
 * Real-time collaborative editing.
-* Automated Google Flow/Runway driving.
+* **Automated Google Flow driving.** Runway + Google Veo APIs are optional key-gated; no Google Flow auto-driving; explicitly chosen `assisted` / external output doesn’t silently replace Blender.
 * Claiming visual quality without human review.
-* Replacing Blender with generated video.
+* Replacing Blender with generated video in `creative*`. `assisted` is explicitly separate external-AI output, not silent substitution.
