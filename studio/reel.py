@@ -4,10 +4,11 @@ import json, re, subprocess, shutil
 from pathlib import Path
 from .director import execute
 from .providers import create_provider, ProviderError
+from .blender_runtime import command
 
 PROFILES = {
-    "draft": {"resolution":[360,640], "fps":24, "samples":8, "denoise":False},
-    "preview": {"resolution":[360,640], "fps":30, "samples":16, "denoise":False},
+    "draft": {"resolution":[360,640], "fps":24, "samples":16, "denoise":True},
+    "preview": {"resolution":[360,640], "fps":30, "samples":24, "denoise":True},
     "final": {"resolution":[1080,1920], "fps":30, "samples":64, "denoise":True},
 }
 
@@ -80,69 +81,126 @@ def plan_script_llm(prompt: str, provider, max_seconds: float = 30.0) -> dict:
     data = provider.generate(request)
     return normalize_script(data, prompt=prompt, max_seconds=max_seconds)
 
+def wrap_on_screen(text: str, max_chars: int = 16, max_lines: int = 3) -> tuple[str, bool]:
+    """Wrap reel copy into at most max_lines lines. Returns (text, truncated)."""
+    words = text.split()
+    lines=[]; cur=""; overflow=False
+    def clip(value):
+        return value[:max_chars-1].rstrip(" ,.;:")+"…"
+    for w in words:
+        if not cur:
+            cur = w if len(w)<=max_chars else clip(w)
+            overflow = overflow or cur.endswith("…")
+        elif len(cur)+1+len(w)<=max_chars:
+            cur += " "+w
+        else:
+            lines.append(cur)
+            if len(lines)==max_lines:
+                overflow=True; cur=""
+                break
+            cur = w if len(w)<=max_chars else clip(w)
+            overflow = overflow or cur.endswith("…")
+    if cur: lines.append(cur)
+    if not lines: lines=[""]
+    if overflow:
+        lines[-1] = lines[-1].rstrip(" ,.;:…")[:max_chars-1].rstrip(" ,.;:")+"…"
+    return "\n".join(lines), overflow
+
+def fit_text_size(lines: str, target_width: float = 0.88, frame_width: float = 1.73, per_char: float = 0.48, low: float = 0.09, high: float = 0.30) -> float:
+    """Estimate Blender text size so the longest line spans target_width of frame width.
+
+    per_char is the measured glyph advance factor; 0.48 was set from
+    studio.reel probe renders so 16-char lines land inside the horizontal
+    safe area instead of overflowing it."""
+    longest=max((len(l) for l in lines.split("\n")), default=1) or 1
+    return max(low, min(high, (target_width*frame_width)/(longest*per_char)))
+
 def _text_asset(asset_id, value, size=0.14, extrude=0.02, material="white"):
     return {"id":asset_id,"kind":"procedural","license":"original","parts":[
-        {"id":"body","primitive":"text","material":material,"transform":{"location":[0,0,0],"scale":[1,1,1]},
+        {"id":"body","primitive":"text","material":material,
+         "transform":{"location":[0,0,0],"rotation_deg":[90,0,0],"scale":[1,1,1]},
          "text":{"value":value,"size":size,"extrude":extrude,"align_x":"CENTER","align_y":"CENTER"}}
     ]}
+
+def _box_asset(asset_id, material, width, depth, height):
+    return {"id":asset_id,"kind":"procedural","license":"original","parts":[
+        {"id":"body","primitive":"cube","material":material,"transform":{"location":[0,0,0],"scale":[width,depth,height]}}
+    ]}
+
+def _emissive(color, strength=1.0):
+    return {"base_color":color,"metallic":0.0,"roughness":0.5,"surface":{"kind":"emissive","emission_strength":strength}}
 
 def compile_reel(script: dict, profile_name="preview") -> tuple[dict, dict, dict]:
     profile = PROFILES[profile_name]
     fps = profile["fps"]; res = profile["resolution"]; beats = script["beats"]
     materials = [
-        {"id":"bg","base_color":[0.04,0.05,0.09],"metallic":0.0,"roughness":0.9},
-        {"id":"panel","base_color":[0.10,0.12,0.18],"metallic":0.0,"roughness":0.6},
-        {"id":"accent","base_color":[0.18,0.72,1.0],"metallic":0.05,"roughness":0.25},
-        {"id":"accent2","base_color":[0.35,1.0,0.72],"metallic":0.05,"roughness":0.25},
-        {"id":"white","base_color":[0.95,0.96,0.98],"metallic":0.0,"roughness":0.4},
-        {"id":"muted","base_color":[0.62,0.68,0.76],"metallic":0.0,"roughness":0.5},
+        dict(id="bg", **_emissive([0.030,0.036,0.058],0.6)),
+        dict(id="panel", **_emissive([0.045,0.055,0.090],0.45)),
+        dict(id="accent", **_emissive([0.18,0.72,1.0],2.4)),
+        dict(id="accent2", **_emissive([0.35,1.0,0.72],2.4)),
+        dict(id="white", **_emissive([0.97,0.98,1.0],3.0)),
+        dict(id="muted", **_emissive([0.55,0.62,0.74],1.6)),
+        dict(id="track", **_emissive([0.14,0.17,0.24],0.8)),
     ]
     assets=[
-        {"id":"bg_plane","kind":"procedural","license":"original","parts":[{"id":"body","primitive":"cube","material":"bg","transform":{"location":[0,0,0],"scale":[1.2,0.02,2.2]}}]},
-        {"id":"accent_bar","kind":"procedural","license":"original","parts":[{"id":"body","primitive":"cube","material":"accent","transform":{"location":[0,0,0],"scale":[0.55,0.03,0.05]}}]},
-        {"id":"panel_card","kind":"procedural","license":"original","parts":[{"id":"body","primitive":"cube","material":"panel","transform":{"location":[0,0,0],"scale":[0.9,0.03,0.32]}}]},
-        {"id":"progress","kind":"procedural","license":"original","parts":[{"id":"body","primitive":"cube","material":"accent2","transform":{"location":[0,0,0],"scale":[0.02,0.03,0.02]}}]},
+        _box_asset("bg_plane","bg",1.9,0.02,3.4),
+        _box_asset("panel_card","panel",1.52,0.02,1.02),
+        _box_asset("accent_bar","accent",0.50,0.02,0.028),
+        _box_asset("track","track",1.44,0.02,0.022),
+        _box_asset("fill","accent2",1.44,0.02,0.022),
     ]
     for b in beats:
         mat = "accent" if b["role"]=="hook" else "accent2" if b["role"]=="cta" else "white"
-        size = 0.16 if b["role"] in ("hook","cta") else 0.12
-        assets.append(_text_asset(f"txt_{b['id']}", b["on_screen"], size=size, extrude=0.025, material=mat))
-        assets.append(_text_asset(f"role_{b['id']}", b["role"].upper(), size=0.06, extrude=0.01, material="muted"))
+        wrapped, truncated = wrap_on_screen(b["on_screen"])
+        if truncated:
+            script.setdefault("_warnings",[]).append(f"{b['id']}: on_screen copy truncated to fit 3 lines")
+        size = fit_text_size(wrapped)
+        assets.append(_text_asset(f"txt_{b['id']}", wrapped, size=size, extrude=0.015, material=mat))
+        assets.append(_text_asset(f"role_{b['id']}", b["role"].upper(), size=0.13, extrude=0.006, material="muted"))
     instances=[
         {"id":"bg","asset":"bg_plane","transform":{"location":[0,0.2,0],"rotation_deg":[90,0,0]}},
-        {"id":"bar","asset":"accent_bar","transform":{"location":[0,-0.05,1.25]}},
-        {"id":"panel","asset":"panel_card","transform":{"location":[0,-0.02,0.0]}},
-        {"id":"progress","asset":"progress","transform":{"location":[-0.85,-0.05,-1.35]}},
+        {"id":"bar","asset":"accent_bar","transform":{"location":[0,-0.05,1.05]}},
+        {"id":"panel","asset":"panel_card","transform":{"location":[0,-0.02,0.28]}},
+        {"id":"track","asset":"track","transform":{"location":[0,-0.05,-0.85]}},
+        {"id":"progress","asset":"fill","transform":{"location":[-0.72,-0.04,-0.85],"scale":[0.02,1,1]}},
     ]
     for b in beats:
-        instances.append({"id":f"t_{b['id']}","asset":f"txt_{b['id']}","transform":{"location":[0,-0.08,3.0]}})
-        instances.append({"id":f"r_{b['id']}","asset":f"role_{b['id']}","transform":{"location":[0,-0.08,3.2]}})
+        instances.append({"id":f"t_{b['id']}","asset":f"txt_{b['id']}","transform":{"location":[0,-0.09,3.2]}})
+        instances.append({"id":f"r_{b['id']}","asset":f"role_{b['id']}","transform":{"location":[0,-0.09,3.4]}})
     shots=[]; frame_cursor=1
     total_frames=sum(max(1,int(round(b["seconds"]*fps))) for b in beats)
     for b in beats:
         frames=max(1,int(round(b["seconds"]*fps)))
+        pop=max(2,min(8,frames//3))
         anim=[]
         for ob in beats:
             show = ob["id"]==b["id"]
-            y = 0.25 if show else 3.0
-            yr = 0.55 if show else 3.2
-            anim.append({"instance":f"t_{ob['id']}","keys":[{"frame":1,"location":[0,-0.08,y],"scale":[1,1,1]},{"frame":frames,"location":[0,-0.08,y],"scale":[1,1,1]}]})
-            anim.append({"instance":f"r_{ob['id']}","keys":[{"frame":1,"location":[0,-0.08,yr]},{"frame":frames,"location":[0,-0.08,yr]}]})
-        start_prog = 0.85*((frame_cursor-1)/max(1,total_frames))
-        end_prog = 0.85*((frame_cursor-1+frames)/max(1,total_frames))
+            z = 0.30 if show else 3.2
+            zr = 0.94 if show else 3.4
+            if show:
+                keys=[{"frame":1,"location":[0,-0.09,z],"scale":[0.84,0.84,0.84]},
+                      {"frame":pop,"location":[0,-0.09,z],"scale":[1.03,1.03,1.03]},
+                      {"frame":min(pop+3,frames),"location":[0,-0.09,z],"scale":[1,1,1]},
+                      {"frame":frames,"location":[0,-0.09,z],"scale":[1,1,1]}]
+            else:
+                keys=[{"frame":1,"location":[0,-0.09,z],"scale":[1,1,1]},{"frame":frames,"location":[0,-0.09,z],"scale":[1,1,1]}]
+            anim.append({"instance":f"t_{ob['id']}","keys":keys})
+            anim.append({"instance":f"r_{ob['id']}","keys":[{"frame":1,"location":[0,-0.09,zr]},{"frame":frames,"location":[0,-0.09,zr]}]})
+        start_frac=(frame_cursor-1)/max(1,total_frames)
+        end_frac=(frame_cursor-1+frames)/max(1,total_frames)
         anim.append({"instance":"progress","keys":[
-            {"frame":1,"location":[-0.85 + 1.7*((frame_cursor-1)/max(1,total_frames)),-0.05,-1.35],"scale":[max(0.02,start_prog),1,1]},
-            {"frame":frames,"location":[-0.85 + 1.7*((frame_cursor-1+frames)/max(1,total_frames)),-0.05,-1.35],"scale":[max(0.02,end_prog),1,1]},
+            {"frame":1,"location":[-0.72+1.44*start_frac,-0.04,-0.85],"scale":[max(0.02,1.44*start_frac),1,1]},
+            {"frame":frames,"location":[-0.72+1.44*end_frac,-0.04,-0.85],"scale":[max(0.02,1.44*end_frac),1,1]},
         ]})
-        anim.append({"instance":"panel","keys":[{"frame":1,"location":[0,-0.02,0.0],"scale":[0.96,1,0.96]},{"frame":min(10,frames),"location":[0,-0.02,0.0],"scale":[1,1,1]},{"frame":frames,"location":[0,-0.02,0.0],"scale":[1,1,1]}]})
+        anim.append({"instance":"panel","keys":[{"frame":1,"location":[0,-0.02,0.28],"scale":[0.97,1,0.97]},{"frame":min(8,frames),"location":[0,-0.02,0.28],"scale":[1,1,1]},{"frame":frames,"location":[0,-0.02,0.28],"scale":[1,1,1]}]})
         shots.append({"id":f"beat_{b['id']}","scene":"main","frames":frames,
-            "camera":{"lens_mm":35,"keys":[{"frame":1,"location":[0,-3.0,0.0],"target":[0,0,0.0]},{"frame":frames,"location":[0,-2.85,0.0],"target":[0,0,0.0]}]},
+            "camera":{"lens_mm":35,"keys":[{"frame":1,"location":[0,-3.05,0.0],"target":[0,0,0.2]},{"frame":frames,"location":[0,-2.92,0.0],"target":[0,0,0.2]}]},
             "animation":anim})
         frame_cursor += frames
     production={"schema_version":2,"fps":fps,"resolution":res,"asset_catalog":"assets.json","render":{"samples":profile["samples"],"denoise":profile["denoise"]},
-        "scenes":[{"id":"main","instances":instances,"world_strength":0.2,"lights":[
-            {"id":"key","location":[0.8,-2.0,1.2],"target":[0,0,0.2],"power_w":140,"size_m":0.8,"color":[1,0.98,0.95]},
-            {"id":"fill","location":[-1.0,-1.5,0.4],"target":[0,0,0],"power_w":45,"size_m":1.0,"color":[0.7,0.85,1.0]}
+        "scenes":[{"id":"main","instances":instances,"world_strength":0.15,"lights":[
+            {"id":"key","location":[0.8,-2.0,1.2],"target":[0,0,0.2],"power_w":25,"size_m":0.8,"color":[1,0.98,0.95]},
+            {"id":"fill","location":[-1.0,-1.5,0.4],"target":[0,0,0],"power_w":8,"size_m":1.0,"color":[0.7,0.85,1.0]}
         ]}],"shots":shots}
     brief={"prompt":script["prompt"],"required_capabilities":["geometry.primitives","geometry.text","materials.principled","lighting.area","lighting.world_strength","camera.perspective","animation.transforms","render.cycles"]}
     return brief, {"schema_version":2,"materials":materials,"assets":assets}, production
@@ -167,7 +225,45 @@ def burn_captions(master: Path, srt: Path, out: Path, ffmpeg="ffmpeg"):
     r=subprocess.run(cmd,capture_output=True,text=True)
     return r.returncode==0 and out.exists() and out.stat().st_size>0
 
-def qa_report(out: Path, script: dict, profile: str) -> dict:
+REELS_SAFE_AREA = {"x_min":0.05,"x_max":0.95,"y_min":0.20,"y_max":0.88,"min_height_fraction":0.025}
+
+def probe_safe_area(render_dir: Path, production: dict, blender="blender", safe_area=None) -> dict:
+    """Measure real projected text bounds per shot via Blender and check safe area."""
+    safe = dict(REELS_SAFE_AREA); safe.update(safe_area or {})
+    render_dir = Path(render_dir).resolve()
+    probe_script = Path(__file__).with_name("reel_probe.py").resolve()
+    shots = []
+    violations = []
+    for shot in production["shots"]:
+        bid = shot["id"].removeprefix("beat_")
+        folder = render_dir / shot["id"]
+        blend = folder / "scene.blend"
+        if not blend.is_file():
+            shots.append({"shot":shot["id"],"probe":"missing-blend"})
+            continue
+        cfg_path = folder / "reel-probe.json"
+        out_path = folder / "reel-probe-result.json"
+        cfg_path.write_text(json.dumps({"frames":[1,shot["frames"]],"objects":[f"t_{bid}",f"r_{bid}"]}))
+        subprocess.run(command(blender,["-b","--disable-autoexec",str(blend),"--python-exit-code","1","--python",str(probe_script),"--",str(cfg_path),str(out_path)],[probe_script.parent.parent, render_dir]),check=True)
+        data = json.loads(out_path.read_text())
+        entry = {"shot":shot["id"],"objects":{}}
+        for name, ext in data["objects"].items():
+            if ext.get("missing") or not ext.get("visible_frames"):
+                entry["objects"][name] = {"visible":False}
+                violations.append({"shot":shot["id"],"object":name,"issue":"not visible in any frame"})
+                continue
+            entry["objects"][name] = {k:ext[k] for k in ("x_min","x_max","y_min","y_max","height_fraction","width_fraction")}
+            if ext["x_min"] < safe["x_min"] or ext["x_max"] > safe["x_max"]:
+                violations.append({"shot":shot["id"],"object":name,"issue":"outside horizontal safe area","bounds":[round(ext["x_min"],3),round(ext["x_max"],3)]})
+            if ext["y_min"] < safe["y_min"] or ext["y_max"] > safe["y_max"]:
+                violations.append({"shot":shot["id"],"object":name,"issue":"outside vertical safe area","bounds":[round(ext["y_min"],3),round(ext["y_max"],3)]})
+            if ext.get("height_fraction",0) < safe["min_height_fraction"]:
+                violations.append({"shot":shot["id"],"object":name,"issue":"text small for mobile readability","height_fraction":ext["height_fraction"]})
+        shots.append(entry)
+    return {"method":"projected mesh bounds via Blender camera (measured)","safe_area":safe,"shots":shots,"violations":violations}
+
+
+def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = None) -> dict:
     run_path=out/"render"/"run.json"
     run=json.loads(run_path.read_text()) if run_path.exists() else {}
     master=out/"production.mp4"
@@ -179,7 +275,7 @@ def qa_report(out: Path, script: dict, profile: str) -> dict:
         except Exception as e: probe={"error":str(e)}
     audio_present=any((out/"audio").glob("*")) if (out/"audio").exists() else False
     # basic text-fit heuristic (not a render measurement)
-    text_warnings=[]
+    text_warnings=list(script.get("_warnings",[]))
     for b in script.get("beats",[]):
         t=b.get("on_screen","")
         if len(t) > 42: text_warnings.append(f"{b['id']}: on_screen long ({len(t)} chars) may overflow")
@@ -196,14 +292,15 @@ def qa_report(out: Path, script: dict, profile: str) -> dict:
         "has_captioned_master":(out/"production.captioned.mp4").exists(),
         "audio":"present" if audio_present else "missing",
         "text_warnings": text_warnings,
+        "safe_area": safe_area or {"status":"not measured"},
         "ffprobe":probe,
         "ready_to_publish": False,
-        "notes":["Silent captioned reel unless TTS/audio is provided.","Visual review required.","Nonfiction claims are unverified by default.","Text fit is heuristic only; no rendered safe-area measurement."]
+        "notes":["Silent captioned reel unless TTS/audio is provided.","Visual review required.","Nonfiction claims are unverified by default.","Text length check is a heuristic; safe_area is measured from native scene geometry."]
     }
     (out/"qa_report.json").write_text(json.dumps(qa,indent=2))
     return qa
 
-def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None):
+def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None, probe=True):
     out=Path(out)
     if out.exists(): raise FileExistsError(f"Output exists: {out}")
     project=out/"project"; project.mkdir(parents=True)
@@ -226,6 +323,14 @@ def build_reel(prompt: str, out: Path, profile="preview", blender="blender", dev
     (project/"script.json").write_text(json.dumps(script,indent=2))
     render_dir=out/"render"
     execute(project, render_dir, blender=blender, device=device, ffmpeg=ffmpeg_bin)
+    safe_area=None
+    if probe:
+        try:
+            safe_area=probe_safe_area(render_dir, production, blender=blender)
+        except Exception as exc:
+            safe_area={"status":"probe failed","error":str(exc)}
+    else:
+        safe_area={"status":"skipped"}
     # assemble directly with ffmpeg (no copy)
     ffmpeg = ffmpeg_bin or shutil.which("ffmpeg") or "ffmpeg"
     clips = [render_dir/shot["id"]/"%06d.png" for shot in production["shots"]]
@@ -245,7 +350,7 @@ def build_reel(prompt: str, out: Path, profile="preview", blender="blender", dev
     list_path.unlink(missing_ok=True)
     write_srt(script, out/"captions.srt")
     burn_captions(master, out/"captions.srt", out/"production.captioned.mp4", ffmpeg=ffmpeg)
-    qa=qa_report(out, script, profile)
+    qa=qa_report(out, script, profile, safe_area=safe_area)
     return {"out":str(out), "script":script, "qa":qa, "master":str(master)}
 
 def main():
@@ -263,9 +368,10 @@ def main():
     b.add_argument("--provider", default=None, help="Optional LLM provider (ollama|openai-compatible) for script planning")
     b.add_argument("--model", default=None, help="Model name when --provider is set")
     b.add_argument("--base-url", default=None, help="Provider base URL")
+    b.add_argument("--no-probe", action="store_true", help="Skip safe-area measurement")
     args=ap.parse_args()
     if args.cmd=="build":
-        result=build_reel(args.prompt, Path(args.output), profile=args.profile, blender=args.blender, device=args.device, ffmpeg_bin=args.ffmpeg, max_seconds=args.max_seconds, provider_kind=args.provider, model=args.model, base_url=args.base_url)
+        result=build_reel(args.prompt, Path(args.output), profile=args.profile, blender=args.blender, device=args.device, ffmpeg_bin=args.ffmpeg, max_seconds=args.max_seconds, provider_kind=args.provider, model=args.model, base_url=args.base_url, probe=not args.no_probe)
         print(json.dumps(result["qa"], indent=2))
 
 if __name__=="__main__":

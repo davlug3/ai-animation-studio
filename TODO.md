@@ -292,3 +292,23 @@ MVP non-negotiables: canonical project state, editable Blender-native output, ca
 - [x] QA: ffprobe stream facts, captions/master presence, audio `missing`, heuristic text-length warnings, `ready_to_publish=false`, notes on limits.
 - [x] Tests: `tests/test_reel.py` (4 tests). Full suite 131 passed.
 - [ ] Not yet: TTS/music/audio mix, rendered safe-area/text-overflow measurement, rights/release gate, LLM-planner live verification, final-profile (1080x1920) proof, visual approval of burned captions.
+
+## Checkpoint — 2026-12-07 (measured Reels safe-area gate)
+
+- [x] `studio/reel_probe.py`: headless Blender probe projects each shot's text object bounds through the shot camera and reports normalized screen-space extents per frame. Wired into `build_reel` so `qa_report.json.safe_area` now records measured text bounds, not just a character-count heuristic (`--no-probe` opts out).
+- [x] `studio/reel.py`: on-screen copy wraps to <=3 lines x <=16 chars with explicit truncation warnings; `fit_text_size` sizes text to the frame; layout reworked to 9:16 Reels safe area (panel/tracker/progress), emissive materials, pop-in scale, stronger text; `draft`/`preview` samples raised (16/24) with denoise.
+- [x] Added `REELS_SAFE_AREA` contract (`x 0.05–0.95`, `y 0.20–0.88`, min glyph height 0.025) and violations for horizontal/vertical overflow and mobile-readability size.
+- [x] Calibrated `fit_text_size` `per_char` 0.42 -> 0.48 from measured output; prior tuning (`reel-smoke-06`) overflowed horizontally on 3 shots (p1/p3/cta), new render passes.
+- [x] Verified end-to-end on Termux Blender 4.0.2 CPU (proot): `python -m studio.reel build --prompt "..." --output output/reel-smoke-07 --profile draft --max-seconds 6 --blender blender --device CPU --ffmpeg ffmpeg`.
+  - `qa_report.json`: `status=ok`, **0 safe-area violations**, 5 beats, no truncation warnings, master + captioned master present, audio `missing`.
+  - `production.mp4`: H.264 360x640, 24 fps, 145 frames, 6.04s.
+  - Numeric/geometric verification only. No visual approval: this agent could not read the rendered PNGs (model has no image input). Human visual review of burned captions still pending.
+- [x] Tests: `tests/test_reel.py` now 8 tests (wrap/truncation, size bounds, safe-area margins). Full suite 135 passed.
+- [ ] Not yet: TTS/music/audio mix, rights/release gate, LLM-planner live verification, final-profile (1080x1920) proof, visual approval of burned captions, probe wiring into `qa_report` for non-reel projects.
+
+### Handoff — next actions
+1. Human visual review of `output/reel-smoke-07/production.captioned.mp4` and shot PNGs (safe-area probe is geometric, not aesthetic; captions were not image-inspected).
+2. Add TTS/VO + background audio and an audio-present gate in `qa_report`; then re-check caption burn timing.
+3. Prove `final` profile (1080x1920/30fps/64 samples) end-to-end; current evidence is `draft` only.
+4. Add a rights/release/claims manifest to `build_reel` output and block publish on missing rights metadata.
+5. Live-verify the optional LLM planner (`--provider`) and record planner provenance; heuristic fallback remains default.

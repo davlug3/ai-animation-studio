@@ -1,6 +1,6 @@
 import unittest, json, tempfile
 from pathlib import Path
-from studio.reel import plan_script, compile_reel, normalize_script, PROFILES
+from studio.reel import plan_script, compile_reel, normalize_script, PROFILES, wrap_on_screen, fit_text_size, REELS_SAFE_AREA
 from studio.director import inspect_plan
 
 class ReelTests(unittest.TestCase):
@@ -34,6 +34,27 @@ class ReelTests(unittest.TestCase):
         s = normalize_script(data, prompt="p", max_seconds=10)
         self.assertLessEqual(s["total_seconds"], 10.01)
         self.assertEqual(len(s["beats"]), 5)
+
+    def test_wrap_on_screen_respects_limits(self):
+        text, truncated = wrap_on_screen("Stop scrolling on bad reels")
+        self.assertFalse(truncated)
+        self.assertLessEqual(len(text.split("\n")), 3)
+        for line in text.split("\n"):
+            self.assertLessEqual(len(line), 16)
+
+    def test_wrap_on_screen_flags_truncation(self):
+        text, truncated = wrap_on_screen("A much longer sentence that will definitely need truncation because it is long", max_chars=16, max_lines=3)
+        self.assertTrue(truncated)
+        self.assertTrue(text.endswith("…"))
+        self.assertLessEqual(len(text.split("\n")), 3)
+
+    def test_fit_text_size_bounds(self):
+        self.assertGreaterEqual(fit_text_size("short"), 0.10)
+        self.assertLessEqual(fit_text_size("x"*80), 0.24)
+
+    def test_safe_area_margins_are_reels_sane(self):
+        self.assertLess(REELS_SAFE_AREA["x_min"], REELS_SAFE_AREA["x_max"])
+        self.assertGreater(REELS_SAFE_AREA["y_min"], 0.1)
 
     def test_profiles_have_reels_target(self):
         self.assertEqual(PROFILES["final"]["resolution"], [1080,1920])
