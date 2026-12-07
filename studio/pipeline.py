@@ -751,6 +751,12 @@ def main():
     verify_package_parser.add_argument("--bundle", type=Path, required=True)
     imp = sub.add_parser("import", help="Import portable project bundle")
     imp.add_argument("--bundle", type=Path, required=True)
+    creative = sub.add_parser("creative", help="Render an agent-authored full Blender scene without title-card constraints")
+    creative.add_argument("response", type=Path, help="JSON with brief + production + assets")
+    creative.add_argument("output", type=Path, help="Fresh output directory")
+    creative.add_argument("--blender", default="blender")
+    creative.add_argument("--device", choices=["CPU", "CUDA", "OPTIX"], default="CPU")
+    creative.add_argument("--ffmpeg", default="ffmpeg")
     args = parser.parse_args()
     provider = None
     if args.cmd in ("plan", "build", "chat") and args.provider == "command" and args.provider_args:
@@ -851,6 +857,9 @@ def main():
         print(json.dumps(verify_package(args.bundle),indent=2))
     elif args.cmd == "import":
         print(json.dumps(import_project(args.bundle), indent=2))
+    elif args.cmd == "creative":
+        from .creative import render_creative_response
+        print(render_creative_response(args.response,args.output,blender=args.blender,device=args.device,ffmpeg=args.ffmpeg))
     elif args.cmd == "build":
         project = plan_project(args.prompt, args.max_seconds, args.style, provider, research_web=args.research)
         result = build_from_project(project, args.output, args.profile, args.blender, args.device, args.ffmpeg, args.max_seconds, args.voiceover, args.music, args.tts_provider, args.tts_model, args.tts_base_url, args.tts_voice, args.tts_command, args.music_gain, not args.no_probe, video_provider=args.video_provider, transcription_command=args.transcription_command)

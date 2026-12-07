@@ -9,6 +9,22 @@ Use this skill when the user wants a short video or animation from a prompt.
 
 ## Workflow
 
+### Creative mode — invention, distinctive scenes, arbitrary supported shots/styles, no required preset
+
+Do not force `studio.pipeline build`, its five title-card shots, generated storyboards, copy clamps, or style packs. Use full Blender v2.
+
+1. Read `docs/external-agent.md`, `studio.director contract`, `studio.capabilities`, `studio.planner request`, v2 schemas, and repo status. Check rights/provenance.
+2. Invent original supported content; author `brief`, `production`, `assets`. Preserve `brief.prompt`; report approximations and unsupported capabilities. Do not pretend arbitrary unsupported effects, characters, assets, audio, or generated video are available.
+3. Render into fresh output:
+
+```sh
+python3 -m studio.pipeline creative response.json output/my-creative-reel --device CPU
+```
+
+Equivalent shared `studio.director` route: `studio.planner import` → `inspect` → `execute`, into fresh project/output. Revise into **new** outputs preserving accepted baselines; `studio.director revise`, `--previous`. Inspect actual rendered output + `run.json` + `inspection.json` + `review` + QA. Structural/numeric QA is not visual/audio approval; use human review when available.
+
+### Convenience title-card pipeline — only when five short title cards + built-in styles are acceptable
+
 1. Run `python3 -m studio.pipeline plan --prompt "..." --output project.json`.
 2. Inspect `classification`, `research`, `rights`, `storyboard`, `shotlist` and `qa`.
 3. Resolve blocked research or rights before publishing.
@@ -22,7 +38,7 @@ Providers may be `command`, `ollama` or `openai-compatible`. Storyboard, shotlis
 
 Video provider `manual`, `flow`, `google-flow` or `runway` records a manual/assisted handoff with provenance; `runway` uses the documented optional Runway API when `RUNWAYML_API_SECRET` or `RUNWAY_API_KEY` is set. Explicit `runway-api` requires that key. `google-veo` uses the documented Google Veo `predictLongRunning` API when `GOOGLE_API_KEY` or `GEMINI_API_KEY` is set; select a currently supported `GOOGLE_VEO_MODEL`. Google Flow itself remains manual-only; no official Flow API or third-party auto-driving is claimed. External generated video supplements but never replaces Blender output.
 
-Additional commands: `approve --research --rights --visual`, `improve`, `improve-rendered`, `critique`, `export`, `import`, `chat`, `chat-apply`, `context`, `context-add`, `mockup`, `mockup --ai-command`, `stage`, `render-shot`, `package`, `verify-package`.
+Additional commands: `creative`, `approve --research --rights --visual`, `improve`, `improve-rendered`, `critique`, `export`, `import`, `chat`, `chat-apply`, `context`, `context-add`, `mockup`, `mockup --ai-command`, `stage`, `render-shot`, `package`, `verify-package`.
 
 ## Contracts
 

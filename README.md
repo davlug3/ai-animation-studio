@@ -82,6 +82,19 @@ Prompt
 
 Every stage can run on its own. Factual claims and third-party rights block publish until approved; visual approval remains manual.
 
+### Creative rendering: no required examples, presets, title-card structure, or shot limits
+
+The convenience pipeline above intentionally produces five short title cards. It is **not Reeler’s creative ceiling**. For invented scenes, arbitrary supported shots, custom pacing, camera, materials, lighting, motion, original styling, or no style pack, use agent-authored Blender v2 **Creative mode**.
+
+```sh
+# Discover supported operations/schema; invent original content.
+python3 -m studio.planner request "YOUR COMPLETE IDEA"
+# Author response.json: {brief, production, assets}
+python3 -m studio.pipeline creative response.json output/my-creative-reel-01 --device CPU
+```
+
+Creative mode routes through `studio.planner.validate_response` + `studio.director.execute`. It accepts any production supported by Reeler’s actual v2 schema/capability registry; it rejects unsupported operations/assets rather than truncating or silently downgrading to a title card. No example content, `clean-explainer` / `editorial` / `cinematic` style pack, fixed five-shot structure, or copy limits are imposed by `creative`. Agent/provider invention remains possible; engine support remains the boundary. Fresh outputs; revise into new outputs preserving approved baselines.
+
 ### Per-shot mockups and shot grid
 
 ```sh
