@@ -16,6 +16,8 @@ from .providers import create_provider
 from .planner import CommandProvider
 from .video_providers import create_video_provider
 from .context import default_context, sync_context
+from .mockups import create_mockups
+from .provider_registry import provider_for_stage
 
 CLASSIFICATION_TYPES = ("artistic", "factful", "fiction", "scientific", "hybrid")
 
@@ -374,6 +376,68 @@ def improve_rendered_project(project_path, dest, max_iterations: int = 3, profil
     return {"out": str(dest), "final": str(current_dir), "review": str(review_path), "history": history, "remaining_issues": remaining}
 
 
+def render_shot(project: dict, shot_id: str, out: Path, profile="draft", blender="blender", device="CPU", ffmpeg="ffmpeg", max_seconds: float = 30.0, voiceover=None, music=None, probe: bool = True) -> dict:
+    """Render one script beat/shot to a fresh directory, preserving the source project."""
+    normalized = shot_id.removeprefix("beat_").removeprefix("shot_").removeprefix("shot-sb-").removeprefix("sb-")
+    source_beats = project["script"]["beats"]
+    matches = [b for b in source_beats if b.get("id") == normalized or f"shot-{b.get('id')}" == shot_id or f"beat_{b.get('id')}" == shot_id or f"sb-{b.get('id')}" == shot_id]
+    if len(matches) != 1:
+        raise ValueError("Unknown or ambiguous shot: " + shot_id)
+    beat = copy.deepcopy(matches[0]); beat_id = beat["id"]
+    single = copy.deepcopy(project)
+    single["script"]["beats"] = [beat]
+    single["script"]["total_seconds"] = float(beat.get("seconds",1.0))
+    single["storyboard"] = [p for p in project.get("storyboard",[]) if p.get("beat") == beat_id]
+    single["shotlist"] = [s for s in project.get("shotlist",[]) if s.get("id") in (f"shot-sb-{beat_id}",f"shot-{beat_id}",beat_id)]
+    single["prompt"] = f"{project.get('prompt','')} [render shot {beat_id}]"
+    return reel.build_reel(
+        single["prompt"], Path(out), profile=profile, blender=blender, device=device, ffmpeg_bin=ffmpeg,
+        max_seconds=max_seconds, voiceover=voiceover, music=music, probe=probe, script=single["script"],
+        shotlist=single["shotlist"], storyboard=single["storyboard"], style_pack=STYLE_PACKS.get(project.get("style_pack",""), project.get("style")))
+
+
+def run_stage(project_path, stage: str, out=None, **kwargs) -> dict:
+    project_path=Path(project_path);project=json.loads(project_path.read_text())
+    style=project.get("style_pack","clean-explainer")
+    if stage=="classification":
+        provider=kwargs.get("provider") or provider_for_stage(project_path,"classification"); project["classification"]=classify_prompt(project["prompt"],provider=provider)
+    elif stage=="research":
+        provider=kwargs.get("provider") or provider_for_stage(project_path,"research")
+        project["research"]=build_research(project["prompt"],project.get("classification",{"type":"hybrid"}),provider=provider,use_web=kwargs.get("research_web",False))
+    elif stage=="script":
+        script=reel.plan_script(project["prompt"],max_seconds=kwargs.get("max_seconds",30.0));script["_planner"]="pipeline-heuristic";project["script"]=script
+    elif stage=="structure":
+        project["structure"]=build_structure(project["prompt"],kwargs.get("max_seconds",30.0))
+    elif stage=="storyboard":
+        project["storyboard"]=build_storyboard(project.get("structure") or build_structure(project["prompt"],kwargs.get("max_seconds",30.0)))
+    elif stage=="shotlist":
+        project["shotlist"]=build_shotlist(project.get("storyboard") or [],reel.PROFILES[kwargs.get("profile","draft")]["fps"])
+    elif stage=="audio":
+        project["audio_plan"]=build_audio_plan(project.get("script") or reel.plan_script(project["prompt"]),style)
+    elif stage=="mockups":
+        dest=Path(out or project_path.parent/"mockups"); outputs=create_mockups(project,dest);project["mockups"]=outputs
+        result={"stage":stage,"outputs":outputs}
+        write_project(project,project_path);return result
+    elif stage=="render":
+        result=build_from_project(project,Path(out or project_path.parent/"rendered"),profile=kwargs.get("profile","draft"),blender=kwargs.get("blender","blender"),device=kwargs.get("device","CPU"),ffmpeg=kwargs.get("ffmpeg","ffmpeg"),max_seconds=kwargs.get("max_seconds",30.0),voiceover=kwargs.get("voiceover"),music=kwargs.get("music"),music_gain=kwargs.get("music_gain",0.12),probe=kwargs.get("probe",True))
+        return {"stage":stage,"result":result}
+    elif stage=="render-shot":
+        shot=kwargs.get("shot") or kwargs.get("shot_id") or "p1"
+        result=render_shot(project,shot,Path(out or project_path.parent/f"shot-{shot}"),profile=kwargs.get("profile","draft"),blender=kwargs.get("blender","blender"),device=kwargs.get("device","CPU"),ffmpeg=kwargs.get("ffmpeg","ffmpeg"),max_seconds=kwargs.get("max_seconds",30.0),voiceover=kwargs.get("voiceover"),music=kwargs.get("music"),probe=kwargs.get("probe",True))
+        return {"stage":stage,"shot":shot,"result":result}
+    elif stage=="critique":
+        print(json.dumps(critique_project(project),indent=2));return critique_project(project)
+    elif stage=="approve":
+        approve_project(project,research=kwargs.get("research",False),rights=kwargs.get("rights",False),visual=kwargs.get("visual",False))
+    elif stage=="export":
+        dest=Path(out or project_path.parent/"export");return {"stage":stage,"output":str(export_project(project,dest))}
+    elif stage=="import":
+        return {"stage":stage,"project":import_project(Path(out or project_path))}
+    else:
+        raise ValueError("Unknown stage: "+stage)
+    project["qa"].update(evaluate_gates(project));write_project(project,project_path);return {"stage":stage,"project":project_path}
+
+
 def improve_project(project: dict, max_iterations: int = 3) -> dict:
     """Iteratively critique and revise the project until gates pass or budget exhausted."""
     history = []
@@ -505,7 +569,7 @@ def main():
     plan.add_argument("--output", type=Path, required=True)
     plan.add_argument("--max-seconds", type=float, default=30.0)
     plan.add_argument("--style", choices=sorted(STYLE_PACKS), default="clean-explainer")
-    plan.add_argument("--provider", choices=["command", "ollama", "openai-compatible"])
+    plan.add_argument("--provider", choices=["command", "ollama", "openai-compatible", "chatgpt", "claude"])
     plan.add_argument("--model")
     plan.add_argument("--base-url")
     plan.add_argument("--provider-args", nargs=argparse.REMAINDER)
@@ -519,7 +583,7 @@ def main():
     build.add_argument("--blender", default="blender")
     build.add_argument("--device", default="CPU")
     build.add_argument("--ffmpeg", default="ffmpeg")
-    build.add_argument("--provider", choices=["command", "ollama", "openai-compatible"])
+    build.add_argument("--provider", choices=["command", "ollama", "openai-compatible", "chatgpt", "claude"])
     build.add_argument("--model")
     build.add_argument("--base-url")
     build.add_argument("--provider-args", nargs=argparse.REMAINDER)
@@ -534,6 +598,22 @@ def main():
     build.add_argument("--tts-command")
     build.add_argument("--video-provider", choices=["manual", "flow", "google-flow", "runway"])
     build.add_argument("--no-probe", action="store_true")
+    mockup = sub.add_parser("mockup", help="Create per-shot visual mockups")
+    mockup.add_argument("--project", type=Path, required=True)
+    mockup.add_argument("--output", type=Path)
+    mockup.add_argument("--shot")
+    render_shot_parser = sub.add_parser("render-shot", help="Render one shot to a fresh directory")
+    render_shot_parser.add_argument("--project", type=Path, required=True)
+    render_shot_parser.add_argument("--shot", required=True)
+    render_shot_parser.add_argument("--output", type=Path)
+    render_shot_parser.add_argument("--profile", choices=sorted(reel.PROFILES), default="draft")
+    render_shot_parser.add_argument("--blender", default="blender")
+    render_shot_parser.add_argument("--device", default="CPU")
+    render_shot_parser.add_argument("--ffmpeg", default="ffmpeg")
+    render_shot_parser.add_argument("--max-seconds", type=float, default=30.0)
+    render_shot_parser.add_argument("--voiceover")
+    render_shot_parser.add_argument("--music")
+    render_shot_parser.add_argument("--no-probe", action="store_true")
     approve = sub.add_parser("approve", help="Approve research or rights in a project")
     approve.add_argument("--project", type=Path, required=True)
     approve.add_argument("--research", action="store_true")
@@ -542,7 +622,7 @@ def main():
     chat = sub.add_parser("chat", help="Propose project changes without applying them")
     chat.add_argument("--project", type=Path, required=True)
     chat.add_argument("--request", required=True)
-    chat.add_argument("--provider", choices=["command", "ollama", "openai-compatible"])
+    chat.add_argument("--provider", choices=["command", "ollama", "openai-compatible", "chatgpt", "claude"])
     chat.add_argument("--model")
     chat.add_argument("--base-url")
     chat.add_argument("--provider-args", nargs=argparse.REMAINDER)
@@ -558,6 +638,34 @@ def main():
     context_add.add_argument("--note", required=True)
     context_add.add_argument("--reason", default="")
     context_add.add_argument("--rejected", action="store_true")
+    providers = sub.add_parser("providers", help="Show or set provider registry")
+    providers.add_argument("--project", type=Path, required=True)
+    providers.add_argument("--set-stage")
+    providers.add_argument("--provider")
+    providers.add_argument("--model")
+    providers.add_argument("--base-url")
+    providers.add_argument("--voice")
+    providers.add_argument("--user", action="store_true")
+    providers.add_argument("--test", action="store_true")
+    stage = sub.add_parser("stage", help="Run any pipeline stage or stage range")
+    stage.add_argument("--project", type=Path, required=True)
+    stage.add_argument("--stage", choices=["classification","research","structure","script","storyboard","shotlist","audio","mockups","render","render-shot","critique","approve","export","import"])
+    stage.add_argument("--from-stage", choices=["research","script","storyboard","shotlist","audio","mockups","render"])
+    stage.add_argument("--to-stage", choices=["research","script","storyboard","shotlist","audio","mockups","render"])
+    stage.add_argument("--output", type=Path)
+    stage.add_argument("--shot")
+    stage.add_argument("--profile", choices=sorted(reel.PROFILES), default="draft")
+    stage.add_argument("--blender", default="blender")
+    stage.add_argument("--device", default="CPU")
+    stage.add_argument("--ffmpeg", default="ffmpeg")
+    stage.add_argument("--max-seconds", type=float, default=30.0)
+    stage.add_argument("--voiceover")
+    stage.add_argument("--music")
+    stage.add_argument("--music-gain", type=float, default=0.12)
+    stage.add_argument("--research", action="store_true")
+    stage.add_argument("--rights", action="store_true")
+    stage.add_argument("--visual", action="store_true")
+    stage.add_argument("--no-probe", action="store_true")
     critique = sub.add_parser("critique", help="Report gate and QA issues")
     critique.add_argument("--project", type=Path, required=True)
     improve_rendered = sub.add_parser("improve-rendered", help="Render bounded safe-area improvements to fresh outputs")
@@ -590,6 +698,15 @@ def main():
     if args.cmd == "plan":
         project = plan_project(args.prompt, args.max_seconds, args.style, provider, research_web=args.research)
         print(write_project(project, args.output))
+    elif args.cmd == "mockup":
+        project=json.loads(args.project.read_text()); outputs=create_mockups(project,args.output or args.project.parent/"mockups")
+        if args.shot:
+            wanted=args.shot.removeprefix("beat_").removeprefix("sb-").removeprefix("shot-sb-")
+            outputs=[o for o in outputs if o["beat"]==wanted or o["id"].endswith(wanted)]
+            print(json.dumps(outputs,indent=2))
+        else: print(json.dumps(outputs,indent=2))
+    elif args.cmd == "render-shot":
+        print(json.dumps(render_shot(json.loads(args.project.read_text()),args.shot,args.output or args.project.parent/f"shot-{args.shot}",profile=args.profile,blender=args.blender,device=args.device,ffmpeg=args.ffmpeg,max_seconds=args.max_seconds,voiceover=args.voiceover,music=args.music,probe=not args.no_probe),indent=2))
     elif args.cmd == "approve":
         project = json.loads(args.project.read_text())
         approve_project(project, research=args.research, rights=args.rights, visual=args.visual)
@@ -611,6 +728,38 @@ def main():
     elif args.cmd == "context-add":
         from .context import append_decision
         print(json.dumps(append_decision(args.project, args.note, approved=not args.rejected, reason=args.reason), indent=2))
+    elif args.cmd == "providers":
+        from .provider_registry import load_provider_registry, save_provider_registry, test_provider
+        registry=load_provider_registry(args.project,user=args.user)
+        if args.set_stage:
+            stage_name=args.set_stage
+            if stage_name not in registry: raise ValueError("Unknown provider stage")
+            registry[stage_name].update({k:v for k,v in {"provider":args.provider,"model":args.model,"base_url":args.base_url,"voice":args.voice}.items() if v is not None})
+            print(save_provider_registry(args.project,registry,user=args.user))
+        elif args.test:
+            kind=args.provider or "manual"; model=args.model or ""; base_url=args.base_url or ""
+            print(json.dumps(test_provider(kind,model,base_url),indent=2))
+        else:
+            print(json.dumps(registry,indent=2))
+    elif args.cmd == "stage":
+        kwargs={
+            "provider":None,"max_seconds":args.max_seconds,"profile":args.profile,"blender":args.blender,
+            "device":args.device,"ffmpeg":args.ffmpeg,"voiceover":args.voiceover,"music":args.music,
+            "music_gain":args.music_gain,"probe":not args.no_probe,"research_web":args.research,
+            "research":args.research,"rights":args.rights,"visual":args.visual,"shot":args.shot,
+        }
+        if args.from_stage or args.to_stage:
+            order=["research","script","storyboard","shotlist","audio","mockups","render"]
+            start=order.index(args.from_stage or order[0]);end=order.index(args.to_stage or order[-1])
+            if end < start: raise ValueError("--to-stage must come after --from-stage")
+            results=[]
+            for name in order[start:end+1]:
+                results.append(run_stage(args.project,name,args.output,**kwargs))
+            print(json.dumps(results,indent=2))
+        elif args.stage:
+            print(json.dumps(run_stage(args.project,args.stage,args.output,**kwargs),indent=2))
+        else:
+            raise ValueError("Choose --stage or --from-stage/--to-stage")
     elif args.cmd == "critique":
         project = json.loads(args.project.read_text())
         print(json.dumps(critique_project(project), indent=2))

@@ -1,0 +1,2235 @@
+{
+  "schema_version": 2,
+  "fps": 24,
+  "resolution": [
+    480,
+    270
+  ],
+  "asset_catalog": "assets.json",
+  "render": {
+    "samples": 1,
+    "denoise": false
+  },
+  "scenes": [
+    {
+      "id": "main",
+      "instances": [
+        {
+          "id": "bg",
+          "asset": "bg_plane",
+          "transform": {
+            "location": [
+              0,
+              0.2,
+              0
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "bar",
+          "asset": "accent_bar",
+          "transform": {
+            "location": [
+              0,
+              -0.05,
+              1.05
+            ]
+          }
+        },
+        {
+          "id": "panel",
+          "asset": "panel_card",
+          "transform": {
+            "location": [
+              0,
+              -0.02,
+              0.28
+            ]
+          }
+        },
+        {
+          "id": "track",
+          "asset": "track",
+          "transform": {
+            "location": [
+              0,
+              -0.05,
+              -0.85
+            ]
+          }
+        },
+        {
+          "id": "progress",
+          "asset": "fill",
+          "transform": {
+            "location": [
+              -0.72,
+              -0.04,
+              -0.85
+            ],
+            "scale": [
+              0.02,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "id": "t_hook",
+          "asset": "txt_hook",
+          "transform": {
+            "location": [
+              0,
+              -0.09,
+              3.2
+            ]
+          }
+        },
+        {
+          "id": "r_hook",
+          "asset": "role_hook",
+          "transform": {
+            "location": [
+              0,
+              -0.09,
+              3.4
+            ]
+          }
+        },
+        {
+          "id": "t_p1",
+          "asset": "txt_p1",
+          "transform": {
+            "location": [
+              0,
+              -0.09,
+              3.2
+            ]
+          }
+        },
+        {
+          "id": "r_p1",
+          "asset": "role_p1",
+          "transform": {
+            "location": [
+              0,
+              -0.09,
+              3.4
+            ]
+          }
+        },
+        {
+          "id": "t_p2",
+          "asset": "txt_p2",
+          "transform": {
+            "location": [
+              0,
+              -0.09,
+              3.2
+            ]
+          }
+        },
+        {
+          "id": "r_p2",
+          "asset": "role_p2",
+          "transform": {
+            "location": [
+              0,
+              -0.09,
+              3.4
+            ]
+          }
+        },
+        {
+          "id": "t_p3",
+          "asset": "txt_p3",
+          "transform": {
+            "location": [
+              0,
+              -0.09,
+              3.2
+            ]
+          }
+        },
+        {
+          "id": "r_p3",
+          "asset": "role_p3",
+          "transform": {
+            "location": [
+              0,
+              -0.09,
+              3.4
+            ]
+          }
+        },
+        {
+          "id": "t_cta",
+          "asset": "txt_cta",
+          "transform": {
+            "location": [
+              0,
+              -0.09,
+              3.2
+            ]
+          }
+        },
+        {
+          "id": "r_cta",
+          "asset": "role_cta",
+          "transform": {
+            "location": [
+              0,
+              -0.09,
+              3.4
+            ]
+          }
+        }
+      ],
+      "world_strength": 0.15,
+      "lights": [
+        {
+          "id": "key",
+          "location": [
+            0.8,
+            -2.0,
+            1.2
+          ],
+          "target": [
+            0,
+            0,
+            0.2
+          ],
+          "power_w": 25,
+          "size_m": 0.8,
+          "color": [
+            1,
+            0.98,
+            0.95
+          ]
+        },
+        {
+          "id": "fill",
+          "location": [
+            -1.0,
+            -1.5,
+            0.4
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "power_w": 8,
+          "size_m": 1.0,
+          "color": [
+            0.7,
+            0.85,
+            1.0
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "beat_hook",
+      "scene": "main",
+      "frames": 288,
+      "camera": {
+        "lens_mm": 35,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0,
+              -3.05,
+              0.0
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          },
+          {
+            "frame": 288,
+            "location": [
+              0,
+              -2.92,
+              0.0
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          }
+        ]
+      },
+      "animation": [
+        {
+          "instance": "t_hook",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                0.84,
+                0.84,
+                0.84
+              ]
+            },
+            {
+              "frame": 8,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1.03,
+                1.03,
+                1.03
+              ]
+            },
+            {
+              "frame": 11,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_hook",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                0.94
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                0.94
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p1",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p1",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p3",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p3",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "progress",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                -0.72,
+                -0.04,
+                -0.85
+              ],
+              "scale": [
+                0.02,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                -0.432,
+                -0.04,
+                -0.85
+              ],
+              "scale": [
+                0.288,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "panel",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                0.97,
+                1,
+                0.97
+              ]
+            },
+            {
+              "frame": 8,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beat_p1",
+      "scene": "main",
+      "frames": 288,
+      "camera": {
+        "lens_mm": 35,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0,
+              -3.05,
+              0.0
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          },
+          {
+            "frame": 288,
+            "location": [
+              0,
+              -2.92,
+              0.0
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          }
+        ]
+      },
+      "animation": [
+        {
+          "instance": "t_hook",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_hook",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p1",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                0.84,
+                0.84,
+                0.84
+              ]
+            },
+            {
+              "frame": 8,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1.03,
+                1.03,
+                1.03
+              ]
+            },
+            {
+              "frame": 11,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p1",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                0.94
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                0.94
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p3",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p3",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "progress",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                -0.432,
+                -0.04,
+                -0.85
+              ],
+              "scale": [
+                0.288,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                -0.14400000000000002,
+                -0.04,
+                -0.85
+              ],
+              "scale": [
+                0.576,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "panel",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                0.97,
+                1,
+                0.97
+              ]
+            },
+            {
+              "frame": 8,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beat_p2",
+      "scene": "main",
+      "frames": 288,
+      "camera": {
+        "lens_mm": 35,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0,
+              -3.05,
+              0.0
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          },
+          {
+            "frame": 288,
+            "location": [
+              0,
+              -2.92,
+              0.0
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          }
+        ]
+      },
+      "animation": [
+        {
+          "instance": "t_hook",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_hook",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p1",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p1",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                0.84,
+                0.84,
+                0.84
+              ]
+            },
+            {
+              "frame": 8,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1.03,
+                1.03,
+                1.03
+              ]
+            },
+            {
+              "frame": 11,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                0.94
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                0.94
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p3",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p3",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "progress",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                -0.14400000000000002,
+                -0.04,
+                -0.85
+              ],
+              "scale": [
+                0.576,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0.14400000000000002,
+                -0.04,
+                -0.85
+              ],
+              "scale": [
+                0.864,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "panel",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                0.97,
+                1,
+                0.97
+              ]
+            },
+            {
+              "frame": 8,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beat_p3",
+      "scene": "main",
+      "frames": 288,
+      "camera": {
+        "lens_mm": 35,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0,
+              -3.05,
+              0.0
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          },
+          {
+            "frame": 288,
+            "location": [
+              0,
+              -2.92,
+              0.0
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          }
+        ]
+      },
+      "animation": [
+        {
+          "instance": "t_hook",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_hook",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p1",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p1",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p3",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                0.84,
+                0.84,
+                0.84
+              ]
+            },
+            {
+              "frame": 8,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1.03,
+                1.03,
+                1.03
+              ]
+            },
+            {
+              "frame": 11,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p3",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                0.94
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                0.94
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "progress",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0.14400000000000002,
+                -0.04,
+                -0.85
+              ],
+              "scale": [
+                0.864,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0.43199999999999994,
+                -0.04,
+                -0.85
+              ],
+              "scale": [
+                1.152,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "panel",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                0.97,
+                1,
+                0.97
+              ]
+            },
+            {
+              "frame": 8,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beat_cta",
+      "scene": "main",
+      "frames": 288,
+      "camera": {
+        "lens_mm": 35,
+        "keys": [
+          {
+            "frame": 1,
+            "location": [
+              0,
+              -3.05,
+              0.0
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          },
+          {
+            "frame": 288,
+            "location": [
+              0,
+              -2.92,
+              0.0
+            ],
+            "target": [
+              0,
+              0,
+              0.2
+            ]
+          }
+        ]
+      },
+      "animation": [
+        {
+          "instance": "t_hook",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_hook",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p1",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p1",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p2",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_p3",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.2
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_p3",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                3.4
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "t_cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                0.84,
+                0.84,
+                0.84
+              ]
+            },
+            {
+              "frame": 8,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1.03,
+                1.03,
+                1.03
+              ]
+            },
+            {
+              "frame": 11,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                0.3
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "r_cta",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.09,
+                0.94
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.09,
+                0.94
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "progress",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0.43199999999999994,
+                -0.04,
+                -0.85
+              ],
+              "scale": [
+                1.152,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0.72,
+                -0.04,
+                -0.85
+              ],
+              "scale": [
+                1.44,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "instance": "panel",
+          "keys": [
+            {
+              "frame": 1,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                0.97,
+                1,
+                0.97
+              ]
+            },
+            {
+              "frame": 8,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "frame": 288,
+              "location": [
+                0,
+                -0.02,
+                0.28
+              ],
+              "scale": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reeler Pipeline</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:1200px;margin:auto;padding:24px;background:#0f172a;color:#e2e8f0}section{margin:24px 0;padding:16px;border:1px solid #334155;border-radius:8px}button{padding:8px 12px;margin:4px}textarea,input,select{width:100%;margin:6px 0;padding:8px;background:#1e293b;color:#e2e8f0;border:1px solid #475569}pre{white-space:pre-wrap;max-height:360px;overflow:auto;background:#020617;padding:12px}.stage{display:inline-block;margin:4px;padding:4px 8px;border:1px solid #475569}</style></head>
+<body><h1>Reeler Pipeline</h1><p>One workspace per stage. Proposals require approval. Research, rights, visual approval, and render gates remain explicit.</p>
+<section><h2>Project</h2><select id="project"></select><button id="refresh">Refresh</button><span id="status"></span></section>
+<section><h2>Pipeline stages</h2><div id="stages"></div><button data-stage="research">Research</button><button data-stage="script">Script</button><button data-stage="storyboard">Storyboard</button><button data-stage="shotlist">Shotlist</button><button data-stage="audio">Audio</button><button data-stage="mockups">Mockups</button><button data-stage="render">Render</button><button data-stage="render-shot">Render shot</button><input id="shot" placeholder="Shot id, e.g. p3"></section>
+<section><h2>Stage view</h2><pre id="stageView"></pre></section>
+<section><h2>Chat</h2><textarea id="request" rows="3" placeholder="Ask for a change…"></textarea><button id="propose">Propose</button><button id="apply" disabled>Apply approved proposal</button><h3>Diff</h3><pre id="diff"></pre></section>
+<section><h2>Approvals queue</h2><label><input type="checkbox" id="research"> Research / claims</label><label><input type="checkbox" id="rights"> Rights / consent</label><label><input type="checkbox" id="visual"> Visual approval</label><button id="approve">Approve selected</button><pre id="gates"></pre></section>
+<section><h2>Context</h2><pre id="context"></pre></section>
+<section><h2>Providers</h2><pre id="providers"></pre></section>
+<script src="/tools/pipeline.js"></script></body></html>

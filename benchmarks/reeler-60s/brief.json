@@ -1,0 +1,15 @@
+{
+  "prompt": "Reeler 60 second cinematic benchmark. A faceless explainer in a workshop. One concept per shot. Clear hooks, factual discipline, synchronized audio and captions.",
+  "required_capabilities": [
+    "geometry.primitives",
+    "geometry.text",
+    "materials.principled",
+    "lighting.area",
+    "lighting.world_strength",
+    "camera.perspective",
+    "animation.transforms",
+    "render.cycles"
+  ],
+  "storyboard": [],
+  "shotlist": []
+}

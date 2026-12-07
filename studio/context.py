@@ -82,6 +82,8 @@ def append_decision(project_path: Path, note: str, approved: bool = True, reason
     ctx["history"].append({"kind": "decision", **item})
     write_project(project_path, project)
     sync_context(project_path, project)
+    history_dir = context_dir(project_path) / "history"; history_dir.mkdir(parents=True, exist_ok=True)
+    session = history_dir / f"decision-{int(time.time() * 1000)}.json"; session.write_text(json.dumps(item, indent=2) + "\n")
     return item
 
 

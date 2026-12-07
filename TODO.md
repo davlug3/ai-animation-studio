@@ -325,6 +325,19 @@ MVP non-negotiables: canonical project state, editable Blender-native output, ca
 - [x] Tests: 140 passed.
 - [ ] Visual review still pending; safe-area probe reported one horizontal overflow on `beat_p3` under Blender 5.0.1.
 
+## Checkpoint — 2026-12-07 (audit completion slices)
+
+- [x] Per-shot SVG mockups (`studio.mockups`, `studio.pipeline mockup`, `stage --stage mockups`).
+- [x] Independently runnable stages + `render-shot`; `stage --from-stage/--to-stage`; per-shot addressing.
+- [x] Provider registry; project/user scope; secret sanitization; ChatGPT + Claude adapters; Flow/Runway manual adapters; Google Flow/Runway not auto-driven.
+- [x] Full web pipeline dashboard (`/pipeline`, `/studio#pipeline`); chat proposal + approval; approvals; context; providers; stage/render; mockups.
+- [x] Research additions: claim-level checking, possible contradictions, recency, optional provider checks, human expert review requirement.
+- [x] Reeler packaging name; `reeler`, `reeler-pipeline`, `studio`, `studio-pipeline`.
+- [x] 60-second low-resolution D3 render proof: 1440 frames, 60s, 480x270, 24fps, 5 shots; captions + silent AAC test track; visual approval pending.
+- [x] Unrelated second-brief one-shot reusability render.
+- [x] Tests: 170 passed.
+- [ ] Truly complete D3 audio content synchronization; D5 final-quality; D6 full unrelated film; full scientific expert review; complete 60-second film; full D5/D6 packaging.
+
 ## Checkpoint — 2026-12-07 (context, chat, research, style)
 
 - [x] Added `studio/context.py`: project-local `context/`, brief, decisions, summary, history; persistent across sessions/providers.

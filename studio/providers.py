@@ -64,9 +64,41 @@ class OpenAICompatibleProvider(HTTPProvider):
         return self.decode(choices[0].get("message",{}).get("content"))
 
 
+class ClaudeProvider:
+    """Anthropic Claude messages API adapter (optional, key from environment)."""
+    def __init__(self, model, base_url=None, api_key=None, timeout=300):
+        self.model=model
+        self.base_url=(base_url or os.getenv("ANTHROPIC_BASE_URL") or "https://api.anthropic.com/v1").rstrip("/")
+        self.api_key=api_key or os.getenv("ANTHROPIC_API_KEY")
+        self.timeout=timeout
+
+    def generate(self, request):
+        payload={"model":self.model,"max_tokens":4096,"messages":HTTPProvider.messages(request)}
+        headers={"Content-Type":"application/json","Accept":"application/json","anthropic-version":"2023-06-01"}
+        if self.api_key: headers["x-api-key"]=self.api_key
+        req=Request(self.base_url+"/messages",data=json.dumps(payload).encode(),headers=headers,method="POST")
+        try:
+            with urlopen(req,timeout=self.timeout) as response: result=json.load(response)
+        except HTTPError as exc: raise ProviderError(f"Provider returned HTTP {exc.code}") from None
+        except (URLError,TimeoutError,ValueError): raise ProviderError("Provider unavailable or returned invalid JSON") from None
+        if result.get("stop_reason") not in ("end_turn","stop_sequence"): raise ProviderError("Claude response incomplete or refused")
+        content="".join(part.get("text","") for part in result.get("content",[]) if part.get("type")=="text")
+        return HTTPProvider.decode(content)
+
+
+class ChatGPTProvider(OpenAICompatibleProvider):
+    """ChatGPT/OpenAI alias for an explicitly configured OpenAI-compatible endpoint."""
+    def __init__(self, model, base_url=None, api_key=None, timeout=300):
+        super().__init__(model,(base_url or os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/"),api_key or os.getenv("OPENAI_API_KEY"),timeout)
+
+
 def create_provider(kind, model, base_url=None, timeout=300):
     if kind=="ollama":
         return OllamaProvider(model,base_url or os.getenv("OLLAMA_HOST") or "http://127.0.0.1:11434",timeout=timeout)
-    if kind=="openai-compatible":
+    if kind in ("openai-compatible","chatgpt"):
+        if kind=="chatgpt":
+            return ChatGPTProvider(model,base_url,os.getenv("OPENAI_API_KEY"),timeout)
         return OpenAICompatibleProvider(model,base_url or os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",os.getenv("OPENAI_API_KEY"),timeout)
+    if kind=="claude":
+        return ClaudeProvider(model,base_url,os.getenv("ANTHROPIC_API_KEY"),timeout)
     raise ValueError("Unsupported provider: "+kind)

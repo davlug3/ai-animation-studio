@@ -1,9 +1,9 @@
 ---
-name: ai-animation-studio
+name: reeler
 description: Turn a plain-language prompt into a classified, researched, storyboarded, shotlisted, audio-planned Blender preview.
 ---
 
-# AI Animation Studio skill
+# Reeler skill
 
 Use this skill when the user wants a short video or animation from a prompt.
 
@@ -22,7 +22,7 @@ Providers may be `command`, `ollama` or `openai-compatible`. Storyboard, shotlis
 
 Video provider `manual`, `flow`, `google-flow` or `runway` records a manual/assisted handoff with provenance; it does not claim auto-driving.
 
-Additional commands: `approve --research --rights --visual`, `improve`, `improve-rendered`, `critique`, `export`, `import`, `chat`, `chat-apply`, `context`, `context-add`.
+Additional commands: `approve --research --rights --visual`, `improve`, `improve-rendered`, `critique`, `export`, `import`, `chat`, `chat-apply`, `context`, `context-add`, `mockup`, `stage`, `render-shot`.
 
 ## Contracts
 

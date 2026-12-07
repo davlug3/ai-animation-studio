@@ -1,0 +1,47 @@
+{
+  "schema_version": "0.1",
+  "mode": "template-nonfiction-unverified",
+  "prompt": "Reeler 60 second cinematic benchmark. A faceless explainer in a workshop. One concept per shot. Clear hooks, factual discipline, synchronized audio and captions.",
+  "title": "Reeler 60 second cinematic benchmark",
+  "beats": [
+    {
+      "id": "hook",
+      "role": "hook",
+      "on_screen": "Reeler 60 second cinematic benchmark",
+      "vo": "Reeler 60 second cinematic benchmark",
+      "seconds": 12.0
+    },
+    {
+      "id": "p1",
+      "role": "point",
+      "on_screen": "A faceless explainer in a workshop",
+      "vo": "A faceless explainer in a workshop",
+      "seconds": 12.0
+    },
+    {
+      "id": "p2",
+      "role": "point",
+      "on_screen": "One concept per shot",
+      "vo": "One concept per shot",
+      "seconds": 12.0
+    },
+    {
+      "id": "p3",
+      "role": "point",
+      "on_screen": "Clear hooks, factual discipline, synchronized au",
+      "vo": "Clear hooks, factual discipline, synchronized audio and captions.",
+      "seconds": 12.0
+    },
+    {
+      "id": "cta",
+      "role": "cta",
+      "on_screen": "Follow for more",
+      "vo": "Follow for more",
+      "seconds": 12.0
+    }
+  ],
+  "total_seconds": 60.0,
+  "_warnings": [
+    "p3: on_screen copy truncated to fit 3 lines"
+  ]
+}

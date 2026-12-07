@@ -17,6 +17,9 @@ class EditorServerHttpSmokeTest(unittest.TestCase):
             output.mkdir()
             registry = root / "studio" / "parameters"
             registry.mkdir(parents=True)
+            review = root / "review"; review.mkdir()
+            (review / "pipeline.html").write_text("<html><body>Pipeline</body></html>")
+            (review / "pipeline.js").write_text("")
             workspace = root / "workspace"
             workspace.mkdir()
             benchmarks = root / "benchmarks"
@@ -33,11 +36,12 @@ class EditorServerHttpSmokeTest(unittest.TestCase):
             thread.start()
             try:
                 base = f"http://127.0.0.1:{port}"
-                for path in ("/api/modules", "/api/projects", "/api/jobs", "/api/library"):
+                for path in ("/pipeline", "/tools/pipeline.js", "/api/modules", "/api/projects", "/api/jobs", "/api/library"):
                     with urllib.request.urlopen(base + path, timeout=5) as resp:
                         self.assertEqual(resp.status, 200)
-                        data = json.load(resp)
-                        self.assertIsNotNone(data)
+                        data = json.load(resp) if resp.headers.get_content_type() == "application/json" else None
+                        if data is not None:
+                            self.assertIsNotNone(data)
             finally:
                 server.shutdown()
                 server.server_close()

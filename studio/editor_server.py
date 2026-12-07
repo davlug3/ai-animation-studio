@@ -29,6 +29,38 @@ PROJECTS=Projects(ROOT/"workspace",ROOT/"benchmarks")
 def physics_projects():
     return sorted(p.name for p in (ROOT/'benchmarks').iterdir() if p.is_dir() and (p/'production.json').is_file() and any('physics' in s for s in json.loads((p/'production.json').read_text())['scenes']))
 
+
+def pipeline_project_path(name):
+    if not isinstance(name,str) or not re.fullmatch(r"[a-zA-Z0-9_-]+",name):raise ValueError("Invalid pipeline project")
+    path=(OUTPUT/name/"project.json").resolve();output=OUTPUT.resolve()
+    if not path.is_relative_to(output) or not path.is_file():raise ValueError("Unknown pipeline project")
+    return path
+
+def pipeline_projects():
+    if not OUTPUT.exists():return []
+    return [p.parent.name for p in sorted(OUTPUT.glob("*/project.json")) if p.is_file()]
+
+def pipeline_document(name):
+    path=pipeline_project_path(name);project=json.loads(path.read_text())
+    return {"id":name,"project":project,"qa":project.get("qa",{}),"context":project.get("context",{})}
+
+def pipeline_stage(name,stage,output=None,shot=None,approve=False):
+    from studio.pipeline import run_stage
+    path=pipeline_project_path(name);root=path.parent
+    stage=stage or "research"
+    if stage=="mockups":
+        target=root/"mockups"
+    elif stage=="render":
+        target=root/f"rendered-{int(time.time())}"
+    elif stage=="render-shot":
+        target=root/f"shot-{shot or 'p1'}-{int(time.time())}"
+    elif stage=="export":
+        target=root/"export"
+    else: target=None
+    kwargs={"probe":False,"shot":shot,"research":approve,"rights":approve,"visual":approve}
+    return run_stage(path,stage,target,**kwargs)
+
+
 def physics_source(name):
     if name not in physics_projects():raise ValueError('Unknown physics project')
     return ROOT/'benchmarks'/name
@@ -149,6 +181,19 @@ class Handler(SimpleHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path in ("/","/studio","/studio/"):
             return self.ui_file(ROOT/"review"/"studio.html")
+        if path in ("/pipeline","/pipeline.html","/reeler"):
+            return self.ui_file(ROOT/"review"/"pipeline.html")
+        if path=="/api/pipeline/projects":return self.reply(pipeline_projects())
+        if path=="/api/pipeline/document":
+            query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0]
+            return self.reply(pipeline_document(name))
+        if path=="/api/pipeline/context":
+            query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0]
+            from studio.context import context_packet
+            return self.reply(context_packet(pipeline_project_path(name)))
+        if path=="/api/pipeline/mockups":
+            query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0];root=pipeline_project_path(name).parent
+            return self.reply({"mockups":json.loads((root/"mockups"/"mockups.json").read_text()) if (root/"mockups"/"mockups.json").is_file() else []})
         if path=="/api/projects":return self.reply(PROJECTS.list())
         if path=="/api/projects/templates":return self.reply(PROJECTS.templates_list())
         if path=="/api/projects/template-status":return self.reply(PROJECTS.template_status())
@@ -174,7 +219,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path=="/api/media":return self.reply(legacy_media())
         if path.startswith("/tools/"):
             name=path.removeprefix("/tools/")
-            if name in {"editor.html","editor.js","timeline.html","timeline.js","timeline-model.js","timeline.css","viewport.html","viewport.js","theme.css","physics.html","index.html","review.js","review.json","studio.css","studio.js","studio.html","projects.html","projects.js","projects.css","render-status.js","scene-view.js","shot-sequence.js","assembly.html","assembly.js"}:
+            if name in {"editor.html","editor.js","timeline.html","timeline.js","timeline-model.js","timeline.css","viewport.html","viewport.js","theme.css","physics.html","index.html","review.js","review.json","studio.css","studio.js","studio.html","projects.html","projects.js","projects.css","pipeline.html","pipeline.js","render-status.js","scene-view.js","shot-sequence.js","assembly.html","assembly.js"}:
                 return self.ui_file(ROOT/"review"/name)
             return self.reply({"error":"Unknown tool"},404)
         if path.startswith("/parameters/"):
@@ -193,6 +238,11 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply({'schema':definition(),'scenes':{s['id']:s['physics'] for s in data['scenes'] if 'physics' in s}})
             except (ValueError,KeyError) as e:return self.reply({'error':str(e)},400)
         if self.path=='/api/modules':return self.reply(modules())
+        if path=="/api/providers":
+            query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0]
+            from studio.provider_registry import load_provider_registry
+            if name: return self.reply(load_provider_registry(pipeline_project_path(name)))
+            return self.reply({k:{"provider":"manual"} for k in []})
         if self.path=='/api/jobs':
             jobs=[]
             for p in sorted(RUNS.glob('*/status.json'),key=lambda p:p.stat().st_mtime,reverse=True):
@@ -215,13 +265,35 @@ class Handler(SimpleHTTPRequestHandler):
         b=path.read_bytes();self.send_response(200);self.send_header("Content-Type",mimetypes.guess_type(str(path))[0] or "application/octet-stream");self.send_header("Content-Length",str(len(b)));self.send_header("Cache-Control","no-cache");self.end_headers();self.wfile.write(b)
 
     def do_POST(self):
-        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export'):return self.reply({'error':'Unknown endpoint'},404)
+        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export','/api/pipeline/chat','/api/pipeline/chat-apply','/api/pipeline/stage','/api/pipeline/mockups','/api/pipeline/approve','/api/providers'):return self.reply({'error':'Unknown endpoint'},404)
         if self.headers.get('Origin') not in tuple(f'http://{host}:{self.server.server_port}' for host in ('localhost','127.0.0.1')) or self.headers.get('Content-Type')!='application/json':
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=(16*1024*1024 if self.path=="/api/projects/save" else 16384):raise ValueError('Invalid request size')
             data=json.loads(self.rfile.read(n))
+            if self.path=="/api/pipeline/chat":
+                name=data["id"];request=data["request"];project=pipeline_project_path(name);proposal=project.with_suffix(".proposal.json")
+                from studio.chat import propose_change
+                result=propose_change(project,request);proposal.write_text(json.dumps(result,indent=2)+"\n")
+                return self.reply(result)
+            if self.path=="/api/pipeline/chat-apply":
+                name=data["id"];project=pipeline_project_path(name);proposal=project.with_suffix(".proposal.json")
+                from studio.chat import apply_chat_proposal
+                return self.reply(apply_chat_proposal(project,proposal,approve=bool(data.get("approve"))))
+            if self.path=="/api/pipeline/stage":
+                name=data["id"];stage=data.get("stage","research");shot=data.get("shot");approve=bool(data.get("approve"))
+                return self.reply(pipeline_stage(name,stage,shot=shot,approve=approve))
+            if self.path=="/api/pipeline/mockups":
+                name=data["id"];return self.reply(pipeline_stage(name,"mockups"))
+            if self.path=="/api/pipeline/approve":
+                name=data["id"];project=pipeline_project_path(name);doc=json.loads(project.read_text())
+                from studio.pipeline import approve_project,write_project
+                approve_project(doc,research=bool(data.get("research")),rights=bool(data.get("rights")),visual=bool(data.get("visual")));write_project(doc,project);return self.reply(doc["qa"])
+            if self.path=="/api/providers":
+                name=data["id"];project=pipeline_project_path(name);root=project.parent
+                from studio.provider_registry import load_provider_registry,save_provider_registry
+                registry=load_provider_registry(project);registry[data["stage"]].update({k:v for k,v in data.items() if k in ("provider","model","base_url","voice")});save_provider_registry(project,registry);return self.reply(registry)
             if self.path=='/api/jobs/cancel':
                 job_id=data.get('id')
                 if not isinstance(job_id,str) or not re.fullmatch(r'[a-f0-9]{32}',job_id):raise ValueError('Invalid job id')

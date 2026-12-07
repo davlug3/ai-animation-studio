@@ -109,6 +109,12 @@ def propose_change(project_path: Path, request: str, provider=None) -> dict:
     if not request.strip():
         raise ValueError("Request required")
     packet = context_packet(project_path)
+    if provider is None:
+        try:
+            from .provider_registry import provider_for_stage
+            provider = provider_for_stage(project_path, "chat")
+        except Exception:
+            provider = None
     if provider:
         proposal = provider.generate({
             "task": "propose_project_changes",

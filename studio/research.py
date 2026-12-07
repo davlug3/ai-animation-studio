@@ -76,6 +76,42 @@ def verify_claim(claim_text: str, source_url: str, timeout: int = 10) -> dict:
     return {"supported": status == "supported", "status": status, "score": score, "matched_terms": matched, "unmatched_terms": [w for w in words if w not in text], "missing_numbers": missing_numbers}
 
 
+def verify_claim_deep(claim_text: str, source_url: str, provider=None, max_age_days: int = 365, timeout: int = 10) -> dict:
+    """Add recency, possible contradiction, and provider-assisted checks.
+
+    Results remain evidence for human review, not automatic factual approval.
+    """
+    result=verify_claim(claim_text,source_url,timeout=timeout)
+    try: html_source=_fetch(source_url,timeout=timeout)
+    except Exception: html_source=""
+    source_text=re.sub(r"<[^>]+>"," ",html_source);source_text=re.sub(r"\s+"," ",source_text).lower()
+    contradictions=[]
+    for term in result.get("matched_terms",[]):
+        patterns=[rf"\bnot {re.escape(term)}\b",rf"\bno {re.escape(term)}\b",rf"\b{re.escape(term)} (?:is|are|was|were) not\b",rf"\bfalse\b.*\b{re.escape(term)}\b"]
+        if any(re.search(pattern,source_text) for pattern in patterns): contradictions.append(term)
+    dates=re.findall(r"\d{4}-\d{2}-\d{2}",source_text)
+    recency={"dates_found":dates,"max_age_days":max_age_days,"status":"unknown"}
+    if dates:
+        from datetime import date, timedelta
+        try:
+            latest=max(date.fromisoformat(d) for d in dates);age=(date.today()-latest).days
+            recency={"latest_date":latest.isoformat(),"age_days":age,"max_age_days":max_age_days,"status":"current" if age <= max_age_days else "stale"}
+        except ValueError: pass
+    result["possible_contradictions"]=contradictions
+    result["recency"]=recency
+    result["expert_review_required"]=True
+    if provider:
+        try:
+            check=provider.generate({
+                "task":"fact_check_claim",
+                "claim":claim_text,"source":source_text[:8000],"url":source_url,
+                "output_schema":{"supported":True,"contradictions":[],"recency_ok":True,"expert_field":"...","reason":"..."},
+            })
+            result["provider_check"]=check
+        except Exception as exc: result["provider_check"]={"error":str(exc)}
+    return result
+
+
 def research_topic(topic: str, max_sources: int = 5) -> dict:
     """Search for sources, verify them, and return a research result."""
     results = search_web(topic, max_results=max_sources)

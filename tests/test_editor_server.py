@@ -47,5 +47,16 @@ class EditorServerJobsTest(unittest.TestCase):
             self.assertTrue(editor_server.cancel_requested(folder))
 
 
+class PipelineWebTests(unittest.TestCase):
+    def test_pipeline_document_and_projects(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);old=editor_server.OUTPUT;editor_server.OUTPUT=root;output=root/'reel';output.mkdir()
+            (output/'project.json').write_text(json.dumps({'prompt':'x','qa':{'visual_approval':'pending'},'context':{}}))
+            try:
+                self.assertEqual(editor_server.pipeline_projects(),['reel'])
+                doc=editor_server.pipeline_document('reel');self.assertEqual(doc['id'],'reel');self.assertEqual(doc['project']['prompt'],'x')
+            finally:editor_server.OUTPUT=old
+
+
 if __name__ == "__main__":
     unittest.main()

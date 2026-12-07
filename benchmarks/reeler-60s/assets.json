@@ -1,0 +1,585 @@
+{
+  "schema_version": 2,
+  "materials": [
+    {
+      "id": "bg",
+      "base_color": [
+        0.043137254901960784,
+        0.06274509803921569,
+        0.12549019607843137
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "surface": {
+        "kind": "emissive",
+        "emission_strength": 0.6
+      }
+    },
+    {
+      "id": "panel",
+      "base_color": [
+        0.034509803921568626,
+        0.050196078431372554,
+        0.10039215686274511
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "surface": {
+        "kind": "emissive",
+        "emission_strength": 0.45
+      }
+    },
+    {
+      "id": "accent",
+      "base_color": [
+        0.11372549019607843,
+        0.3058823529411765,
+        0.8470588235294118
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "surface": {
+        "kind": "emissive",
+        "emission_strength": 2.4
+      }
+    },
+    {
+      "id": "accent2",
+      "base_color": [
+        0.13333333333333333,
+        0.7725490196078432,
+        0.3686274509803922
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "surface": {
+        "kind": "emissive",
+        "emission_strength": 2.4
+      }
+    },
+    {
+      "id": "white",
+      "base_color": [
+        0.9725490196078431,
+        0.9803921568627451,
+        0.9882352941176471
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "surface": {
+        "kind": "emissive",
+        "emission_strength": 3.0
+      }
+    },
+    {
+      "id": "muted",
+      "base_color": [
+        0.8266666666666667,
+        0.8333333333333333,
+        0.84
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "surface": {
+        "kind": "emissive",
+        "emission_strength": 1.6
+      }
+    },
+    {
+      "id": "track",
+      "base_color": [
+        0.021568627450980392,
+        0.03137254901960784,
+        0.06274509803921569
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "surface": {
+        "kind": "emissive",
+        "emission_strength": 0.8
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "bg_plane",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "bg",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.9,
+              0.02,
+              3.4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "panel_card",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "panel",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.52,
+              0.02,
+              1.02
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "accent_bar",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "accent",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.5,
+              0.02,
+              0.028
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "track",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "track",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.44,
+              0.02,
+              0.022
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fill",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "cube",
+          "material": "accent2",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.44,
+              0.02,
+              0.022
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "txt_hook",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "accent",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "Reeler 60 second\ncinematic\nbenchmark",
+            "size": 0.19822916666666668,
+            "extrude": 0.015,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "role_hook",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "muted",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "HOOK",
+            "size": 0.13,
+            "extrude": 0.006,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "txt_p1",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "white",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "A faceless\nexplainer in a\nworkshop",
+            "size": 0.22654761904761905,
+            "extrude": 0.015,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "role_p1",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "muted",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "POINT",
+            "size": 0.13,
+            "extrude": 0.006,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "txt_p2",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "white",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "One concept per\nshot",
+            "size": 0.21144444444444446,
+            "extrude": 0.015,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "role_p2",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "muted",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "POINT",
+            "size": 0.13,
+            "extrude": 0.006,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "txt_p3",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "white",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "Clear hooks,\nfactual\ndiscipline\u2026",
+            "size": 0.26430555555555557,
+            "extrude": 0.015,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "role_p3",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "muted",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "POINT",
+            "size": 0.13,
+            "extrude": 0.006,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "txt_cta",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "accent2",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "Follow for more",
+            "size": 0.21144444444444446,
+            "extrude": 0.015,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    },
+    {
+      "id": "role_cta",
+      "kind": "procedural",
+      "license": "original",
+      "parts": [
+        {
+          "id": "body",
+          "primitive": "text",
+          "material": "muted",
+          "transform": {
+            "location": [
+              0,
+              0,
+              0
+            ],
+            "rotation_deg": [
+              90,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "text": {
+            "value": "CTA",
+            "size": 0.13,
+            "extrude": 0.006,
+            "align_x": "CENTER",
+            "align_y": "CENTER"
+          }
+        }
+      ]
+    }
+  ]
+}
