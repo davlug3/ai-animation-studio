@@ -120,10 +120,10 @@ def build_research(prompt: str, classification: dict, provider=None, use_web: bo
     return {"status": status, "claims": claims}
 
 
-def build_structure(prompt: str, max_seconds: float) -> dict:
-    script = reel.plan_script(prompt, max_seconds=max_seconds)
+def build_structure(prompt: str, max_seconds: float, script: dict | None = None) -> dict:
+    source = script or reel.plan_script(prompt, max_seconds=max_seconds)
     beats = []
-    for beat in script["beats"]:
+    for beat in source["beats"]:
         beats.append({
             "id": beat["id"],
             "role": beat["role"],
@@ -219,6 +219,8 @@ def critique_project(project: dict, qa: dict | None = None) -> dict:
         issues.append(f"safe area: {violation.get('shot')}: {violation.get('issue')}")
     for warning in qa.get("text_warnings", []):
         issues.append(f"text: {warning}")
+    for issue in (qa.get("audio_sync") or {}).get("issues", []):
+        issues.append(f"audio sync: {issue}")
     if qa.get("audio") == "missing":
         issues.append("audio: missing")
     return {"issues": issues, "ready_to_publish": qa.get("ready_to_publish", False)}
@@ -376,7 +378,29 @@ def improve_rendered_project(project_path, dest, max_iterations: int = 3, profil
     return {"out": str(dest), "final": str(current_dir), "review": str(review_path), "history": history, "remaining_issues": remaining}
 
 
-def render_shot(project: dict, shot_id: str, out: Path, profile="draft", blender="blender", device="CPU", ffmpeg="ffmpeg", max_seconds: float = 30.0, voiceover=None, music=None, probe: bool = True) -> dict:
+def plan_script_llm(prompt: str, provider, max_seconds: float = 30.0) -> dict:
+    """Shared pipeline alias for optional AI-authored five-shot scripts."""
+    return reel.plan_script_llm(prompt, provider, max_seconds=max_seconds)
+
+
+def _script_with_provider(prompt: str, provider=None, max_seconds: float = 30.0) -> dict:
+    if not provider:
+        script = reel.plan_script(prompt, max_seconds=max_seconds)
+        script["_planner"] = "pipeline-heuristic"
+        return script
+    try:
+        script = reel.plan_script_llm(prompt, provider, max_seconds=max_seconds)
+        script["_planner"] = "provider"
+        script["_planner_provider"] = type(provider).__name__
+    except Exception as exc:
+        # Optional small/local models must not break deterministic production; never persist provider error details.
+        script = reel.plan_script(prompt, max_seconds=max_seconds)
+        script["_planner"] = "heuristic-fallback"
+        script["_planner_error"] = type(exc).__name__
+    return script
+
+
+def render_shot(project: dict, shot_id: str, out: Path, profile="draft", blender="blender", device="CPU", ffmpeg="ffmpeg", max_seconds: float = 30.0, voiceover=None, music=None, probe: bool = True, transcription_command=None) -> dict:
     """Render one script beat/shot to a fresh directory, preserving the source project."""
     normalized = shot_id.removeprefix("beat_").removeprefix("shot_").removeprefix("shot-sb-").removeprefix("sb-")
     source_beats = project["script"]["beats"]
@@ -393,7 +417,8 @@ def render_shot(project: dict, shot_id: str, out: Path, profile="draft", blender
     return reel.build_reel(
         single["prompt"], Path(out), profile=profile, blender=blender, device=device, ffmpeg_bin=ffmpeg,
         max_seconds=max_seconds, voiceover=voiceover, music=music, probe=probe, script=single["script"],
-        shotlist=single["shotlist"], storyboard=single["storyboard"], style_pack=STYLE_PACKS.get(project.get("style_pack",""), project.get("style")))
+        shotlist=single["shotlist"], storyboard=single["storyboard"], style_pack=STYLE_PACKS.get(project.get("style_pack",""), project.get("style")),
+        transcription_command=transcription_command)
 
 
 def run_stage(project_path, stage: str, out=None, **kwargs) -> dict:
@@ -405,7 +430,8 @@ def run_stage(project_path, stage: str, out=None, **kwargs) -> dict:
         provider=kwargs.get("provider") or provider_for_stage(project_path,"research")
         project["research"]=build_research(project["prompt"],project.get("classification",{"type":"hybrid"}),provider=provider,use_web=kwargs.get("research_web",False))
     elif stage=="script":
-        script=reel.plan_script(project["prompt"],max_seconds=kwargs.get("max_seconds",30.0));script["_planner"]="pipeline-heuristic";project["script"]=script
+        provider=kwargs.get("provider") or provider_for_stage(project_path,"script")
+        project["script"]=_script_with_provider(project["prompt"],provider=provider,max_seconds=kwargs.get("max_seconds",30.0))
     elif stage=="structure":
         project["structure"]=build_structure(project["prompt"],kwargs.get("max_seconds",30.0))
     elif stage=="storyboard":
@@ -435,11 +461,20 @@ def run_stage(project_path, stage: str, out=None, **kwargs) -> dict:
         write_project(project,project_path);return result
     elif stage=="render":
         video_provider=kwargs.get("video_provider") or video_provider_for_stage(project_path,"video")
-        result=build_from_project(project,Path(out or project_path.parent/"rendered"),profile=kwargs.get("profile","draft"),blender=kwargs.get("blender","blender"),device=kwargs.get("device","CPU"),ffmpeg=kwargs.get("ffmpeg","ffmpeg"),max_seconds=kwargs.get("max_seconds",30.0),voiceover=kwargs.get("voiceover"),music=kwargs.get("music"),music_gain=kwargs.get("music_gain",0.12),probe=kwargs.get("probe",True),video_provider=video_provider)
+        result=build_from_project(
+            project, Path(out or project_path.parent/"rendered"), profile=kwargs.get("profile","draft"),
+            blender=kwargs.get("blender","blender"), device=kwargs.get("device","CPU"), ffmpeg=kwargs.get("ffmpeg","ffmpeg"),
+            max_seconds=kwargs.get("max_seconds",30.0), voiceover=kwargs.get("voiceover"), music=kwargs.get("music"),
+            music_gain=kwargs.get("music_gain",0.12), probe=kwargs.get("probe",True), video_provider=video_provider,
+            transcription_command=kwargs.get("transcription_command"))
         return {"stage":stage,"result":result}
     elif stage=="render-shot":
         shot=kwargs.get("shot") or kwargs.get("shot_id") or "p1"
-        result=render_shot(project,shot,Path(out or project_path.parent/f"shot-{shot}"),profile=kwargs.get("profile","draft"),blender=kwargs.get("blender","blender"),device=kwargs.get("device","CPU"),ffmpeg=kwargs.get("ffmpeg","ffmpeg"),max_seconds=kwargs.get("max_seconds",30.0),voiceover=kwargs.get("voiceover"),music=kwargs.get("music"),probe=kwargs.get("probe",True))
+        result=render_shot(
+            project, shot, Path(out or project_path.parent/f"shot-{shot}"), profile=kwargs.get("profile","draft"),
+            blender=kwargs.get("blender","blender"), device=kwargs.get("device","CPU"), ffmpeg=kwargs.get("ffmpeg","ffmpeg"),
+            max_seconds=kwargs.get("max_seconds",30.0), voiceover=kwargs.get("voiceover"), music=kwargs.get("music"),
+            probe=kwargs.get("probe",True), transcription_command=kwargs.get("transcription_command"))
         return {"stage":stage,"shot":shot,"result":result}
     elif stage=="critique":
         print(json.dumps(critique_project(project),indent=2));return critique_project(project)
@@ -515,9 +550,8 @@ def plan_project(prompt: str, max_seconds: float = 30.0, style: str = "clean-exp
         raise ValueError("unknown style pack: " + style)
     classification = classify_prompt(prompt, provider=provider)
     research = build_research(prompt, classification, provider=provider, use_web=research_web)
-    structure = build_structure(prompt, max_seconds)
-    script = reel.plan_script(prompt, max_seconds=max_seconds)
-    script["_planner"] = "pipeline-heuristic"
+    script = _script_with_provider(prompt, provider=provider, max_seconds=max_seconds)
+    structure = build_structure(prompt, max_seconds, script=script)
     storyboard = build_storyboard(structure)
     shotlist = build_shotlist(storyboard, reel.PROFILES["draft"]["fps"])
     audio_plan = build_audio_plan(script, style)
@@ -550,7 +584,7 @@ def write_project(project: dict, path: Path) -> Path:
     return path
 
 
-def build_from_project(project: dict, out: Path, profile: str = "draft", blender: str = "blender", device: str = "CPU", ffmpeg: str = "ffmpeg", max_seconds: float = 30.0, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, probe: bool = True, video_provider=None) -> dict:
+def build_from_project(project: dict, out: Path, profile: str = "draft", blender: str = "blender", device: str = "CPU", ffmpeg: str = "ffmpeg", max_seconds: float = 30.0, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, probe: bool = True, video_provider=None, transcription_command=None) -> dict:
     out = Path(out)
     audio_plan = project.get("audio_plan", {})
     if voiceover is None:
@@ -570,7 +604,8 @@ def build_from_project(project: dict, out: Path, profile: str = "draft", blender
         tts_base_url=tts_base_url, tts_voice=tts_voice, tts_command=tts_command,
         music_gain=music_gain, script=project["script"],
         shotlist=project.get("shotlist"), storyboard=project.get("storyboard"),
-        style_pack=STYLE_PACKS.get(project.get("style_pack",""), project.get("style")))
+        style_pack=STYLE_PACKS.get(project.get("style_pack",""), project.get("style")),
+        transcription_command=transcription_command)
     project["qa"].update(result["qa"])
     project["qa"]["critique"] = critique_project(project, result["qa"])
     write_project(project, out / "project.json")
@@ -612,6 +647,7 @@ def main():
     build.add_argument("--tts-base-url")
     build.add_argument("--tts-voice")
     build.add_argument("--tts-command")
+    build.add_argument("--transcription-command", help="Trusted transcription argv template; placeholders {input} {output}; checks lexical audio content sync")
     build.add_argument("--video-provider", choices=["manual", "flow", "google-flow", "runway", "runway-api", "google-veo"])
     build.add_argument("--no-probe", action="store_true")
     mockup = sub.add_parser("mockup", help="Create per-shot visual mockups")
@@ -630,6 +666,7 @@ def main():
     render_shot_parser.add_argument("--max-seconds", type=float, default=30.0)
     render_shot_parser.add_argument("--voiceover")
     render_shot_parser.add_argument("--music")
+    render_shot_parser.add_argument("--transcription-command")
     render_shot_parser.add_argument("--no-probe", action="store_true")
     approve = sub.add_parser("approve", help="Approve research or rights in a project")
     approve.add_argument("--project", type=Path, required=True)
@@ -680,6 +717,7 @@ def main():
     stage.add_argument("--voiceover")
     stage.add_argument("--music")
     stage.add_argument("--music-gain", type=float, default=0.12)
+    stage.add_argument("--transcription-command")
     stage.add_argument("--research", action="store_true")
     stage.add_argument("--rights", action="store_true")
     stage.add_argument("--visual", action="store_true")
@@ -731,7 +769,11 @@ def main():
             outputs=[o for o in outputs if o["beat"]==wanted or o["id"].endswith(wanted)]
         print(json.dumps(outputs,indent=2))
     elif args.cmd == "render-shot":
-        print(json.dumps(render_shot(json.loads(args.project.read_text()),args.shot,args.output or args.project.parent/f"shot-{args.shot}",profile=args.profile,blender=args.blender,device=args.device,ffmpeg=args.ffmpeg,max_seconds=args.max_seconds,voiceover=args.voiceover,music=args.music,probe=not args.no_probe),indent=2))
+        print(json.dumps(render_shot(
+            json.loads(args.project.read_text()), args.shot, args.output or args.project.parent/f"shot-{args.shot}",
+            profile=args.profile, blender=args.blender, device=args.device, ffmpeg=args.ffmpeg,
+            max_seconds=args.max_seconds, voiceover=args.voiceover, music=args.music, probe=not args.no_probe,
+            transcription_command=args.transcription_command), indent=2))
     elif args.cmd == "approve":
         project = json.loads(args.project.read_text())
         approve_project(project, research=args.research, rights=args.rights, visual=args.visual)
@@ -772,7 +814,7 @@ def main():
             "device":args.device,"ffmpeg":args.ffmpeg,"voiceover":args.voiceover,"music":args.music,
             "music_gain":args.music_gain,"probe":not args.no_probe,"research_web":args.research,
             "research":args.research,"rights":args.rights,"visual":args.visual,"shot":args.shot,
-            "ai_command":args.ai_command,
+            "ai_command":args.ai_command,"transcription_command":args.transcription_command,
         }
         if args.from_stage or args.to_stage:
             order=["research","script","storyboard","shotlist","audio","mockups","render"]
@@ -811,7 +853,7 @@ def main():
         print(json.dumps(import_project(args.bundle), indent=2))
     elif args.cmd == "build":
         project = plan_project(args.prompt, args.max_seconds, args.style, provider, research_web=args.research)
-        result = build_from_project(project, args.output, args.profile, args.blender, args.device, args.ffmpeg, args.max_seconds, args.voiceover, args.music, args.tts_provider, args.tts_model, args.tts_base_url, args.tts_voice, args.tts_command, args.music_gain, not args.no_probe, video_provider=args.video_provider)
+        result = build_from_project(project, args.output, args.profile, args.blender, args.device, args.ffmpeg, args.max_seconds, args.voiceover, args.music, args.tts_provider, args.tts_model, args.tts_base_url, args.tts_voice, args.tts_command, args.music_gain, not args.no_probe, video_provider=args.video_provider, transcription_command=args.transcription_command)
         print(json.dumps(result["qa"], indent=2))
 
 

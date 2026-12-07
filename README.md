@@ -275,6 +275,25 @@ The pipeline records:
 
 For free or small local models, point `--provider ollama` at any local Ollama model, or use `--provider openai-compatible` with a local base URL.
 
+### Rendered shot timing and audio synchronization
+
+Per-shot `shotlist[].frames` drives actual rendered duration; rendered shot timing is reused for captions, voiceover cue scheduling, and QA. Five shots need not each have equal length. Existing source projects and rendered outputs are not rewritten.
+
+Every rendered reel records `audio_sync` in `qa_report.json`: contiguous SRT timing, source-caption match, caption ending vs rendered duration, rendered audio/video duration, output streams, captioned-master presence, and mixed-source presence. `audio_sync_gate`, `audio_timing_sync_gate`, and `audio_content_sync_gate` are separate. **Presence + timing checks are not proof of spoken-word accuracy, acoustic timing, phoneme/viseme alignment, lip synchronization, caption visual appearance, or listening approval.**
+
+Optional spoken-content verification uses an explicitly trusted local transcription CLI, not shell execution:
+
+```sh
+python3 -m studio.pipeline build ... \
+  --transcription-command 'my-transcriber {input} {output}'
+```
+
+The command must read `{input}` audio and write plain text to `{output}`. Reeler checks **lexical recall/precision against generated voiceover**, not phoneme synchronization or pronunciation. Equivalent `transcription_command`, `render-shot`, `stage`, and `REELER_TRANSCRIPTION_COMMAND` paths are supported. With no transcription command, `audio_content_sync_gate=not_checked`; human listening remains required.
+
+### AI-authored content
+
+The simple renderer invents no content unless a provider is configured. With `--provider`, Reeler uses optional `reel.plan_script_llm` for the `script` stage (also independently runnable through `stage --stage script` or registered `script` provider), then rebuilds structure, storyboard, shotlist, audio timing, and captions. Provider output is validated; failures use deterministic fallback with `_planner`, `_planner_provider`, `_planner_error`, and related provenance fields; provider error contents are not retained. No provider key is required. Agents can also author canonical `project.json`, revise validated proposals, or use `docs/external-agent.md` for real agent-authored Blender v2 scenes.
+
 ## Working without an AI agent
 
 Everything in this repo is runnable from a shell. The examples below use `python3`; substitute `python` if your system provides that alias and lacks `python3`.

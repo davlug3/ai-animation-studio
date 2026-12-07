@@ -92,9 +92,8 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
   * The storyboard is recorded in the production brief as review metadata.
 
 * **AI scope is documented accurately.**
-  * Providers influence classification and research only.
-  * Storyboard, shotlist and audio plan remain deterministic.
-  * The earlier claim that providers rewrite storyboard intent is removed.
+  * Providers influence classification, research and optional AI-authored script; structure/storyboard/shotlist/audio timing are rebuilt from script; storyboard illustration remains deterministic.
+  * Failed providers fall back with provenance.
 
 * **Rights approval is explicit.**
   * A manual `studio.pipeline approve` command can approve research and rights.

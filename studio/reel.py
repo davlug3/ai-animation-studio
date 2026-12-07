@@ -1,7 +1,8 @@
 """Prompt-to-finished-reel (faceless explainer, constrained template)."""
 from __future__ import annotations
-import json, re, subprocess, shutil
+import json, os, re, subprocess, shutil
 from pathlib import Path
+from .audio_sync import audio_sync_report
 from .director import execute
 from .providers import create_provider, ProviderError
 from .blender_runtime import command
@@ -72,6 +73,30 @@ def normalize_script(data: dict, prompt: str, max_seconds: float = 30.0) -> dict
     title = str(data.get("title") or out[0]["on_screen"])[:48]
     return {"schema_version":"0.1","mode":"template-nonfiction-unverified","prompt":prompt,"title":title,"beats":out,"total_seconds":round(total,2)}
 
+def rendered_script(script: dict, shotlist: list | None = None, fps: int = 24) -> dict:
+    """Return a copy with per-shot seconds matching actual rendered frame counts; source is unchanged."""
+    fps = max(1, int(fps))
+    rendered_beats = []
+    shotlist = shotlist or []
+    for index, beat in enumerate(script.get("beats", [])):
+        original_seconds = float(beat.get("seconds", 1.0) or 1.0)
+        original_frames = max(1, int(round(original_seconds * fps)))
+        frames = original_frames
+        if index < len(shotlist) and isinstance(shotlist[index], dict):
+            frames = max(1, int(shotlist[index].get("frames", frames) or 1))
+        rendered = dict(beat)
+        rendered["seconds"] = frames / fps
+        rendered["_rendered_frames"] = frames
+        rendered_beats.append(rendered)
+    total_frames = sum(beat["_rendered_frames"] for beat in rendered_beats)
+    return {
+        **script,
+        "beats": rendered_beats,
+        "total_seconds": total_frames / fps,
+        "_rendered_total_frames": total_frames,
+    }
+
+
 def plan_script_llm(prompt: str, provider, max_seconds: float = 30.0) -> dict:
     request = {
         "task": "faceless_explainer_script",
@@ -141,7 +166,9 @@ def _hex_rgb(value, fallback):
 
 def compile_reel(script: dict, profile_name="preview", shotlist=None, storyboard=None, style_pack=None) -> tuple[dict, dict, dict]:
     profile = PROFILES[profile_name]
-    fps = profile["fps"]; res = profile["resolution"]; beats = script["beats"]
+    fps = profile["fps"]; res = profile["resolution"]
+    rendered = rendered_script(script, shotlist=shotlist, fps=fps)
+    beats = rendered["beats"]
     style = dict(style_pack or {})
     palette = list(style.get("palette") or [])
     p0=_hex_rgb(palette[0] if len(palette)>0 else "#0b1020",[0.030,0.036,0.058])
@@ -192,11 +219,9 @@ def compile_reel(script: dict, profile_name="preview", shotlist=None, storyboard
         instances.append({"id":f"t_{b['id']}","asset":f"txt_{b['id']}","transform":{"location":[0,-0.09,3.2]}})
         instances.append({"id":f"r_{b['id']}","asset":f"role_{b['id']}","transform":{"location":[0,-0.09,3.4]}})
     shots=[]; frame_cursor=1
-    total_frames=sum(max(1,int(round(b["seconds"]*fps))) for b in beats)
+    total_frames=sum(b["_rendered_frames"] for b in beats)
     for index, b in enumerate(beats):
-        frames=max(1,int(round(b["seconds"]*fps)))
-        if shotlist and index < len(shotlist):
-            frames=max(1,int(shotlist[index].get("frames",frames)))
+        frames=b["_rendered_frames"]
         pop=max(2,min(8,frames//3))
         anim=[]
         for ob in beats:
@@ -239,17 +264,18 @@ def compile_reel(script: dict, profile_name="preview", shotlist=None, storyboard
     brief={"prompt":script["prompt"],"required_capabilities":["geometry.primitives","geometry.text","materials.principled","lighting.area","lighting.world_strength","camera.perspective","animation.transforms","render.cycles"],"storyboard":storyboard or [],"shotlist":shotlist or []}
     return brief, {"schema_version":2,"materials":materials,"assets":assets}, production
 
-def write_srt(script: dict, path: Path):
+def write_srt(script: dict, path: Path, shotlist: list | None = None, fps: int = 24):
+    """Write captions using actual rendered shot timing when `shotlist` overrides frames."""
+    rendered = rendered_script(script, shotlist=shotlist, fps=fps)
     t=0.0; lines=[]
-    def fmt(s):
-        h=int(s//3600); m=int((s%3600)//60); sec=int(s%60); ms=int(round((s-int(s))*1000))
-        if ms>=1000: sec+=1; ms-=1000
-        if sec>=60: m+=1; sec-=60
-        if m>=60: h+=1; m-=60
+    def fmt(value):
+        total_ms=int(round(float(value)*1000))
+        h,rem=divmod(total_ms,3600000); m,rem=divmod(rem,60000); sec,ms=divmod(rem,1000)
         return f"{h:02d}:{m:02d}:{sec:02d},{ms:03d}"
-    for i,b in enumerate(script["beats"],1):
+    for i,b in enumerate(rendered["beats"],1):
         start=t; end=t+float(b["seconds"]); t=end
-        lines += [str(i), f"{fmt(start)} --> {fmt(end)}", b["vo"].strip(), ""]
+        text=str(b.get("vo") or b.get("on_screen") or "").strip()
+        lines += [str(i), f"{fmt(start)} --> {fmt(end)}", text, ""]
     path.write_text("\n".join(lines))
 
 def burn_captions(master: Path, srt: Path, out: Path, ffmpeg="ffmpeg"):
@@ -297,7 +323,7 @@ def probe_safe_area(render_dir: Path, production: dict, blender="blender", safe_
     return {"method":"projected mesh bounds via Blender camera (measured)","safe_area":safe,"shots":shots,"violations":violations}
 
 
-def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = None) -> dict:
+def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = None, transcription_command: str | None = None, fps: int = 24) -> dict:
     run_path=out/"render"/"run.json"
     run=json.loads(run_path.read_text()) if run_path.exists() else {}
     master=out/"production.mp4"
@@ -332,14 +358,23 @@ def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = No
         "audio_manifest":audio_manifest,
         "text_warnings": text_warnings,
         "safe_area": safe_area or {"status":"not measured"},
+        "audio_sync": {},  # populated below after FFprobe/caption checks; retained separately from presence QA.
         "ffprobe":probe,
         "ready_to_publish": False,
         "notes":["Audio gate requires a mixed voiceover, TTS or music track.","Visual review required.","Nonfiction claims are unverified by default.","Text length check is a heuristic; safe_area is measured from native scene geometry."]
     }
+    rendered_duration = float(script.get("total_seconds", 0.0) or 0.0)
+    qa["audio_sync"] = audio_sync_report(
+        out, script, rendered_duration=rendered_duration, fps=fps,
+        transcription_command=transcription_command or os.getenv("REELER_TRANSCRIPTION_COMMAND"),
+    )
+    qa["audio_sync_gate"] = qa["audio_sync"]["audio_sync_gate"]
+    qa["audio_timing_sync_gate"] = qa["audio_sync"]["timing_sync_gate"]
+    qa["audio_content_sync_gate"] = qa["audio_sync"]["content_sync_gate"]
     (out/"qa_report.json").write_text(json.dumps(qa,indent=2))
     return qa
 
-def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None, probe=True, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, script=None, shotlist=None, storyboard=None, style_pack=None):
+def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None, probe=True, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, script=None, shotlist=None, storyboard=None, style_pack=None, transcription_command=None):
     out=Path(out)
     if out.exists(): raise FileExistsError(f"Output exists: {out}")
     project=out/"project"; project.mkdir(parents=True)
@@ -363,6 +398,8 @@ def build_reel(prompt: str, out: Path, profile="preview", blender="blender", dev
     (project/"production.json").write_text(json.dumps(production,indent=2))
     script["_planner"]=planner
     (project/"script.json").write_text(json.dumps(script,indent=2))
+    rendered=rendered_script(script,shotlist=shotlist,fps=production["fps"])
+    rendered["_warnings"]=list(script.get("_warnings",[]))
     render_dir=out/"render"
     execute(project, render_dir, blender=blender, device=device, ffmpeg=ffmpeg_bin)
     safe_area=None
@@ -391,7 +428,7 @@ def build_reel(prompt: str, out: Path, profile="preview", blender="blender", dev
     for p in parts: p.unlink(missing_ok=True)
     list_path.unlink(missing_ok=True)
     audio_manifest=audio_tools.build_audio(
-        script, out/"audio", ffmpeg=ffmpeg, voiceover=voiceover, music=music,
+        rendered, out/"audio", ffmpeg=ffmpeg, voiceover=voiceover, music=music,
         tts_provider=tts_provider, tts_model=tts_model, tts_base_url=tts_base_url,
         tts_voice=tts_voice, tts_command=tts_command, music_gain=music_gain)
     if audio_manifest:
@@ -399,9 +436,9 @@ def build_reel(prompt: str, out: Path, profile="preview", blender="blender", dev
         muxed=out/"production.audio.mp4"
         audio_tools.mux(master, audio_manifest["mix"], muxed, ffmpeg=ffmpeg)
         muxed.replace(master)
-    write_srt(script, out/"captions.srt")
+    write_srt(rendered, out/"captions.srt")
     burn_captions(master, out/"captions.srt", out/"production.captioned.mp4", ffmpeg=ffmpeg)
-    qa=qa_report(out, script, profile, safe_area=safe_area)
+    qa=qa_report(out, rendered, profile, safe_area=safe_area, transcription_command=transcription_command, fps=production["fps"])
     return {"out":str(out), "script":script, "qa":qa, "master":str(master)}
 
 def main():
@@ -428,9 +465,10 @@ def main():
     b.add_argument("--tts-base-url", default=None, help="TTS provider base URL")
     b.add_argument("--tts-voice", default=None, help="TTS voice name")
     b.add_argument("--tts-command", default=None, help="Command TTS template with {text} and {output}")
+    b.add_argument("--transcription-command", default=None, help="Trusted transcription argv template with {input} and {output}; checks lexical content sync")
     args=ap.parse_args()
     if args.cmd=="build":
-        result=build_reel(args.prompt, Path(args.output), profile=args.profile, blender=args.blender, device=args.device, ffmpeg_bin=args.ffmpeg, max_seconds=args.max_seconds, provider_kind=args.provider, model=args.model, base_url=args.base_url, probe=not args.no_probe, voiceover=args.voiceover, music=args.music, tts_provider=args.tts_provider, tts_model=args.tts_model, tts_base_url=args.tts_base_url, tts_voice=args.tts_voice, tts_command=args.tts_command, music_gain=args.music_gain)
+        result=build_reel(args.prompt, Path(args.output), profile=args.profile, blender=args.blender, device=args.device, ffmpeg_bin=args.ffmpeg, max_seconds=args.max_seconds, provider_kind=args.provider, model=args.model, base_url=args.base_url, probe=not args.no_probe, voiceover=args.voiceover, music=args.music, tts_provider=args.tts_provider, tts_model=args.tts_model, tts_base_url=args.tts_base_url, tts_voice=args.tts_voice, tts_command=args.tts_command, music_gain=args.music_gain,transcription_command=args.transcription_command)
         print(json.dumps(result["qa"], indent=2))
 
 if __name__=="__main__":
