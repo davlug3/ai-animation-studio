@@ -60,6 +60,8 @@ python3 -m studio.pipeline assisted package output/assisted/demo output/assisted
 python3 -m studio.pipeline assisted verify output/assisted-packages/demo --require-release
 ```
 
+The `/assisted` browser page now includes **Rights + disclosure** controls for AI disclosure, disclosure text, voice consent, music license, image/video rights, attribution, and third-party `Name | License | Source` entries. Saving rights records facts only; release approval remains a separate explicit human decision.
+
 ## Output contracts
 
 - **shotlist**: JSON object with `shots[]`; each shot needs stable `id` (or `shot_number`) plus prompt/camera/action/timing fields. Import is strict.

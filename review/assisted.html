@@ -79,6 +79,21 @@ textarea,input[type=text],input[type=url]{width:min(100%,42rem)}textarea{width:1
   <div id="reviewLink"></div>
 </section>
 
+<section aria-label="Rights and disclosure">
+  <h2>Rights + disclosure</h2>
+  <p class="meta">Record facts, not approval. Saving rights does not approve release; the release gate still requires explicit human approvals and a named reviewer.</p>
+  <div class="grid">
+    <label>AI disclosure<select id="rightsDisclosure"><option value="">Not declared</option><option value="true">Yes — AI-generated / AI-assisted</option><option value="false">No — no AI-generated media</option></select></label>
+    <label>Voice consent<select id="rightsVoiceConsent"><option value="pending">Pending</option><option value="approved">Approved</option><option value="script-provided">Script provided</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select></label>
+    <label>Music license<select id="rightsMusicLicense"><option value="pending">Pending</option><option value="original">Original</option><option value="licensed">Licensed</option><option value="public-domain">Public domain</option><option value="generated-provider-terms">Generated + provider terms</option><option value="approved">Approved</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select></label>
+    <label>Image / video rights<select id="rightsImageRights"><option value="pending">Pending</option><option value="original">Original</option><option value="licensed">Licensed</option><option value="public-domain">Public domain</option><option value="generated-provider-terms">Generated + provider terms</option><option value="approved">Approved</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select></label>
+  </div>
+  <label>Disclosure text<textarea id="rightsDisclosureText" placeholder="Required when AI disclosure is true; e.g. Contains AI-generated media."></textarea></label>
+  <label>Attribution (one per line)<textarea id="rightsAttribution" placeholder="Creator or source to credit"></textarea></label>
+  <label>Third-party sources (Name | License | Source, one per line)<textarea id="rightsThirdParty" placeholder="Track name | licensed | License URL&#10;Archive photo | public-domain | Source URL"></textarea></label>
+  <div class="row"><button id="saveRights">Save rights + disclosure</button><span id="rightsSummary" class="meta" aria-live="polite"></span></div>
+</section>
+
 <section aria-label="Approvals">
   <h2>Approvals + evaluation</h2><p class="meta">Only check what you actually verified. Explicit approval doesn’t replace evidence. Revision resets relevant approvals. Rights release requires a named reviewer and declared AI disclosure.</p>
   <div class="row"><label>Reviewer <input id="reviewer" type="text" placeholder="Human reviewer name"></label><label>Approval note <input id="approvalNote" type="text" placeholder="What was checked?"></label></div>

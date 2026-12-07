@@ -1,4 +1,5 @@
 import json
+import re
 import tempfile
 import threading
 import unittest
@@ -22,6 +23,18 @@ class AssistedWebTests(unittest.TestCase):
                 self.assertEqual(doc["id"],name);self.assertEqual(doc["session"]["mode"],"assisted-ai");self.assertFalse(doc["session"]["blender_used"]);self.assertFalse(doc["evaluation"]["ready_to_publish"])
                 for invalid in ("../x","x/y","","x.y","x y"):
                     with self.assertRaises(ValueError):assisted_path(invalid)
+
+    def test_ui_rights_controls_are_wired(self):
+        root=Path(__file__).resolve().parents[1]
+        html=(root/"review/assisted.html").read_text()
+        js=(root/"review/assisted.js").read_text()
+        ids=set(re.findall(r'\bid="([^"]+)"',html))
+        refs=set(re.findall(r'\$\("([^"]+)"\)',js))
+        self.assertEqual(sorted(refs-ids),[])
+        for field in ("rightsDisclosure","rightsDisclosureText","rightsVoiceConsent","rightsMusicLicense","rightsImageRights","rightsAttribution","rightsThirdParty","rightsSummary","saveRights"):
+            self.assertIn(field,ids)
+        self.assertIn("/api/assisted/rights",js)
+        self.assertIn("saveRights",js)
 
     def test_http_interview_stage_output_and_package_routes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -48,8 +61,11 @@ class AssistedWebTests(unittest.TestCase):
                     self.assertEqual(status,200);self.assertEqual(questions_payload["stage"],"intent")
                     status,next_payload=call("/api/assisted/next?id="+name)
                     self.assertEqual(status,200);self.assertEqual(next_payload["action"],"answer_questions")
-                    status,rights_payload=call("/api/assisted/rights",{"id":name,"ai_disclosure":False})
-                    self.assertEqual(status,200);self.assertEqual(rights_payload["rights"]["ai_disclosure"],False)
+                    status,rights_payload=call("/api/assisted/rights",{"id":name,"ai_disclosure":True,"disclosure_text":"Contains AI-generated media.","voice_consent":"approved","music_license":"not-required","image_video_rights":"original","attribution":["Fixture creator"],"third_party":[{"name":"Fixture track","license":"licensed","source":"fixture license"}]})
+                    self.assertEqual(status,200);self.assertEqual(rights_payload["rights"]["ai_disclosure"],True)
+                    status,doc=call("/api/assisted/document?id="+name)
+                    self.assertEqual(doc["session"]["rights"]["voice_consent"],"approved")
+                    self.assertEqual(doc["session"]["rights"]["third_party"][0]["name"],"Fixture track")
                     status,result=call("/api/assisted/stage-output",{"id":name,"stage":"shotlist","payload":{"shots":[{"id":"shot_01","title":"Hook","prompt":"blue card"}]},"source":"fixture","rights":"original","consent":"not-required"})
                     self.assertEqual(status,200);self.assertEqual(result["shots"][0]["id"],"shot_01")
                     status,shots=call("/api/assisted/shots?id="+name)
