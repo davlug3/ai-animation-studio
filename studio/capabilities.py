@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 CAPABILITIES = {
-    "physics.fluid":{"status":"supported","limitations":["Native Mantaflow; independent shot caches; gas requires OpenVDB-enabled Blender; native verification pending"]},
+    "physics.fluid":{"status":"supported","support_level":"experimental","native_verification":"unverified","limitations":["Native Mantaflow; independent shot caches; gas requires OpenVDB-enabled Blender; native bake+render verification pending on the current runtime; do not present as production-verified"]},
     "physics.soft_body":{"status":"supported","limitations":["Explicit surface mesh spring model; no volumetric FEM or guaranteed volume conservation"]},
     "physics.force_fields":{"status":"supported","limitations":["Native wind and turbulence; constant field settings; cloth interaction; not CFD"]},
     "physics.cloth":{"status":"supported","limitations":["Explicit mesh topology; static colliders; vertex-index pinning; independent shot simulation"]},
@@ -24,7 +24,7 @@ CAPABILITIES = {
     "camera.perspective": {"status":"supported"},
     "animation.transforms": {"status":"supported"},
     "animation.rig_clips": {"status":"supported"},
-    "render.cycles": {"status":"supported","devices":["CPU","CUDA","OPTIX"]},
+    "render.cycles": {"status":"supported","devices":["CPU"],"limitations":["GPU devices (CUDA/OPTIX/HIP/METAL/ONEAPI) only after studio.probe enumerates them on the host; no silent fallback"]},
     "materials.procedural_surfaces": {"status":"supported","values":['wood', 'fabric', 'plaster', 'glass', 'stone', 'marble', 'concrete', 'brick', 'tile', 'leather', 'rubber', 'brushed_metal', 'paint', 'ceramic', 'water', 'skin', 'wax', 'plastic', 'emissive']},
     "materials.pbr_textures": {"status":"supported","maps":["base_color","roughness","metallic","normal","height"],"limitations":["UV maps required","Height uses bump, not geometric displacement"]},
     "environment.hdri":{"status":"supported","limitations":["Packed equirectangular environment image"]},

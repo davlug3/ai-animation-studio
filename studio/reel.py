@@ -7,6 +7,7 @@ from .director import execute
 from .providers import create_provider, ProviderError
 from .blender_runtime import command
 from . import audio as audio_tools
+from . import release as release_manifest
 
 PROFILES = {
     "draft": {"resolution":[360,640], "fps":24, "samples":16, "denoise":True},
@@ -323,7 +324,7 @@ def probe_safe_area(render_dir: Path, production: dict, blender="blender", safe_
     return {"method":"projected mesh bounds via Blender camera (measured)","safe_area":safe,"shots":shots,"violations":violations}
 
 
-def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = None, transcription_command: str | None = None, fps: int = 24) -> dict:
+def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = None, transcription_command: str | None = None, fps: int = 24, release: dict | None = None) -> dict:
     run_path=out/"render"/"run.json"
     run=json.loads(run_path.read_text()) if run_path.exists() else {}
     master=out/"production.mp4"
@@ -363,6 +364,12 @@ def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = No
         "ready_to_publish": False,
         "notes":["Audio gate requires a mixed voiceover, TTS or music track.","Visual review required.","Nonfiction claims are unverified by default.","Text length check is a heuristic; safe_area is measured from native scene geometry."]
     }
+    if release is not None:
+        release_report = release_manifest.evaluate_release(release)
+        qa["release"] = release_report
+        qa["release_gate"] = release_report["release_gate"]
+        qa["release_blockers"] = [item["message"] for item in release_report["blockers"]]
+        qa["ready_to_publish"] = bool(release_report["release_gate"] == "pass" and render_ok and audio_present)
     rendered_duration = float(script.get("total_seconds", 0.0) or 0.0)
     qa["audio_sync"] = audio_sync_report(
         out, script, rendered_duration=rendered_duration, fps=fps,
@@ -374,7 +381,7 @@ def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = No
     (out/"qa_report.json").write_text(json.dumps(qa,indent=2))
     return qa
 
-def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None, probe=True, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, script=None, shotlist=None, storyboard=None, style_pack=None, transcription_command=None):
+def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None, probe=True, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, script=None, shotlist=None, storyboard=None, style_pack=None, transcription_command=None, voice_license="pending", voice_consent="pending", music_license="pending", music_consent="pending", ai_disclosure=None, disclosure_text="", reviewer="", approve_rights=False, approve_voice_consent=False, approve_music=False, third_party=None, fonts=None):
     out=Path(out)
     if out.exists(): raise FileExistsError(f"Output exists: {out}")
     project=out/"project"; project.mkdir(parents=True)
@@ -438,7 +445,40 @@ def build_reel(prompt: str, out: Path, profile="preview", blender="blender", dev
         muxed.replace(master)
     write_srt(rendered, out/"captions.srt")
     burn_captions(master, out/"captions.srt", out/"production.captioned.mp4", ffmpeg=ffmpeg)
-    qa=qa_report(out, rendered, profile, safe_area=safe_area, transcription_command=transcription_command, fps=production["fps"])
+    audio_entries=[]
+    for index, source in enumerate((audio_manifest or {}).get("sources", [])):
+        kind=str(source.get("kind", "audio"))
+        is_voice = kind in ("voiceover", "tts")
+        audio_entries.append({
+            "id": f"{kind}-{index+1}",
+            "kind": kind,
+            "license": voice_license if is_voice else music_license,
+            "consent": voice_consent if is_voice else music_consent,
+            "source": Path(source.get("path", "")).name,
+        })
+    release = release_manifest.new_release(
+        prompt,
+        assets=[{"id": a.get("id"), "kind": a.get("kind"), "license": a.get("license", "pending"),
+                 "source": "procedural scene definition"} for a in assets.get("assets", [])],
+        audio=audio_entries,
+        fonts=fonts or ([{"name": "Droid Sans", "license": "unknown",
+                          "source": "/system/fonts/DroidSans.ttf"}] if (out/"production.captioned.mp4").exists() else []),
+        third_party=third_party or [],
+        ai_disclosure=ai_disclosure,
+        disclosure_text=disclosure_text,
+        reviewer=reviewer,
+        rights_approval="approved" if approve_rights else "pending",
+        voice_consent_approval="approved" if approve_voice_consent else "pending",
+        music_approval="approved" if approve_music else "pending",
+        notes=["Generated by Reeler; rights and consent are user-declared."],
+    )
+    release_manifest.record_outputs(
+        release,
+        [path for path in (master, out/"production.captioned.mp4", out/"captions.srt") if Path(path).exists()],
+        root=out,
+    )
+    release_manifest.write_release(out/"release.json", release)
+    qa=qa_report(out, rendered, profile, safe_area=safe_area, transcription_command=transcription_command, fps=production["fps"], release=release)
     return {"out":str(out), "script":script, "qa":qa, "master":str(master)}
 
 def main():
@@ -466,9 +506,21 @@ def main():
     b.add_argument("--tts-voice", default=None, help="TTS voice name")
     b.add_argument("--tts-command", default=None, help="Command TTS template with {text} and {output}")
     b.add_argument("--transcription-command", default=None, help="Trusted transcription argv template with {input} and {output}; checks lexical content sync")
+    b.add_argument("--voice-license", default="pending", help="voiceover/TTS license (original|licensed|public-domain|cc0|generated-provider-terms|not-required)")
+    b.add_argument("--voice-consent", default="pending", help="speaker/voice consent (script-provided|approved|not-required)")
+    b.add_argument("--music-license", default="pending", help="music license (original|licensed|public-domain|cc0|not-required)")
+    b.add_argument("--music-consent", default="pending", help="music consent (approved|not-required)")
+    b.add_argument("--ai-disclosure", choices=["true", "false", "unset"], default="unset", help="Declare AI-generated or AI-assisted content")
+    b.add_argument("--disclosure-text", default="", help="Disclosure wording when --ai-disclosure true")
+    b.add_argument("--reviewer", default="", help="Human reviewer name approving rights")
+    b.add_argument("--approve-rights", action="store_true", help="Record explicit human rights approval")
+    b.add_argument("--approve-voice-consent", action="store_true", help="Record explicit voice consent approval")
+    b.add_argument("--approve-music", action="store_true", help="Record explicit music rights approval")
+    b.add_argument("--third-party-json", type=Path, default=None, help="JSON list of third-party assets with name/license/source")
     args=ap.parse_args()
     if args.cmd=="build":
-        result=build_reel(args.prompt, Path(args.output), profile=args.profile, blender=args.blender, device=args.device, ffmpeg_bin=args.ffmpeg, max_seconds=args.max_seconds, provider_kind=args.provider, model=args.model, base_url=args.base_url, probe=not args.no_probe, voiceover=args.voiceover, music=args.music, tts_provider=args.tts_provider, tts_model=args.tts_model, tts_base_url=args.tts_base_url, tts_voice=args.tts_voice, tts_command=args.tts_command, music_gain=args.music_gain,transcription_command=args.transcription_command)
+        third_party=json.loads(args.third_party_json.read_text()) if args.third_party_json else []
+        result=build_reel(args.prompt, Path(args.output), profile=args.profile, blender=args.blender, device=args.device, ffmpeg_bin=args.ffmpeg, max_seconds=args.max_seconds, provider_kind=args.provider, model=args.model, base_url=args.base_url, probe=not args.no_probe, voiceover=args.voiceover, music=args.music, tts_provider=args.tts_provider, tts_model=args.tts_model, tts_base_url=args.tts_base_url, tts_voice=args.tts_voice, tts_command=args.tts_command, music_gain=args.music_gain,transcription_command=args.transcription_command, voice_license=args.voice_license, voice_consent=args.voice_consent, music_license=args.music_license, music_consent=args.music_consent, ai_disclosure=None if args.ai_disclosure=="unset" else args.ai_disclosure=="true", disclosure_text=args.disclosure_text, reviewer=args.reviewer, approve_rights=args.approve_rights, approve_voice_consent=args.approve_voice_consent, approve_music=args.approve_music, third_party=third_party)
         print(json.dumps(result["qa"], indent=2))
 
 if __name__=="__main__":

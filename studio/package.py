@@ -11,6 +11,8 @@ import sys
 import uuid
 from pathlib import Path
 
+from . import release as release_manifest
+
 SECRET_KEYS = {
     "api_key",
     "api_secret",
@@ -142,7 +144,7 @@ def _contains_secret_or_machine_path(value, home: str, cwd: str) -> str | None:
     return scan(value)
 
 
-def package_project(project_path: Path, dest: Path) -> Path:
+def package_project(project_path: Path, dest: Path, require_release: bool = False) -> Path:
     """Create a fresh portable bundle; never overwrite an existing output."""
     project_path = Path(project_path).resolve()
     dest = Path(dest).absolute()
@@ -185,6 +187,7 @@ def package_project(project_path: Path, dest: Path) -> Path:
             "captions.srt",
             "qa_report.json",
             "audio_manifest.json",
+            "release.json",
         ):
             source = root / name
             if source.is_file():
@@ -198,7 +201,16 @@ def package_project(project_path: Path, dest: Path) -> Path:
             shutil.copyfile(license_file, licenses / "reeler-license.txt")
         rights = project.get("rights", {}) if isinstance(project, dict) else {}
         third_party = rights.get("third_party", []) if isinstance(rights, dict) else []
-        (licenses / "assets.json").write_text(json.dumps(sanitize(third_party, home, cwd, [str(root)]), indent=2) + "\n")
+        licensed_assets = list(third_party)
+        release_path = root / "release.json"
+        if release_path.is_file():
+            try:
+                release_data = json.loads(release_path.read_text())
+            except ValueError:
+                release_data = {}
+            licensed_assets.extend(release_data.get("third_party") or [])
+            licensed_assets.extend(release_data.get("assets") or [])
+        (licenses / "assets.json").write_text(json.dumps(sanitize(licensed_assets, home, cwd, [str(root)]), indent=2) + "\n")
 
         _sanitize_json_tree(temporary, root, home, cwd)
 
@@ -268,7 +280,7 @@ intentionally excluded.
         (temporary / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
 
         # Verify checksums, exclusions and JSON safety before exposing output.
-        verify_package(temporary)
+        verify_package(temporary, require_release=require_release)
         if dest.exists():
             raise FileExistsError(f"Output exists: {dest}")
         temporary.replace(dest)
@@ -286,7 +298,7 @@ def _version(argv: list[str]) -> str:
         return ""
 
 
-def verify_package(bundle: Path) -> dict:
+def verify_package(bundle: Path, require_release: bool = False) -> dict:
     """Verify checksums, safe paths, and obvious credential/machine-path leaks."""
     bundle = Path(bundle).resolve()
     manifest = json.loads((bundle / "manifest.json").read_text())
@@ -310,6 +322,30 @@ def verify_package(bundle: Path) -> dict:
             raise ValueError("Checksum mismatch: " + relative)
         checked += 1
 
+    release_state = {"release_gate": "missing", "blockers": [
+        {"code": "missing", "message": "No release.json manifest in package"}]}
+    release_file = bundle / "release.json"
+    if release_file.is_file():
+        try:
+            release_data = json.loads(release_file.read_text())
+        except ValueError as exc:
+            release_data = None
+            release_state = {"release_gate": "fail", "blockers": [
+                {"code": "invalid", "message": f"Invalid release.json: {exc}"}]}
+        if release_data is not None:
+            release_state = release_manifest.evaluate_release(release_data)
+            for entry in release_data.get("outputs") or []:
+                relative = entry.get("path")
+                digest = entry.get("sha256")
+                if not isinstance(relative, str) or not digest:
+                    continue
+                output = bundle / relative
+                if output.is_file() and release_manifest.sha256(output) != digest:
+                    raise ValueError("Release output checksum mismatch: " + relative)
+    if require_release and release_state.get("release_gate") != "pass":
+        messages = "; ".join(item.get("message", "?") for item in release_state.get("blockers", []))
+        raise ValueError("Package release gate failed: " + (messages or "no reason recorded"))
+
     for path in sorted(bundle.rglob("*.json")):
         data = json.loads(path.read_text(errors="replace"))
         problem = _contains_secret_or_machine_path(data, home, cwd)
@@ -326,4 +362,6 @@ def verify_package(bundle: Path) -> dict:
             data = path.read_text(errors="replace")
             problem = _contains_secret_or_machine_path(data, home, cwd)
             if problem: raise ValueError(f"Package contains {problem}: {path.relative_to(bundle)}")
-    return {"ok": True, "checked": checked}
+    return {"ok": True, "checked": checked,
+            "release_gate": release_state.get("release_gate", "missing"),
+            "release_blockers": [item.get("message") for item in release_state.get("blockers", [])]}

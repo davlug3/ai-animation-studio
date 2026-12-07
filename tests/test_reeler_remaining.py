@@ -253,7 +253,9 @@ class VideoProviderTests(unittest.TestCase):
 
     def test_google_flow_stays_manual_and_is_not_google_veo(self):
         from studio.video_providers import FlowProvider
-        result = FlowProvider().generate_clip("test", Path("/tmp/opencode/flow.mp4"))
+        with tempfile.TemporaryDirectory() as tmp:
+            result = FlowProvider().generate_clip("test", Path(tmp) / "flow.mp4")
+            self.assertTrue((Path(tmp) / "flow.provider.json").is_file())
         self.assertEqual(result["provider"], "google-flow")
         self.assertEqual(result["mode"], "manual")
 

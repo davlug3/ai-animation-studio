@@ -221,6 +221,8 @@ def critique_project(project: dict, qa: dict | None = None) -> dict:
         issues.append(f"text: {warning}")
     for issue in (qa.get("audio_sync") or {}).get("issues", []):
         issues.append(f"audio sync: {issue}")
+    for blocker in qa.get("release_blockers", []):
+        issues.append(f"release: {blocker}")
     if qa.get("audio") == "missing":
         issues.append("audio: missing")
     return {"issues": issues, "ready_to_publish": qa.get("ready_to_publish", False)}
@@ -466,7 +468,13 @@ def run_stage(project_path, stage: str, out=None, **kwargs) -> dict:
             blender=kwargs.get("blender","blender"), device=kwargs.get("device","CPU"), ffmpeg=kwargs.get("ffmpeg","ffmpeg"),
             max_seconds=kwargs.get("max_seconds",30.0), voiceover=kwargs.get("voiceover"), music=kwargs.get("music"),
             music_gain=kwargs.get("music_gain",0.12), probe=kwargs.get("probe",True), video_provider=video_provider,
-            transcription_command=kwargs.get("transcription_command"))
+            transcription_command=kwargs.get("transcription_command"),
+            voice_license=kwargs.get("voice_license","pending"), voice_consent=kwargs.get("voice_consent","pending"),
+            music_license=kwargs.get("music_license","pending"), music_consent=kwargs.get("music_consent","pending"),
+            ai_disclosure=kwargs.get("ai_disclosure"), disclosure_text=kwargs.get("disclosure_text",""),
+            reviewer=kwargs.get("reviewer",""), approve_rights=kwargs.get("approve_rights",False),
+            approve_voice_consent=kwargs.get("approve_voice_consent",False),
+            approve_music=kwargs.get("approve_music",False), third_party=kwargs.get("third_party"))
         return {"stage":stage,"result":result}
     elif stage=="render-shot":
         shot=kwargs.get("shot") or kwargs.get("shot_id") or "p1"
@@ -584,7 +592,7 @@ def write_project(project: dict, path: Path) -> Path:
     return path
 
 
-def build_from_project(project: dict, out: Path, profile: str = "draft", blender: str = "blender", device: str = "CPU", ffmpeg: str = "ffmpeg", max_seconds: float = 30.0, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, probe: bool = True, video_provider=None, transcription_command=None) -> dict:
+def build_from_project(project: dict, out: Path, profile: str = "draft", blender: str = "blender", device: str = "CPU", ffmpeg: str = "ffmpeg", max_seconds: float = 30.0, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, probe: bool = True, video_provider=None, transcription_command=None, voice_license="pending", voice_consent="pending", music_license="pending", music_consent="pending", ai_disclosure=None, disclosure_text="", reviewer="", approve_rights=False, approve_voice_consent=False, approve_music=False, third_party=None) -> dict:
     out = Path(out)
     audio_plan = project.get("audio_plan", {})
     if voiceover is None:
@@ -605,8 +613,16 @@ def build_from_project(project: dict, out: Path, profile: str = "draft", blender
         music_gain=music_gain, script=project["script"],
         shotlist=project.get("shotlist"), storyboard=project.get("storyboard"),
         style_pack=STYLE_PACKS.get(project.get("style_pack",""), project.get("style")),
-        transcription_command=transcription_command)
+        transcription_command=transcription_command,
+        voice_license=voice_license, voice_consent=voice_consent,
+        music_license=music_license, music_consent=music_consent,
+        ai_disclosure=ai_disclosure, disclosure_text=disclosure_text,
+        reviewer=reviewer, approve_rights=approve_rights,
+        approve_voice_consent=approve_voice_consent, approve_music=approve_music,
+        third_party=third_party)
     project["qa"].update(result["qa"])
+    release_file = out / "release.json"
+    project["release"] = json.loads(release_file.read_text()) if release_file.is_file() else project.get("release")
     project["qa"]["critique"] = critique_project(project, result["qa"])
     write_project(project, out / "project.json")
     return result
@@ -650,6 +666,17 @@ def main():
     build.add_argument("--transcription-command", help="Trusted transcription argv template; placeholders {input} {output}; checks lexical audio content sync")
     build.add_argument("--video-provider", choices=["manual", "flow", "google-flow", "runway", "runway-api", "google-veo"])
     build.add_argument("--no-probe", action="store_true")
+    build.add_argument("--voice-license", default="pending")
+    build.add_argument("--voice-consent", default="pending")
+    build.add_argument("--music-license", default="pending")
+    build.add_argument("--music-consent", default="pending")
+    build.add_argument("--ai-disclosure", choices=["true", "false", "unset"], default="unset")
+    build.add_argument("--disclosure-text", default="")
+    build.add_argument("--reviewer", default="")
+    build.add_argument("--approve-rights", action="store_true")
+    build.add_argument("--approve-voice-consent", action="store_true")
+    build.add_argument("--approve-music", action="store_true")
+    build.add_argument("--third-party-json", type=Path)
     mockup = sub.add_parser("mockup", help="Create per-shot visual mockups")
     mockup.add_argument("--project", type=Path, required=True)
     mockup.add_argument("--output", type=Path)
@@ -723,6 +750,17 @@ def main():
     stage.add_argument("--visual", action="store_true")
     stage.add_argument("--ai-command", help="Trusted per-shot mockup CLI command; placeholders {input} {output} {prompt}")
     stage.add_argument("--no-probe", action="store_true")
+    stage.add_argument("--voice-license", default="pending")
+    stage.add_argument("--voice-consent", default="pending")
+    stage.add_argument("--music-license", default="pending")
+    stage.add_argument("--music-consent", default="pending")
+    stage.add_argument("--ai-disclosure", choices=["true", "false", "unset"], default="unset")
+    stage.add_argument("--disclosure-text", default="")
+    stage.add_argument("--reviewer", default="")
+    stage.add_argument("--approve-rights", action="store_true")
+    stage.add_argument("--approve-voice-consent", action="store_true")
+    stage.add_argument("--approve-music", action="store_true")
+    stage.add_argument("--third-party-json", type=Path)
     critique = sub.add_parser("critique", help="Report gate and QA issues")
     critique.add_argument("--project", type=Path, required=True)
     improve_rendered = sub.add_parser("improve-rendered", help="Render bounded safe-area improvements to fresh outputs")
@@ -747,8 +785,10 @@ def main():
     package = sub.add_parser("package", help="Create portable Reeler package")
     package.add_argument("--project", type=Path, required=True)
     package.add_argument("--dest", type=Path, required=True)
+    package.add_argument("--require-release", action="store_true", help="Refuse to package when the rights release gate fails")
     verify_package_parser = sub.add_parser("verify-package", help="Verify portable package checksums")
     verify_package_parser.add_argument("--bundle", type=Path, required=True)
+    verify_package_parser.add_argument("--require-release", action="store_true", help="Fail when the rights release gate fails")
     imp = sub.add_parser("import", help="Import portable project bundle")
     imp.add_argument("--bundle", type=Path, required=True)
     creative = sub.add_parser("creative", help="Render an agent-authored full Blender scene without title-card constraints")
@@ -863,6 +903,13 @@ def main():
             "music_gain":args.music_gain,"probe":not args.no_probe,"research_web":args.research,
             "research":args.research,"rights":args.rights,"visual":args.visual,"shot":args.shot,
             "ai_command":args.ai_command,"transcription_command":args.transcription_command,
+            "voice_license":args.voice_license,"voice_consent":args.voice_consent,
+            "music_license":args.music_license,"music_consent":args.music_consent,
+            "ai_disclosure":None if args.ai_disclosure=="unset" else args.ai_disclosure=="true",
+            "disclosure_text":args.disclosure_text,"reviewer":args.reviewer,
+            "approve_rights":args.approve_rights,"approve_voice_consent":args.approve_voice_consent,
+            "approve_music":args.approve_music,
+            "third_party":json.loads(args.third_party_json.read_text()) if args.third_party_json else [],
         }
         if args.from_stage or args.to_stage:
             order=["research","script","storyboard","shotlist","audio","mockups","render"]
@@ -893,10 +940,10 @@ def main():
         print(export_project(project, args.dest))
     elif args.cmd == "package":
         from .package import package_project
-        print(package_project(args.project,args.dest))
+        print(package_project(args.project,args.dest,require_release=args.require_release))
     elif args.cmd == "verify-package":
         from .package import verify_package
-        print(json.dumps(verify_package(args.bundle),indent=2))
+        print(json.dumps(verify_package(args.bundle,require_release=args.require_release),indent=2))
     elif args.cmd == "import":
         print(json.dumps(import_project(args.bundle), indent=2))
     elif args.cmd == "creative":
@@ -940,7 +987,8 @@ def main():
         print(json.dumps(result,indent=2,ensure_ascii=False))
     elif args.cmd == "build":
         project = plan_project(args.prompt, args.max_seconds, args.style, provider, research_web=args.research)
-        result = build_from_project(project, args.output, args.profile, args.blender, args.device, args.ffmpeg, args.max_seconds, args.voiceover, args.music, args.tts_provider, args.tts_model, args.tts_base_url, args.tts_voice, args.tts_command, args.music_gain, not args.no_probe, video_provider=args.video_provider, transcription_command=args.transcription_command)
+        third_party = json.loads(args.third_party_json.read_text()) if args.third_party_json else []
+        result = build_from_project(project, args.output, args.profile, args.blender, args.device, args.ffmpeg, args.max_seconds, args.voiceover, args.music, args.tts_provider, args.tts_model, args.tts_base_url, args.tts_voice, args.tts_command, args.music_gain, not args.no_probe, video_provider=args.video_provider, transcription_command=args.transcription_command, voice_license=args.voice_license, voice_consent=args.voice_consent, music_license=args.music_license, music_consent=args.music_consent, ai_disclosure=None if args.ai_disclosure == "unset" else args.ai_disclosure == "true", disclosure_text=args.disclosure_text, reviewer=args.reviewer, approve_rights=args.approve_rights, approve_voice_consent=args.approve_voice_consent, approve_music=args.approve_music, third_party=third_party)
         print(json.dumps(result["qa"], indent=2))
 
 
