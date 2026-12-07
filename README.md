@@ -1,16 +1,201 @@
-# AI Animation Studio
+# Reeler
 
-Local-first, provider-independent AI-assisted Blender production framework.
+Local-first, provider-independent AI-assisted Blender production framework for viral reels, motion graphics and 3D animation.
 
-## Goal
+Reeler turns natural-language instructions into complete, visually coherent, editable Blender scenes: geometry, assets, materials, environments, lighting, cameras, animation, effects and rendering. AI plans and selects capabilities; the deterministic engine validates and executes specifications. The same engine is reused across unrelated scenes.
 
-Turn natural-language instructions into complete, visually coherent, editable Blender scenes: geometry, assets, materials, environments, lighting, cameras, animation, effects and rendering. AI plans and selects capabilities; the deterministic engine validates and executes specifications. Reuse the same engine across unrelated scenes.
+> The Python package and CLI are still named `studio` (`python -m studio`, `studio-pipeline`). Only the project name changed.
+
+## Vision
+
+- Complete assistance in creating videos: motion graphics, animations, short-form video, and generally 3D video.
+- Main use case: **viral reels made with AI that stand out from the crowd.** Also random videos, art and experimental motion graphics.
+- Generate a (mostly) **full video concept from a single prompt**, or produce chunks (a script, a storyboard, a shotlist, a draft) and assist working artists.
+- **Blender is the production tool**, used both for quick drafts and for full production.
+- **Provider-independent:** external AI providers (ChatGPT, Claude, Google Flow and others) should be usable at every step.
+- Runs as a **skill** inside AI agent software and as a **standalone framework**.
+- **Persistent context:** a project remembers its brief, decisions, style and conversation across sessions and across providers.
+- **Chatbox:** talk to the AI about a project from inside the app, and let it propose changes you approve.
+- **Full interfaces:** a full-fledged local web app (GUI) and a complete CLI, both thin clients over the same engine.
+
+## Status at a glance
 
 The current repository provides a JSON-driven builder and renderer with experimental animation and editing tools. Automatic prompt-to-production orchestration is not yet complete. External AI agents can author the existing specifications; no bundled AI provider is required for shell-only use.
 
+| Area | State |
+|------|-------|
+| JSON production spec v2: validate, build, render | Working |
+| Prompt-to-preview director pipeline (research plan, script, storyboard, shotlist, audio, QA report) | Working, draft quality |
+| Voiceover, TTS, music, audio mixing, captions (reel pipeline) | Implemented; phonemes and lip-sync are not |
+| Local providers: Ollama and OpenAI-compatible endpoints | Implemented, with deterministic fallback |
+| Rigid rigs, weighted humanoid meshes, motion sequencing, locomotion | Prototype |
+| Facial expressions, mocap retargeting, deform rigs, timeline edits | Prototype |
+| Browser review, parameter, timeline and viewport pages | Prototype |
+| Per-shot mockups and AI-enhanced mockup path | Planned |
+| Persistent project context (brief, decisions, history carried across sessions and providers) | Planned |
+| In-app chatbox for talking to AI about a project | Planned |
+| Full web app: dashboard, stage views, shot grid, timeline, viewport, approvals, job monitor | Planned (prototype pages exist) |
+| Unified CLI covering every pipeline stage, with machine-readable output | Planned (`validate`, `build`, `render` and `studio.pipeline` exist) |
+| ChatGPT, Claude and Google Flow adapters | Planned |
+| Packaged skills for ChatGPT, Claude and other agent hosts | Planned |
+| Automated render approval, content-fingerprint cache invalidation | Not implemented |
+
 See [ROADMAP.md](ROADMAP.md) for authoritative priorities and acceptance gates. [TODO.md](TODO.md) preserves specialist animation work and historical audits.
 
+## Three ways to drive it
+
+| Mode | How |
+|------|-----|
+| **Prompt-driven** | `studio.pipeline` plans and builds a draft from a plain-language prompt. |
+| **Chat-driven** | Iterate conversationally in a chatbox with persistent context (planned). |
+| **UI-driven** | Browser pages for review, parameter editing, keyframe timelines and geometry viewing (prototype); a full web app is planned. |
+| **Code-driven** | Author JSON productions and run `validate`, `build` and `render` from a shell or script; a unified CLI is planned. |
+
+All three operate on the same project files, so you can start from a prompt, tweak in the browser, and finish in code.
+
+## The pipeline
+
+```
+Prompt
+  |
+  v
+1. Research -> 2. Script -> 3. Storyboard -> 4. Shotlist
+                                                  |
+                                                  v
+                                           5. Mockup per shot (planned)
+                                                  |
+                                 +----------------+----------------+
+                                 v                                 v
+                    6a. AI-enhanced mockups (planned)    6b. Full Blender production
+                                 +----------------+----------------+
+                                                  v
+                                         7. Render / Download
+```
+
+1. **Research:** acts as researcher, proofreader and domain consultant; records a research plan and claim status.
+2. **Script:** grounded in researched facts, or invented facts only where fiction needs them.
+3. **Storyboard:** generated by AI, by Blender, or by any open-source CLI-compatible tool.
+4. **Shotlist:** framing, camera, motion, duration and assets per shot.
+5. **Mockup per shot:** a visual mockup for each shotlist entry.
+6. **Production:** either AI-enhanced mockups, or full Blender production.
+7. **Render / download.**
+
+Every stage can run on its own. Factual claims and third-party rights block publish until approved; visual approval remains manual.
+
+## Provider support
+
+Each step is designed to accept an external AI provider through a provider abstraction, so providers can be mixed per step.
+
+| Provider | Status |
+|----------|--------|
+| Ollama (any local model) | Implemented |
+| OpenAI-compatible endpoint (local base URL) | Implemented |
+| ChatGPT | Planned |
+| Claude | Planned |
+| Google Flow | Planned |
+
+Planning uses JSON-only output and falls back to deterministic heuristics if the provider fails. Providers without an API should be supported through manual hand-off (copy the prompt out, paste the result back).
+
+## Interfaces (planned)
+
+Today the pieces are scattered: `studio` for validate/build/render, `studio.pipeline` for prompt-to-preview, `studio.editor_server` for a handful of prototype pages, and many Blender scripts. The goal is two complete, consistent front ends over one engine.
+
+**One engine, many clients.** The web app, the CLI, the chatbox and external agents all talk to the same local engine API. Anything you can do in one you can do in the others, and all of them read and write the same project files. Everything stays local-first: the server binds loopback by default, and no account or cloud service is required.
+
+### Web app (GUI)
+
+A full local web application, growing out of the existing review, editor, timeline and viewport pages.
+
+* **Project dashboard:** list, create, open and duplicate projects; see stage status at a glance.
+* **Pipeline view:** one workspace per stage (research, script, storyboard, shotlist, mockups, production, render), each editable by hand or by AI, with stages re-runnable independently.
+* **Shot grid and shot detail:** thumbnails per shot, camera, timing and animation tracks, with draft re-render per shot.
+* **Timeline and viewport:** keyframe editing and an interactive 3D view of completed builds.
+* **Approvals queue:** one place for the gates that require a human: factual claims, third-party rights and visual approval.
+* **Job and render monitor:** live progress, logs, cancel and retry, device selection (CPU, CUDA, OPTIX).
+* **Asset and style library:** catalog browsing with licensing info, style packs, reusable characters and rigs.
+* **Context and chat panel:** view and edit persistent project context, and talk to the AI (see Chatbox below).
+* **Provider settings:** choose providers per step, test connections, set local model endpoints. Secrets are never written into project files.
+* **Open in Blender:** jump from any shot to its editable `.blend` file.
+
+Open decision: the front-end stack. The engine currently has no required Python packages, so the web app should be an optional layer that does not make the core depend on it.
+
+### CLI
+
+A single entry point covering the whole pipeline, usable by people, scripts and AI agents.
+
+```sh
+# Proposed commands (not final; existing commands are listed in Quick start)
+studio new "A short explainer about why the sky is blue"
+studio run --from research --to shotlist
+studio mockup --shot 3
+studio build --shot 3 --profile draft
+studio render --shot 3 --device CPU
+studio approve claims
+studio chat
+studio serve                      # launch the web app
+studio providers list|test
+studio context show|edit
+studio jobs list|logs|cancel
+studio export --format mp4
+```
+
+Intent:
+
+* **Every stage addressable:** run, resume or re-run any stage or shot, with `--from` and `--to` ranges.
+* **Machine-readable:** `--json` output, stable exit codes and a non-interactive mode, so agents and CI can drive it reliably.
+* **Interactive when wanted:** progress display, confirmations before destructive actions, shell completion.
+* **Same gates as the GUI:** claims, rights and visual approvals cannot be skipped by flags.
+* **Backward compatible:** `studio validate|build|render` and `studio.pipeline` keep working.
+
+## Context persistence (planned)
+
+Today each `plan` or `build` run starts from the prompt alone. The goal is for a project to carry its own memory, so you can close the session, switch providers, or hand the project to another agent and continue where you left off.
+
+Design intent:
+
+* **Lives in the project, not in a provider.** Context is plain files beside `project.json`, so it is local-first, diffable and Git-friendly. It never depends on a provider's own memory feature.
+* **What it holds:** the creative brief (goal, audience, platform, tone), style pack choices, approved and rejected decisions with reasons, research notes and claim status, rights and licensing notes, open questions, and a rolling summary of the conversation.
+* **Provider-independent assembly:** Reeler builds the context packet and injects it into whichever provider handles the step (Ollama, OpenAI-compatible, or later ChatGPT, Claude and Google Flow), including manual copy-paste hand-off.
+* **Two scopes:** per-project context, and an optional user-level scope for standing preferences such as favorite styles or pacing rules.
+* **Bounded size:** long histories are summarized, and large assets are referenced by path and ID rather than embedded.
+* **Staleness-aware:** context entries record which spec version they refer to, so the AI is told when a decision predates a scene change.
+* **Safe by default:** no API keys or secrets are stored, and the user can inspect, edit or delete any entry.
+
+Proposed layout (not final):
+
+```
+<project>/
+  project.json
+  context/
+    brief.md          creative brief and goals
+    decisions.jsonl   approvals, rejections, reasons, timestamps
+    summary.md        rolling summary for provider prompts
+    history/          chat transcripts per session
+```
+
+## Chatbox (planned)
+
+A chat interface for talking to the AI about a project, instead of only running one-shot commands.
+
+Design intent:
+
+* **Where:** a panel in the web app (served by the loopback-only local server), and a terminal equivalent in the CLI.
+* **Provider choice:** pick the provider per conversation, or per step. Manual hand-off is supported for providers without an API.
+* **Grounded in the project:** the chat receives the persistent context plus the current spec, and can refer to shots, objects, assets and bones by their stable IDs.
+* **Proposes, never silently applies:** AI replies that change the project arrive as spec patches. Each patch is run through the validator and shown as a diff, and only applied after you approve it.
+* **Can start work:** approved actions such as "re-render shot 2 as a draft" go through the same job API the editor already uses.
+* **Persistent:** conversations are saved to the project context, so a later session can resume them.
+* **Respects existing gates:** factual claims, third-party rights and visual approval still require manual approval; the chat cannot bypass them.
+
+The command-line and page interfaces are not final.
+
+## Use as a skill or as a framework
+
+- **As a skill:** `AGENTS.md` is guidance for automated agents. An agent can author the existing JSON specifications and call the CLI. Packaged skills per host are planned.
+- **As a standalone framework:** run everything locally from a shell. No API keys or paid services are needed.
+
 ## Quick start
+
 Install Python 3.11+ and Blender. No Python packages are required for source-tree use.
 
 For an installed app:
@@ -21,16 +206,19 @@ studio validate projects/demo/production.json
 studio-pipeline plan --prompt "A short explainer" --output project.json
 ```
 
+From the source tree:
+
 ```sh
 python -m studio validate projects/demo/production.json
 python -m studio build projects/demo/production.json --blender blender
 python -m studio render projects/demo/production.json --blender blender
 ```
-Use `--blender /path/to/blender` (Windows executable paths also supported on Windows). WSL users invoking Windows Blender need paths accessible to Windows and a native Windows Python invocation, or use native Linux Blender. `--device CPU`, `CUDA`, or `OPTIX` selects Cycles execution; unsupported GPU configurations fail rather than silently falling back. Each shot is a separate .blend file; existing rendered frames are retained. Use a fresh output directory after scene changes (automatic content fingerprint invalidation is not implemented).
 
-Demo: two shots of a geometric robot in a studio. It demonstrates reusable geometry, lighting, camera animation and headless rendering, not finished film-quality acting. Facial expressions, mocap retargeting, motion sequencing, deform rigs and timeline edits have prototype implementations. Voiceover, TTS, music and audio mixing are implemented for the reel pipeline; phonemes and lip-sync are not.
+Use `--blender /path/to/blender` (Windows executable paths are also supported on Windows). WSL users invoking Windows Blender need paths accessible to Windows and a native Windows Python invocation, or should use native Linux Blender. `--device CPU`, `CUDA` or `OPTIX` selects Cycles execution; unsupported GPU configurations fail rather than silently falling back. Each shot is a separate `.blend` file; existing rendered frames are retained. Use a fresh output directory after scene changes (automatic content fingerprint invalidation is not implemented).
 
-Colab is optional: open notebooks/production.ipynb, mount Drive if desired, install Blender, and invoke the same commands. Keep assets and outputs on persistent storage to survive session termination. Use Git for code and small specifications; do not commit large assets or renders.
+Demo: two shots of a geometric robot in a studio. It demonstrates reusable geometry, lighting, camera animation and headless rendering, not finished film-quality acting.
+
+Colab is optional: open `notebooks/production.ipynb`, mount Drive if desired, install Blender, and invoke the same commands. Keep assets and outputs on persistent storage to survive session termination. Use Git for code and small specifications; do not commit large assets or renders.
 
 ## Prompt-to-preview pipeline
 
@@ -51,13 +239,11 @@ The pipeline records:
 * Audio plan and rights metadata.
 * Style pack and anti-slop gates.
 
-Factual claims and third-party rights block publish until approved. Visual approval remains manual.
-
-For free or small local models, point `--provider ollama` at any local Ollama model, or use `--provider openai-compatible` with a local base URL. The pipeline uses JSON-only planning and falls back to deterministic heuristics if the provider fails.
+For free or small local models, point `--provider ollama` at any local Ollama model, or use `--provider openai-compatible` with a local base URL.
 
 ## Working without an AI agent
 
-Everything in this repo is runnable from a shell. `AGENTS.md` is guidance for automated agents, not a runtime dependency; no API keys or paid services are needed. The examples below use `python3` because this machine has no `python` alias — substitute `python` if your system provides it.
+Everything in this repo is runnable from a shell. The examples below use `python3`; substitute `python` if your system provides that alias and lacks `python3`.
 
 ### 1. Validate, build and render a production
 
@@ -137,10 +323,23 @@ blender -b output/facial-body/body.blend --python-exit-code 1 \
 
 To publish a new review version, add its paths to `output/review.json` and copy the updated `review/` files into `output/`. Never present media as ready until every referenced file exists and the server responds.
 
+## Repository layout
+
+```
+studio/            engine: validator, builder, renderer, pipeline, editor server
+studio/schemas/    JSON Schema Draft 2020-12 definitions
+studio/parameters/ tunable parameter definitions
+scripts/           Blender-side scripts: rigs, retargeting, audits, demo generators
+projects/          example productions (demo, schema-demo, rig-demo, ...)
+notebooks/         optional Colab notebook
+tests/             unit tests
+review/            review pages copied into output/
+output/            generated .blend files, frames, media (gitignored)
+```
+
 ## Production specification v2
 
-The original v1 demo is retained for compatibility. New productions should use
-`projects/schema-demo/production.json` and its sibling `assets.json` as a starting point.
+The original v1 demo is retained for compatibility. New productions should use `projects/schema-demo/production.json` and its sibling `assets.json` as a starting point.
 
 ```sh
 python -m studio validate projects/schema-demo/production.json
@@ -149,44 +348,21 @@ python -m studio render projects/schema-demo/production.json --output output/sch
 python -m unittest discover -s tests
 ```
 
-The JSON Schema Draft 2020-12 definitions live in `studio/schemas/`. The dependency-free
-runtime validator implements the subset used by these definitions, plus cross-reference,
-hierarchy and timing checks. It is not a general-purpose JSON Schema implementation.
+The JSON Schema Draft 2020-12 definitions live in `studio/schemas/`. The dependency-free runtime validator implements the subset used by these definitions, plus cross-reference, hierarchy and timing checks. It is not a general-purpose JSON Schema implementation.
 
-- Asset catalog: stable IDs, material definitions, licensing, procedural parts or a named
-  collection from a project-relative .blend file. Imported collections are instanced as
-  a whole; they are not yet internally rig-addressable.
+- Asset catalog: stable IDs, material definitions, licensing, procedural parts or a named collection from a project-relative .blend file. Imported collections are instanced as a whole; they are not yet internally rig-addressable.
 - Scene: reusable asset instances with independent transforms, area lights and world strength.
-- Shot: scene reference, duration in frames, camera focal length, camera keyframes and
-  object/part animation tracks. Each shot produces an editable Blender file.
-- Coordinates are Blender Z-up, metres, XYZ vectors; Euler rotations use degrees.
-  Primitive parts have unit dimensions before scale; their static scale describes mesh
-  dimensions, not pivot scale. Part positions and rotations are local to the parent pivot.
-  Animated part scale applies to the pivot and its descendants. Animation keys specify
-  absolute local values. Frames are 1-based.
-- Keep the catalog and referenced files beneath the production directory for portable
-  execution. Imported .blend files should be self-contained with packed textures.
-- Use a fresh output directory after changing production or asset content. Existing frame
-  cache invalidation is not automatic. Preview quality is intentionally low in the example.
-- Termux: install Blender in an Ubuntu PRoot container named `ubuntu`; the CLI
-  automatically uses it if native Blender is unavailable. Local desktops and Colab use
-  native Blender. The project does not depend on Colab.
+- Shot: scene reference, duration in frames, camera focal length, camera keyframes and object/part animation tracks. Each shot produces an editable Blender file.
+- Coordinates are Blender Z-up, metres, XYZ vectors; Euler rotations use degrees. Primitive parts have unit dimensions before scale; their static scale describes mesh dimensions, not pivot scale. Part positions and rotations are local to the parent pivot. Animated part scale applies to the pivot and its descendants. Animation keys specify absolute local values. Frames are 1-based.
+- Keep the catalog and referenced files beneath the production directory for portable execution. Imported .blend files should be self-contained with packed textures.
+- Use a fresh output directory after changing production or asset content. Existing frame cache invalidation is not automatic. Preview quality is intentionally low in the example.
+- Termux: install Blender in an Ubuntu PRoot container named `ubuntu`; the CLI automatically uses it if native Blender is unavailable. Local desktops and Colab use native Blender. The project does not depend on Colab.
 
-The v2 production specification itself does not describe skeletal rigs, constraints,
-retargeting, facial animation, dialogue, physics or texture cataloging. Those are
-implemented by separate prototype scripts and their own parameter definitions;
-automated render approval and synchronized video export are still absent.
+The v2 production specification itself does not describe skeletal rigs, constraints, retargeting, facial animation, dialogue, physics or texture cataloging. Those are implemented by separate prototype scripts and their own parameter definitions; automated render approval and synchronized video export are still absent.
 
 ## Rigid skeletal animation
 
-See `projects/rig-demo/` for a reusable articulated character with four bones,
-FK rotation limits, a two-bone IK chain, a pole target, and a named motion clip.
-Bone rest coordinates and IK target positions are asset-local, in metres;
-rotation values are degrees in local XYZ bone axes. Rigid parts bind to a bone
-while retaining their authored rest pose. Each shot may select one named clip
-per character instance, with a 1-based start frame. Clips hold their endpoint
-poses outside their active interval. Motion blending, retargeting, weighted
-skin deformation and organic character rigs are not yet supported.
+See `projects/rig-demo/` for a reusable articulated character with four bones, FK rotation limits, a two-bone IK chain, a pole target, and a named motion clip. Bone rest coordinates and IK target positions are asset-local, in metres; rotation values are degrees in local XYZ bone axes. Rigid parts bind to a bone while retaining their authored rest pose. Each shot may select one named clip per character instance, with a 1-based start frame. Clips hold their endpoint poses outside their active interval. Motion blending, retargeting, weighted skin deformation and organic character rigs are not yet supported.
 
 ```sh
 python -m studio validate projects/rig-demo/production.json
@@ -194,17 +370,11 @@ python -m studio build projects/rig-demo/production.json --output output/rig-dem
 python -m studio render projects/rig-demo/production.json --output output/rig-demo
 ```
 
-Run `scripts/check_rig.py` inside Blender against each generated rig-demo
-scene to verify IK tracking throughout the shot, authored FK limits and rigid
-part attachment. This is a numerical smoke test, not a visual quality test.
+Run `scripts/check_rig.py` inside Blender against each generated rig-demo scene to verify IK tracking throughout the shot, authored FK limits and rigid part attachment. This is a numerical smoke test, not a visual quality test.
 
 ## Weighted humanoid meshes
 
-The optional asset `skins` field defines mesh vertices, polygon faces, materials,
-and normalized per-vertex bone weights in asset-local rest coordinates. Blender
-creates vertex groups and a volume-preserving Armature modifier. Rigid and skinned
-geometry may coexist on one rig. The example has 16 bones and separate stylized
-body meshes; it is not a finished anatomical character or automatic skinning system.
+The optional asset `skins` field defines mesh vertices, polygon faces, materials, and normalized per-vertex bone weights in asset-local rest coordinates. Blender creates vertex groups and a volume-preserving Armature modifier. Rigid and skinned geometry may coexist on one rig. The example has 16 bones and separate stylized body meshes; it is not a finished anatomical character or automatic skinning system.
 
 ```sh
 python scripts/generate_humanoid_demo.py
@@ -213,23 +383,22 @@ python -m studio build projects/humanoid-demo/production.json --output output/hu
 python -m studio render projects/humanoid-demo/production.json --output output/humanoid-demo
 ```
 
-Run `scripts/check_skin.py` inside Blender on each humanoid-demo shot to check
-vertex motion, weight normalization, finite coordinates and rest-pose recovery.
-Use fresh output directories when modifying asset content. No new dependencies
-are required.
+Run `scripts/check_skin.py` inside Blender on each humanoid-demo shot to check vertex motion, weight normalization, finite coordinates and rest-pose recovery. Use fresh output directories when modifying asset content. No new dependencies are required.
 
 ## Motion sequencing and locomotion
 
-Multiple clips may be scheduled per character with `motions` entries. Overlapping
-pairs crossfade using smoothstep weights and frame-sampled Euler/IK channels.
-Three-way overlaps and nested intervals are rejected. Gaps hold the last pose;
-channels missing from a clip use their default rest values. This is not yet
-quaternion blending, retargeting or a physics-based gait solver.
+Multiple clips may be scheduled per character with `motions` entries. Overlapping pairs crossfade using smoothstep weights and frame-sampled Euler/IK channels. Three-way overlaps and nested intervals are rejected. Gaps hold the last pose; channels missing from a clip use their default rest values. This is not yet quaternion blending, retargeting or a physics-based gait solver.
 
-`projects/locomotion-demo` demonstrates idle, walk and run transitions in place.
-`projects/travel-demo` demonstrates flat-ground forward walking using synchronized
-root translation, vertical bob and stance ankle targets. Regenerate the examples
-with `scripts/generate_locomotion_demo.py` and `scripts/generate_travel_demo.py`.
-Run `scripts/check_travel.py` inside Blender on the travel-demo shot to measure
-IK accuracy and stance ankle displacement. This does not verify shoe orientation,
-sole contact, collision avoidance or dynamic balance.
+`projects/locomotion-demo` demonstrates idle, walk and run transitions in place. `projects/travel-demo` demonstrates flat-ground forward walking using synchronized root translation, vertical bob and stance ankle targets. Regenerate the examples with `scripts/generate_locomotion_demo.py` and `scripts/generate_travel_demo.py`. Run `scripts/check_travel.py` inside Blender on the travel-demo shot to measure IK accuracy and stance ankle displacement. This does not verify shoe orientation, sole contact, collision avoidance or dynamic balance.
+
+## Design principles
+
+1. **Prompt in, video out, but every step is optional and inspectable.**
+2. **One project state, many interfaces.** Prompt, UI and code never diverge.
+3. **No provider lock-in.** Any step can be swapped to a different AI.
+4. **Facts first.** Research precedes scripting; fiction is labeled as fiction.
+5. **Open tools where possible.** Blender and CLI-compatible open-source tools are preferred.
+6. **Assist artists, don't replace them.** Drafts and chunks are first-class outputs.
+7. **Context belongs to the project.** Memory travels with the files, not with a provider, and the user can always read and edit it.
+8. **The AI proposes, the engine validates, the user approves.**
+9. **One engine, many clients.** The web app, CLI, chat and agents are thin front ends over the same engine and project files.
