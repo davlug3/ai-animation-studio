@@ -25,7 +25,7 @@
 - Audio end-to-end: `status=ok`, `audio=present`, `audio_gate=pass`; master and captioned master both have AAC audio.
 - Pipeline end-to-end: `project.json` with 5 storyboard panels, 5 shots, classification, research, rights and gates.
 - Packaging: wheel includes 3 schema files and 5 parameter files.
-- Tests: `python3 -m unittest discover -s tests` -> 158 passed.
+- Tests: `python3 -m unittest discover -s tests` -> 160 passed.
 - Visual approval: still pending.
 
 ## Next actions
@@ -34,6 +34,14 @@
 2. Approve or reject the research claims and rights metadata in `project.json`.
 3. Review `/tmp/opencode/reel-final-proof-20261207/review/index.html`; image inspection is not available to this model.
 4. Live-test the optional LLM planner and record planner provenance.
+
+## Checkpoint — 2026-12-07 (rendered improve loop)
+
+- Added `studio.pipeline improve-rendered`.
+- Bounded safe-area rendered revision; fresh output per iteration; baseline preserved.
+- Re-render + `probe_safe_area`; comparison review page.
+- Actual `beat_p3` proof cleared in 2 iterations.
+- Remaining human gates: research, rights, visual.
 
 ## Audio support
 
@@ -49,7 +57,7 @@
 - Storyboard panels influence per-beat material selection.
 - `studio/research.py` finds verified web sources.
 - `studio/video_providers.py` adds Flow/Runway manual adapters.
-- `studio/pipeline.py` exposes `approve`, `critique`, `improve`, `export`, `import`; supports `approve --visual`, `build --research`, `build --video-provider`, and the command provider.
+- `studio/pipeline.py` exposes `approve`, `critique`, `improve`, `improve-rendered`, `export`, `import`; supports `approve --visual`, `build --research`, `build --video-provider`, and the command provider.
 - Added packaging, TTS and pipeline tests.
 - Corrected Python 3.11+ and install documentation.
 

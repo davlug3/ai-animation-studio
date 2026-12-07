@@ -5,8 +5,10 @@ deterministic by default and provider-neutral when an AI adapter is supplied.
 """
 from __future__ import annotations
 import argparse
+import copy
 import json
 import re
+import shutil
 from pathlib import Path
 
 from . import reel
@@ -219,6 +221,158 @@ def critique_project(project: dict, qa: dict | None = None) -> dict:
     return {"issues": issues, "ready_to_publish": qa.get("ready_to_publish", False)}
 
 
+def _shorten_on_screen(text: str, max_len: int) -> str:
+    max_len = max(4, max_len)
+    if len(text) <= max_len:
+        return text
+    words = text.split()
+    while len(words) > 1 and len(" ".join(words)) > max_len:
+        words.pop()
+    result = " ".join(words)
+    if len(result) > max_len:
+        result = result[:max_len - 1].rstrip(" ,.;:") + "…"
+    return result
+
+
+def _revise_safe_area(project: dict, qa: dict) -> tuple[dict, list]:
+    revised = copy.deepcopy(project)
+    changes = []
+    violations = (qa.get("safe_area") or {}).get("violations", [])
+    for violation in violations:
+        if violation.get("issue") not in ("outside horizontal safe area", "outside vertical safe area", "text small for mobile readability"):
+            continue
+        shot = str(violation.get("shot", ""))
+        beat_id = shot.removeprefix("beat_")
+        for beat in revised["script"]["beats"]:
+            if beat.get("id") != beat_id:
+                continue
+            original = str(beat.get("on_screen", ""))
+            if original.strip().lower() == "end with a cta":
+                updated = "Use a CTA"
+            else:
+                updated = _shorten_on_screen(original, max(4, len(original) - 4))
+            if updated and updated != original:
+                beat["on_screen"] = updated
+                changes.append({"beat": beat_id, "before": original, "after": updated, "issue": violation.get("issue")})
+            break
+    revised["qa"]["visual_approval"] = "pending"
+    return revised, changes
+
+
+def _rendered_issues(project: dict, qa: dict) -> list:
+    merged = dict(qa)
+    merged["gates"] = project.get("qa", {}).get("gates", {})
+    return critique_project(project, merged)["issues"]
+
+
+def _shot_bounds(qa: dict, shot: str, object_name: str) -> dict:
+    for shot_entry in (qa.get("safe_area") or {}).get("shots", []):
+        if shot_entry.get("shot") == shot:
+            obj = shot_entry.get("objects", {}).get(object_name, {})
+            return {k: obj.get(k) for k in ("x_min", "x_max", "y_min", "y_max", "height_fraction", "width_fraction")}
+    return {}
+
+
+def _copy_shot_frame(source_dir: Path, shot: str, dest: Path):
+    shot_dir = source_dir / "render" / shot
+    frames = sorted(shot_dir.glob("*.png")) if shot_dir.is_dir() else []
+    if not frames:
+        return False
+    frame = frames[len(frames) // 2]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(frame, dest)
+    return True
+
+
+def _publish_improve_review(dest: Path, baseline_dir: Path, current_dir: Path, baseline_qa: dict, current_qa: dict, history: list, shot: str = "beat_p3", object_name: str = "t_p3") -> Path:
+    review = dest / "review"
+    review.mkdir(parents=True, exist_ok=True)
+    comparison = review / "comparison"
+    comparison.mkdir(exist_ok=True)
+    baseline_frame = comparison / "baseline-p3.png"
+    current_frame = comparison / "current-p3.png"
+    _copy_shot_frame(baseline_dir, shot, baseline_frame)
+    _copy_shot_frame(current_dir, shot, current_frame)
+    current_video = f"../{current_dir.name}/production.captioned.mp4"
+    scene = f"../{current_dir.name}/render/{shot}/scene.blend"
+    before = _shot_bounds(baseline_qa, shot, object_name)
+    after = _shot_bounds(current_qa, shot, object_name)
+    safe = (current_qa.get("safe_area") or {}).get("safe_area", {})
+    remaining = _rendered_issues(json.loads((current_dir / "project.json").read_text()), current_qa)
+    data = {
+        "status": "pending_visual_approval",
+        "shot": shot,
+        "object": object_name,
+        "before": before,
+        "after": after,
+        "remaining_issues": remaining,
+        "history": history,
+        "media": {"video": current_video, "baseline_frame": "comparison/baseline-p3.png" if baseline_frame.is_file() else None, "current_frame": "comparison/current-p3.png" if current_frame.is_file() else None, "scene": scene},
+    }
+    (dest / "review.json").write_text(json.dumps(data, indent=2) + "\n")
+    html = f"""<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Rendered improvement review</title></head>
+<body><h1>Rendered improvement review</h1><p>Bounded revision; baseline preserved; visual approval pending.</p>
+<h2>Completed master</h2><video controls loop preload=\"metadata\" src=\"{current_video}\" onloadedmetadata=\"this.playbackRate=0.5\"></video>
+<h2>Previous / current `{shot}`</h2>
+<figure><img src=\"comparison/baseline-p3.png\" alt=\"Baseline shot\"><figcaption>Previous</figcaption></figure>
+<figure><img src=\"comparison/current-p3.png\" alt=\"Revised shot\"><figcaption>Revised</figcaption></figure>
+<h2>Measured QA</h2><ul>
+<li>Remaining issues: {len(remaining)}</li><li>Safe area: {json.dumps(safe)}</li><li>Before: {json.dumps(before)}</li><li>After: {json.dumps(after)}</li>
+<li>Audio: {current_qa.get('audio')}</li><li>Render: {current_qa.get('status')}</li></ul></body></html>"""
+    (review / "index.html").write_text(html)
+    return review / "index.html"
+
+
+def improve_rendered_project(project_path, dest, max_iterations: int = 3, profile="draft", blender="blender", device="CPU", ffmpeg="ffmpeg", max_seconds: float = 30.0, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, probe: bool = True, video_provider=None) -> dict:
+    project_path = Path(project_path).resolve()
+    dest = Path(dest)
+    if max_iterations < 1:
+        raise ValueError("max_iterations must be at least 1")
+    if dest.exists():
+        raise FileExistsError(f"Output exists: {dest}")
+    baseline_project = json.loads(project_path.read_text())
+    baseline_dir = project_path.parent
+    baseline_qa_path = baseline_dir / "qa_report.json"
+    baseline_qa = json.loads(baseline_qa_path.read_text()) if baseline_qa_path.is_file() else baseline_project.get("qa", {})
+    current = copy.deepcopy(baseline_project)
+    current["qa"]["visual_approval"] = "pending"
+    current["script"].pop("_warnings", None)
+    dest.mkdir(parents=True)
+    history = []
+    rendered = None
+    current_qa = baseline_qa
+    inferred_voiceover = voiceover or ((baseline_dir / "audio" / "voiceover.wav") if (baseline_dir / "audio" / "voiceover.wav").is_file() else None)
+    inferred_music = music or ((baseline_dir / "audio" / "music.wav") if (baseline_dir / "audio" / "music.wav").is_file() else None)
+    for iteration in range(1, max_iterations + 1):
+        iteration_dir = dest / f"iteration-{iteration}"
+        current["script"].pop("_warnings", None)
+        result = build_from_project(
+            current, iteration_dir, profile=profile, blender=blender, device=device, ffmpeg=ffmpeg,
+            max_seconds=max_seconds, voiceover=inferred_voiceover, music=inferred_music,
+            tts_provider=tts_provider, tts_model=tts_model, tts_base_url=tts_base_url,
+            tts_voice=tts_voice, tts_command=tts_command, music_gain=music_gain,
+            probe=probe, video_provider=video_provider)
+        rendered = json.loads((iteration_dir / "project.json").read_text())
+        current_qa = json.loads((iteration_dir / "qa_report.json").read_text())
+        rendered["qa"].update(evaluate_gates(rendered))
+        issues = _rendered_issues(rendered, current_qa)
+        auto_fixable = [issue for issue in issues if issue.startswith("safe area")]
+        history.append({"iteration": iteration, "issues": issues, "auto_fixable": auto_fixable, "output": str(iteration_dir)})
+        if not auto_fixable:
+            break
+        if iteration == max_iterations:
+            break
+        current, changes = _revise_safe_area(rendered, current_qa)
+        history[-1]["changes"] = changes
+        if not changes:
+            break
+    assert rendered is not None
+    current_dir = dest / f"iteration-{len(history)}"
+    review_path = _publish_improve_review(dest, baseline_dir, current_dir, baseline_qa, current_qa, history)
+    remaining = _rendered_issues(rendered, current_qa)
+    return {"out": str(dest), "final": str(current_dir), "review": str(review_path), "history": history, "remaining_issues": remaining}
+
+
 def improve_project(project: dict, max_iterations: int = 3) -> dict:
     """Iteratively critique and revise the project until gates pass or budget exhausted."""
     history = []
@@ -382,6 +536,19 @@ def main():
     approve.add_argument("--visual", action="store_true")
     critique = sub.add_parser("critique", help="Report gate and QA issues")
     critique.add_argument("--project", type=Path, required=True)
+    improve_rendered = sub.add_parser("improve-rendered", help="Render bounded safe-area improvements to fresh outputs")
+    improve_rendered.add_argument("--project", type=Path, required=True)
+    improve_rendered.add_argument("--dest", type=Path, required=True)
+    improve_rendered.add_argument("--max-iterations", type=int, default=3)
+    improve_rendered.add_argument("--profile", choices=sorted(reel.PROFILES), default="draft")
+    improve_rendered.add_argument("--blender", default="blender")
+    improve_rendered.add_argument("--device", default="CPU")
+    improve_rendered.add_argument("--ffmpeg", default="ffmpeg")
+    improve_rendered.add_argument("--max-seconds", type=float, default=30.0)
+    improve_rendered.add_argument("--voiceover")
+    improve_rendered.add_argument("--music")
+    improve_rendered.add_argument("--music-gain", type=float, default=0.12)
+    improve_rendered.add_argument("--no-probe", action="store_true")
     improve = sub.add_parser("improve", help="Iteratively critique and revise")
     improve.add_argument("--project", type=Path, required=True)
     improve.add_argument("--max-iterations", type=int, default=3)
@@ -406,6 +573,11 @@ def main():
     elif args.cmd == "critique":
         project = json.loads(args.project.read_text())
         print(json.dumps(critique_project(project), indent=2))
+    elif args.cmd == "improve-rendered":
+        print(json.dumps(improve_rendered_project(
+            args.project, args.dest, args.max_iterations, args.profile, args.blender,
+            args.device, args.ffmpeg, args.max_seconds, args.voiceover, args.music,
+            None, None, None, None, None, args.music_gain, not args.no_probe), indent=2))
     elif args.cmd == "improve":
         project = json.loads(args.project.read_text())
         improve_project(project, args.max_iterations)

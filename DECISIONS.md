@@ -73,7 +73,7 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 
 ## Verification
 
-* `python3 -m unittest discover -s tests` — 158 passed.
+* `python3 -m unittest discover -s tests` — 160 passed.
 * `python3 -m studio.pipeline build` — draft reel produced with `project.json`, master, captioned master, audio stems and QA.
 * Wheel inspection — 3 schema files and 5 parameter files included.
 * `ffprobe` — master and captioned master contain H.264 video and AAC audio.
@@ -100,9 +100,11 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
   * A manual `studio.pipeline approve` command can approve research and rights.
   * It requires separate confirmation flags and records the approval in `project.json`.
 
-* **Critique is a real stage.**
+* **Critique and rendered improvement.**
   * `studio.pipeline critique` reports gate failures and render QA issues.
-  * It does not claim visual approval.
+  * `studio.pipeline improve` revises in-memory copy without rendering.
+  * `studio.pipeline improve-rendered` renders bounded safe-area revisions to fresh outputs, compares against baseline, and publishes a review page.
+  * Research, rights, and visual approval remain human-gated.
 
 * **TTS command adapter is tested.**
 

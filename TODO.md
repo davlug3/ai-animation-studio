@@ -325,6 +325,18 @@ MVP non-negotiables: canonical project state, editable Blender-native output, ca
 - [x] Tests: 140 passed.
 - [ ] Visual review still pending; safe-area probe reported one horizontal overflow on `beat_p3` under Blender 5.0.1.
 
+## Checkpoint — 2026-12-07 (rendered improve loop)
+
+- [x] Added `studio.pipeline improve-rendered`.
+- [x] Bounded rendered revision loop; fresh output per iteration; baseline preserved.
+- [x] Automatic safe-area revision for affected shots; known `beat_p3` `End with a CTA` → `Use a CTA`.
+- [x] Re-runs Blender render and `probe_safe_area` after revision.
+- [x] Stops when no auto-fixable issue remains, only human-gated research/rights/visual issues remain, no changes are possible, or iteration budget is exhausted.
+- [x] Review page with previous/current same shot, completed looping master, measured QA, remaining issues.
+- [x] Tests: 160 passed.
+- [x] Actual render proof: `beat_p3` safe-area violation cleared in 2 iterations; no auto-fixable issues remaining.
+- [ ] Research, rights, and visual approval still require human confirmation.
+
 ## Checkpoint — 2026-12-07 (director vertical slice)
 
 - [x] Added `studio/pipeline.py`: classify → research plan → structure → script → storyboard → shotlist → audio plan → draft.
