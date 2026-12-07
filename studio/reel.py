@@ -131,7 +131,7 @@ def _box_asset(asset_id, material, width, depth, height):
 def _emissive(color, strength=1.0):
     return {"base_color":color,"metallic":0.0,"roughness":0.5,"surface":{"kind":"emissive","emission_strength":strength}}
 
-def compile_reel(script: dict, profile_name="preview") -> tuple[dict, dict, dict]:
+def compile_reel(script: dict, profile_name="preview", shotlist=None, storyboard=None) -> tuple[dict, dict, dict]:
     profile = PROFILES[profile_name]
     fps = profile["fps"]; res = profile["resolution"]; beats = script["beats"]
     materials = [
@@ -170,8 +170,10 @@ def compile_reel(script: dict, profile_name="preview") -> tuple[dict, dict, dict
         instances.append({"id":f"r_{b['id']}","asset":f"role_{b['id']}","transform":{"location":[0,-0.09,3.4]}})
     shots=[]; frame_cursor=1
     total_frames=sum(max(1,int(round(b["seconds"]*fps))) for b in beats)
-    for b in beats:
+    for index, b in enumerate(beats):
         frames=max(1,int(round(b["seconds"]*fps)))
+        if shotlist and index < len(shotlist):
+            frames=max(1,int(shotlist[index].get("frames",frames)))
         pop=max(2,min(8,frames//3))
         anim=[]
         for ob in beats:
@@ -203,7 +205,7 @@ def compile_reel(script: dict, profile_name="preview") -> tuple[dict, dict, dict
             {"id":"key","location":[0.8,-2.0,1.2],"target":[0,0,0.2],"power_w":25,"size_m":0.8,"color":[1,0.98,0.95]},
             {"id":"fill","location":[-1.0,-1.5,0.4],"target":[0,0,0],"power_w":8,"size_m":1.0,"color":[0.7,0.85,1.0]}
         ]}],"shots":shots}
-    brief={"prompt":script["prompt"],"required_capabilities":["geometry.primitives","geometry.text","materials.principled","lighting.area","lighting.world_strength","camera.perspective","animation.transforms","render.cycles"]}
+    brief={"prompt":script["prompt"],"required_capabilities":["geometry.primitives","geometry.text","materials.principled","lighting.area","lighting.world_strength","camera.perspective","animation.transforms","render.cycles"],"storyboard":storyboard or [],"shotlist":shotlist or []}
     return brief, {"schema_version":2,"materials":materials,"assets":assets}, production
 
 def write_srt(script: dict, path: Path):
@@ -306,7 +308,7 @@ def qa_report(out: Path, script: dict, profile: str, safe_area: dict | None = No
     (out/"qa_report.json").write_text(json.dumps(qa,indent=2))
     return qa
 
-def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None, probe=True, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, script=None):
+def build_reel(prompt: str, out: Path, profile="preview", blender="blender", device="CPU", ffmpeg_bin="ffmpeg", max_seconds: float = 30.0, provider_kind=None, model=None, base_url=None, probe=True, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, script=None, shotlist=None, storyboard=None):
     out=Path(out)
     if out.exists(): raise FileExistsError(f"Output exists: {out}")
     project=out/"project"; project.mkdir(parents=True)
@@ -324,7 +326,7 @@ def build_reel(prompt: str, out: Path, profile="preview", blender="blender", dev
             script=plan_script(prompt, max_seconds=max_seconds)
     else:
         planner=script.get("_planner","heuristic")
-    brief, assets, production = compile_reel(script, profile)
+    brief, assets, production = compile_reel(script, profile, shotlist=shotlist, storyboard=storyboard)
     (project/"brief.json").write_text(json.dumps(brief,indent=2))
     (project/"assets.json").write_text(json.dumps(assets,indent=2))
     (project/"production.json").write_text(json.dumps(production,indent=2))

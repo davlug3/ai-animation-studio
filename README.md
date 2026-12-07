@@ -11,7 +11,15 @@ The current repository provides a JSON-driven builder and renderer with experime
 See [ROADMAP.md](ROADMAP.md) for authoritative priorities and acceptance gates. [TODO.md](TODO.md) preserves specialist animation work and historical audits.
 
 ## Quick start
-Install Python 3.10+ and Blender. No Python packages are required for the demo.
+Install Python 3.11+ and Blender. No Python packages are required for source-tree use.
+
+For an installed app:
+
+```sh
+python3 -m pip install .
+studio validate projects/demo/production.json
+studio-pipeline plan --prompt "A short explainer" --output project.json
+```
 
 ```sh
 python -m studio validate projects/demo/production.json
@@ -44,6 +52,8 @@ The pipeline records:
 * Style pack and anti-slop gates.
 
 Factual claims and third-party rights block publish until approved. Visual approval remains manual.
+
+For free or small local models, point `--provider ollama` at any local Ollama model, or use `--provider openai-compatible` with a local base URL. The pipeline uses JSON-only planning and falls back to deterministic heuristics if the provider fails.
 
 ## Working without an AI agent
 

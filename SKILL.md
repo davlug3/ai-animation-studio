@@ -14,7 +14,10 @@ Use this skill when the user wants a short video or animation from a prompt.
 3. Resolve blocked research or rights before publishing.
 4. Run `python3 -m studio.pipeline build --prompt "..." --output output/reel --profile draft`.
 5. Review the generated `production.captioned.mp4`, frames and `qa_report.json`.
-6. Revise the project JSON and rebuild; never overwrite approved output.
+6. Run `python3 -m studio.pipeline critique --project output/reel/project.json`.
+7. Revise the project JSON and rebuild; never overwrite approved output.
+
+Providers may be `command`, `ollama` or `openai-compatible`. Storyboard, shotlist and audio plan are deterministic.
 
 ## Contracts
 

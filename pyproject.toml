@@ -15,3 +15,6 @@ studio-pipeline = "studio.pipeline:main"
 
 [tool.setuptools]
 packages = ["studio", "studio.deformation"]
+
+[tool.setuptools.package-data]
+studio = ["schemas/*.json", "parameters/*.json"]

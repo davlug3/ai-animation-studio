@@ -72,10 +72,42 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 
 ## Verification
 
-* `python3 -m unittest discover -s tests` — 144 passed.
+* `python3 -m unittest discover -s tests` — 151 passed.
 * `python3 -m studio.pipeline build` — draft reel produced with `project.json`, master, captioned master, audio stems and QA.
+* Wheel inspection — 3 schema files and 5 parameter files included.
 * `ffprobe` — master and captioned master contain H.264 video and AAC audio.
 * Research and rights gates intentionally block publish.
+
+## Follow-up decisions (post-audit)
+
+* **Packaging is fixed by shipping data files.**
+  * `studio/schemas/*.json` and `studio/parameters/*.json` are package data.
+  * A source-tree packaging test guards against regression.
+
+* **Storyboard and shotlist are consumed by the renderer.**
+  * `studio/reel.py` accepts an optional shotlist and uses its frame counts.
+  * `studio/pipeline.py` passes the storyboard and shotlist into the build.
+  * The storyboard is recorded in the production brief as review metadata.
+
+* **AI scope is documented accurately.**
+  * Providers influence classification and research only.
+  * Storyboard, shotlist and audio plan remain deterministic.
+  * The earlier claim that providers rewrite storyboard intent is removed.
+
+* **Rights approval is explicit.**
+  * A manual `studio.pipeline approve` command can approve research and rights.
+  * It requires separate confirmation flags and records the approval in `project.json`.
+
+* **Critique is a real stage.**
+  * `studio.pipeline critique` reports gate failures and render QA issues.
+  * It does not claim visual approval.
+
+* **TTS command adapter is tested.**
+
+* **Documentation is corrected.**
+  * Python 3.11+ is the real minimum.
+  * Install and packaged-app usage are documented.
+  * Free/small-model use is documented.
 
 ## Non-goals for this pass
 

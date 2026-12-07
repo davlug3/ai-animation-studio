@@ -3,8 +3,8 @@
 ## Current status
 
 - Branch: `main`
-- Working tree: audio support changes are uncommitted.
-- Latest commit: `fd98f71` — `feat: measure Reels text safe area in native renders`
+- Working tree: audit fixes are uncommitted.
+- Latest commit: see `git log -1`.
 - Active execution plan: `docs/PRODUCTION_PLAN.md`
 
 ## Latest completed work
@@ -24,7 +24,8 @@
 - Prior render: 360x640, 24 fps, 145 frames, 6.04 seconds.
 - Audio end-to-end: `status=ok`, `audio=present`, `audio_gate=pass`; master and captioned master both have AAC audio.
 - Pipeline end-to-end: `project.json` with 5 storyboard panels, 5 shots, classification, research, rights and gates.
-- Tests: `python3 -m unittest discover -s tests` -> 144 passed.
+- Packaging: wheel includes 3 schema files and 5 parameter files.
+- Tests: `python3 -m unittest discover -s tests` -> 151 passed.
 - Visual approval: still pending.
 
 ## Next actions
@@ -40,6 +41,14 @@
 - `studio/tts.py` provides opt-in `openai-compatible` and `command` TTS adapters.
 - `studio.reel build` accepts `--voiceover`, `--music`, `--music-gain`, `--tts-provider`, `--tts-model`, `--tts-base-url`, `--tts-voice`, and `--tts-command`.
 - `qa_report.json` now fails the audio gate when no mixed audio track exists.
+
+## Audit fixes
+
+- `pyproject.toml` and `MANIFEST.in` now ship `studio/schemas` and `studio/parameters`.
+- `studio/reel.py` consumes the generated shotlist frame counts and records storyboard metadata.
+- `studio/pipeline.py` now exposes `approve` and `critique` commands and the command provider.
+- Added packaging, TTS and pipeline tests.
+- Corrected Python 3.11+ and install documentation.
 
 ## Important limitations
 

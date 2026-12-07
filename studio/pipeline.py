@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import reel
 from .providers import create_provider
+from .planner import CommandProvider
 
 CLASSIFICATION_TYPES = ("artistic", "factful", "fiction", "scientific", "hybrid")
 
@@ -178,6 +179,34 @@ def evaluate_gates(project: dict) -> dict:
     return {"gates": gates, "ready_to_publish": all(gates.values())}
 
 
+def approve_project(project: dict, research: bool = False, rights: bool = False) -> dict:
+    if research:
+        project["research"]["status"] = "approved"
+        for claim in project["research"].get("claims", []):
+            claim["approved"] = True
+    if rights:
+        project["rights"]["status"] = "approved"
+        if not project["rights"].get("third_party"):
+            project["rights"]["voice_consent"] = "script-provided"
+    project["qa"].update(evaluate_gates(project))
+    return project
+
+
+def critique_project(project: dict, qa: dict | None = None) -> dict:
+    qa = qa or project.get("qa", {})
+    issues = []
+    for name, passed in qa.get("gates", {}).items():
+        if not passed:
+            issues.append(f"gate failed: {name}")
+    for violation in (qa.get("safe_area") or {}).get("violations", []):
+        issues.append(f"safe area: {violation.get('shot')}: {violation.get('issue')}")
+    for warning in qa.get("text_warnings", []):
+        issues.append(f"text: {warning}")
+    if qa.get("audio") == "missing":
+        issues.append("audio: missing")
+    return {"issues": issues, "ready_to_publish": qa.get("ready_to_publish", False)}
+
+
 def plan_project(prompt: str, max_seconds: float = 30.0, style: str = "clean-explainer", provider=None) -> dict:
     if not prompt.strip():
         raise ValueError("prompt required")
@@ -219,13 +248,20 @@ def write_project(project: dict, path: Path) -> Path:
 
 def build_from_project(project: dict, out: Path, profile: str = "draft", blender: str = "blender", device: str = "CPU", ffmpeg: str = "ffmpeg", max_seconds: float = 30.0, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, probe: bool = True) -> dict:
     out = Path(out)
+    audio_plan = project.get("audio_plan", {})
+    if voiceover is None:
+        voiceover = next((t.get("path") for t in audio_plan.get("tracks", []) if t.get("kind") == "voiceover" and t.get("path")), None)
+    if music is None:
+        music = next((t.get("path") for t in audio_plan.get("tracks", []) if t.get("kind") == "music" and t.get("path")), None)
     result = reel.build_reel(
         project["prompt"], out, profile=profile, blender=blender, device=device,
         ffmpeg_bin=ffmpeg, max_seconds=max_seconds, probe=probe,
         voiceover=voiceover, music=music, tts_provider=tts_provider, tts_model=tts_model,
         tts_base_url=tts_base_url, tts_voice=tts_voice, tts_command=tts_command,
-        music_gain=music_gain, script=project["script"])
+        music_gain=music_gain, script=project["script"],
+        shotlist=project.get("shotlist"), storyboard=project.get("storyboard"))
     project["qa"].update(result["qa"])
+    project["qa"]["critique"] = critique_project(project, result["qa"])
     write_project(project, out / "project.json")
     return result
 
@@ -238,9 +274,10 @@ def main():
     plan.add_argument("--output", type=Path, required=True)
     plan.add_argument("--max-seconds", type=float, default=30.0)
     plan.add_argument("--style", choices=sorted(STYLE_PACKS), default="clean-explainer")
-    plan.add_argument("--provider", choices=["ollama", "openai-compatible"])
+    plan.add_argument("--provider", choices=["command", "ollama", "openai-compatible"])
     plan.add_argument("--model")
     plan.add_argument("--base-url")
+    plan.add_argument("--provider-args", nargs=argparse.REMAINDER)
     build = sub.add_parser("build", help="Plan and render a draft preview")
     build.add_argument("--prompt", required=True)
     build.add_argument("--output", type=Path, required=True)
@@ -250,9 +287,10 @@ def main():
     build.add_argument("--blender", default="blender")
     build.add_argument("--device", default="CPU")
     build.add_argument("--ffmpeg", default="ffmpeg")
-    build.add_argument("--provider", choices=["ollama", "openai-compatible"])
+    build.add_argument("--provider", choices=["command", "ollama", "openai-compatible"])
     build.add_argument("--model")
     build.add_argument("--base-url")
+    build.add_argument("--provider-args", nargs=argparse.REMAINDER)
     build.add_argument("--voiceover")
     build.add_argument("--music")
     build.add_argument("--music-gain", type=float, default=0.12)
@@ -262,13 +300,28 @@ def main():
     build.add_argument("--tts-voice")
     build.add_argument("--tts-command")
     build.add_argument("--no-probe", action="store_true")
+    approve = sub.add_parser("approve", help="Approve research or rights in a project")
+    approve.add_argument("--project", type=Path, required=True)
+    approve.add_argument("--research", action="store_true")
+    approve.add_argument("--rights", action="store_true")
+    critique = sub.add_parser("critique", help="Report gate and QA issues")
+    critique.add_argument("--project", type=Path, required=True)
     args = parser.parse_args()
     provider = None
-    if args.provider and args.model:
+    if args.cmd in ("plan", "build") and args.provider == "command" and args.provider_args:
+        provider = CommandProvider(args.provider_args)
+    elif args.cmd in ("plan", "build") and args.provider and args.model:
         provider = create_provider(args.provider, args.model, args.base_url)
     if args.cmd == "plan":
         project = plan_project(args.prompt, args.max_seconds, args.style, provider)
         print(write_project(project, args.output))
+    elif args.cmd == "approve":
+        project = json.loads(args.project.read_text())
+        approve_project(project, research=args.research, rights=args.rights)
+        print(write_project(project, args.project))
+    elif args.cmd == "critique":
+        project = json.loads(args.project.read_text())
+        print(json.dumps(critique_project(project), indent=2))
     else:
         project = plan_project(args.prompt, args.max_seconds, args.style, provider)
         result = build_from_project(project, args.output, args.profile, args.blender, args.device, args.ffmpeg, args.max_seconds, args.voiceover, args.music, args.tts_provider, args.tts_model, args.tts_base_url, args.tts_voice, args.tts_command, args.music_gain, not args.no_probe)
