@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime,timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 from studio.parameter_spec import load_parameters
 from studio.projects import Projects
@@ -59,6 +59,161 @@ def pipeline_stage(name,stage,output=None,shot=None,approve=False):
     else: target=None
     kwargs={"probe":False,"shot":shot,"research":approve,"rights":approve,"visual":approve}
     return run_stage(path,stage,target,**kwargs)
+
+
+def _pipeline_media_url(project_id: str, root: Path, value: str | None) -> str | None:
+    if not value:
+        return None
+    try:
+        path = Path(value)
+        if not path.is_absolute():
+            path = root / path
+        relative = path.resolve().relative_to(root.resolve())
+    except (ValueError, OSError):
+        return None
+    if not path.is_file():
+        return None
+    return "/" + quote(project_id, safe="") + "/" + quote(relative.as_posix(), safe="/")
+
+
+def _rendered_shot(root: Path, beat_id: str) -> tuple[Path | None, list[Path]]:
+    rendered_shot = "beat_" + beat_id
+    roots = [
+        root / "rendered",
+        root / "render",
+        root / ("rendered-" + beat_id),
+        root / ("shot-" + beat_id),
+    ]
+    roots.extend(root.glob("rendered*"))
+    roots.extend(root.glob("shot-*"))
+    matches = []
+    for base in roots:
+        if not base.is_dir():
+            continue
+        candidates = [base / rendered_shot, base / "render" / rendered_shot, base / rendered_shot / "render"]
+        for shot_dir in candidates:
+            if not shot_dir.is_dir():
+                continue
+            frames = sorted(shot_dir.glob("*.png"))
+            scene = shot_dir / "scene.blend"
+            has_scene = scene.is_file()
+            if not has_scene and not frames:
+                continue
+            timestamps = [p.stat().st_mtime for p in frames if p.exists()]
+            if has_scene: timestamps.append(scene.stat().st_mtime)
+            matches.append((max(timestamps or [0]), scene if has_scene else None, frames))
+    if not matches:
+        return None, []
+    _, scene, frames = max(matches, key=lambda item: item[0])
+    return scene, frames
+
+
+def shot_grid(project: dict, root: Path, project_id: str = "") -> list:
+    """Merge canonical storyboard, shotlist, mockup and rendered-shot evidence."""
+    root = Path(root); project_id = project_id or root.name
+    script_beats = {b.get("id"): b for b in project.get("script", {}).get("beats", []) if b.get("id")}
+    storyboard_by_beat = {p.get("beat"): p for p in project.get("storyboard", []) if p.get("beat")}
+    mockups_by_beat = {m.get("beat"): m for m in project.get("mockups", []) if m.get("beat")}
+    mockups_file = root / "mockups" / "mockups.json"
+    if mockups_file.is_file():
+        try:
+            saved_mockups = json.loads(mockups_file.read_text())
+            if isinstance(saved_mockups, list):
+                for mockup in saved_mockups:
+                    if mockup.get("beat"): mockups_by_beat[mockup["beat"]] = mockup
+        except (ValueError, OSError):
+            pass
+    # Disk mockups are authoritative when project JSON has not been refreshed.
+    shotlist = project.get("shotlist") or []
+    if not shotlist:
+        shotlist = [
+            {"id": f"shot-sb-{beat_id}", "storyboard": f"sb-{beat_id}", "frames": 1}
+            for beat_id in script_beats
+        ]
+    fps = float(project.get("fps", 24) or 24)
+    elapsed_frames = 0
+    cards = []
+    for index, shot in enumerate(shotlist, 1):
+        storyboard_id = shot.get("storyboard", "")
+        beat_id = storyboard_by_beat and next(
+            (beat for beat, panel in storyboard_by_beat.items() if panel.get("id") == storyboard_id),
+            None,
+        )
+        if not beat_id:
+            sid = str(shot.get("id", ""))
+            for prefix in ("shot-sb-", "shot-", "sb-", "beat_"):
+                if sid.startswith(prefix): sid = sid.removeprefix(prefix); break
+            beat_id = sid or next(iter(script_beats), f"p{index}")
+        # Storyboard IDs conventionally begin `sb-`; stable script IDs are authoritative.
+        for candidate, panel in storyboard_by_beat.items():
+            if panel.get("id") == storyboard_id or panel.get("id") == f"sb-{beat_id}":
+                beat_id = candidate; break
+        beat = script_beats.get(beat_id, {})
+        panel = storyboard_by_beat.get(beat_id, {})
+        frames = max(1, int(shot.get("frames", 1) or 1))
+        start_frame = elapsed_frames + 1
+        end_frame = elapsed_frames + frames
+        elapsed_frames += frames
+        seconds = float(beat.get("seconds", panel.get("seconds", frames / fps)) or 0)
+        mockup = mockups_by_beat.get(beat_id)
+        mockup_card = None
+        if mockup:
+            source_url = _pipeline_media_url(project_id, root, mockup.get("path"))
+            ai_url = _pipeline_media_url(project_id, root, mockup.get("ai_path"))
+            mockup_card = dict(mockup)
+            mockup_card["source_url"] = source_url
+            mockup_card["ai_url"] = ai_url
+            mockup_card["url"] = ai_url or source_url
+            if mockup_card["url"] and mockup.get("path", "").endswith(".svg"):
+                mockup_card["format"] = "png" if ai_url else mockup.get("format", "svg")
+        scene, rendered_frames = _rendered_shot(root, beat_id)
+        rendered_frame = None
+        if rendered_frames:
+            middle = rendered_frames[len(rendered_frames) // 2]
+            rendered_frame = {"path": str(middle), "url": _pipeline_media_url(project_id, root, str(middle))}
+        scene_url = _pipeline_media_url(project_id, root, str(scene) if scene else None)
+        cards.append({
+            "stable_id": shot.get("id") or f"shot-sb-{beat_id}",
+            "shotlist_id": shot.get("id") or f"shot-sb-{beat_id}",
+            "render_shot": "beat_" + beat_id,
+            "rendered_shot": "beat_" + beat_id,
+            "beat": beat_id,
+            "storyboard": storyboard_id or f"sb-{beat_id}",
+            "shot_number": index,
+            "shot_total": len(shotlist),
+            "title": beat.get("on_screen", panel.get("visual", beat_id)),
+            "on_screen": beat.get("on_screen", ""),
+            "voiceover": beat.get("vo", ""),
+            "role": beat.get("role", ""),
+            "visual": panel.get("visual", ""),
+            "camera": shot.get("camera") or panel.get("camera") or "",
+            "transition": panel.get("transition", "cut"),
+            "scene": shot.get("scene", "main"),
+            "seconds": seconds,
+            "frames": frames,
+            "fps": fps,
+            "start_frame": start_frame,
+            "end_frame": end_frame,
+            "start_s": round((start_frame - 1) / fps, 3),
+            "end_s": round(end_frame / fps, 3),
+            "audio": shot.get("audio", beat_id),
+            "animation": shot.get("animation") or shot.get("animation_tracks") or [],
+            "camera_animation": shot.get("camera_keys") or shot.get("camera_animation") or [],
+            "mockup": mockup_card,
+            "rendered_frame": rendered_frame,
+            "rendered_frame_count": len(rendered_frames),
+            "rendered_scene": str(scene) if scene else None,
+            "rendered_scene_url": scene_url,
+            "open_in_blender": scene_url,
+            "visual_approval": project.get("qa", {}).get("visual_approval", "pending"),
+        })
+    return cards
+
+
+def pipeline_shots(name):
+    path = pipeline_project_path(name)
+    project = json.loads(path.read_text())
+    return shot_grid(project, path.parent, name)
 
 
 def physics_source(name):
@@ -194,6 +349,9 @@ class Handler(SimpleHTTPRequestHandler):
         if path=="/api/pipeline/mockups":
             query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0];root=pipeline_project_path(name).parent
             return self.reply({"mockups":json.loads((root/"mockups"/"mockups.json").read_text()) if (root/"mockups"/"mockups.json").is_file() else []})
+        if path=="/api/pipeline/shots":
+            query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0]
+            return self.reply(pipeline_shots(name))
         if path=="/api/projects":return self.reply(PROJECTS.list())
         if path=="/api/projects/templates":return self.reply(PROJECTS.templates_list())
         if path=="/api/projects/template-status":return self.reply(PROJECTS.template_status())
@@ -293,7 +451,7 @@ class Handler(SimpleHTTPRequestHandler):
             if self.path=="/api/providers":
                 name=data["id"];project=pipeline_project_path(name);root=project.parent
                 from studio.provider_registry import load_provider_registry,save_provider_registry
-                registry=load_provider_registry(project);registry[data["stage"]].update({k:v for k,v in data.items() if k in ("provider","model","base_url","voice")});save_provider_registry(project,registry);return self.reply(registry)
+                registry=load_provider_registry(project);registry[data["stage"]].update({k:v for k,v in data.items() if k in ("provider","model","base_url","voice","command")});save_provider_registry(project,registry);return self.reply(registry)
             if self.path=='/api/jobs/cancel':
                 job_id=data.get('id')
                 if not isinstance(job_id,str) or not re.fullmatch(r'[a-f0-9]{32}',job_id):raise ValueError('Invalid job id')

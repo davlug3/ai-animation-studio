@@ -16,8 +16,8 @@ from .providers import create_provider
 from .planner import CommandProvider
 from .video_providers import create_video_provider
 from .context import default_context, sync_context
-from .mockups import create_mockups
-from .provider_registry import provider_for_stage
+from .mockups import create_mockups, create_ai_mockups
+from .provider_registry import provider_for_stage, load_provider_registry, video_provider_for_stage
 
 CLASSIFICATION_TYPES = ("artistic", "factful", "fiction", "scientific", "hybrid")
 
@@ -415,11 +415,27 @@ def run_stage(project_path, stage: str, out=None, **kwargs) -> dict:
     elif stage=="audio":
         project["audio_plan"]=build_audio_plan(project.get("script") or reel.plan_script(project["prompt"]),style)
     elif stage=="mockups":
-        dest=Path(out or project_path.parent/"mockups"); outputs=create_mockups(project,dest);project["mockups"]=outputs
-        result={"stage":stage,"outputs":outputs}
+        dest=Path(out or project_path.parent/"mockups")
+        mockups_config=load_provider_registry(project_path).get("mockups",{})
+        provider=str(kwargs.get("provider_mockups") or kwargs.get("ai_provider") or mockups_config.get("provider","manual") or "manual").lower()
+        ai_command=kwargs.get("ai_command") or kwargs.get("command") or mockups_config.get("command") or mockups_config.get("provider_args")
+        if kwargs.get("ai_command") or provider=="command":
+            if not ai_command:
+                raise ValueError("AI-enhanced mockups require provider=command and a trusted command template")
+            outputs=create_ai_mockups(project,dest,ai_command)
+        elif provider in ("","manual","none"):
+            outputs=create_mockups(project,dest)
+        else:
+            raise ValueError(
+                f"AI-enhanced mockup provider {provider!r} is not wired; use provider=command with a trusted CLI adapter. "
+                "Baseline SVG mockups remain available with provider=manual."
+            )
+        project["mockups"]=outputs
+        result={"stage":stage,"outputs":outputs,"provider":provider,"ai_enhanced":bool(kwargs.get("ai_command") or provider=="command")}
         write_project(project,project_path);return result
     elif stage=="render":
-        result=build_from_project(project,Path(out or project_path.parent/"rendered"),profile=kwargs.get("profile","draft"),blender=kwargs.get("blender","blender"),device=kwargs.get("device","CPU"),ffmpeg=kwargs.get("ffmpeg","ffmpeg"),max_seconds=kwargs.get("max_seconds",30.0),voiceover=kwargs.get("voiceover"),music=kwargs.get("music"),music_gain=kwargs.get("music_gain",0.12),probe=kwargs.get("probe",True))
+        video_provider=kwargs.get("video_provider") or video_provider_for_stage(project_path,"video")
+        result=build_from_project(project,Path(out or project_path.parent/"rendered"),profile=kwargs.get("profile","draft"),blender=kwargs.get("blender","blender"),device=kwargs.get("device","CPU"),ffmpeg=kwargs.get("ffmpeg","ffmpeg"),max_seconds=kwargs.get("max_seconds",30.0),voiceover=kwargs.get("voiceover"),music=kwargs.get("music"),music_gain=kwargs.get("music_gain",0.12),probe=kwargs.get("probe",True),video_provider=video_provider)
         return {"stage":stage,"result":result}
     elif stage=="render-shot":
         shot=kwargs.get("shot") or kwargs.get("shot_id") or "p1"
@@ -596,12 +612,13 @@ def main():
     build.add_argument("--tts-base-url")
     build.add_argument("--tts-voice")
     build.add_argument("--tts-command")
-    build.add_argument("--video-provider", choices=["manual", "flow", "google-flow", "runway"])
+    build.add_argument("--video-provider", choices=["manual", "flow", "google-flow", "runway", "runway-api", "google-veo"])
     build.add_argument("--no-probe", action="store_true")
     mockup = sub.add_parser("mockup", help="Create per-shot visual mockups")
     mockup.add_argument("--project", type=Path, required=True)
     mockup.add_argument("--output", type=Path)
     mockup.add_argument("--shot")
+    mockup.add_argument("--ai-command", help="Trusted argv command template; placeholders {input} {output} {prompt}")
     render_shot_parser = sub.add_parser("render-shot", help="Render one shot to a fresh directory")
     render_shot_parser.add_argument("--project", type=Path, required=True)
     render_shot_parser.add_argument("--shot", required=True)
@@ -645,6 +662,7 @@ def main():
     providers.add_argument("--model")
     providers.add_argument("--base-url")
     providers.add_argument("--voice")
+    providers.add_argument("--command", help="Trusted argv command template for provider=command")
     providers.add_argument("--user", action="store_true")
     providers.add_argument("--test", action="store_true")
     stage = sub.add_parser("stage", help="Run any pipeline stage or stage range")
@@ -665,6 +683,7 @@ def main():
     stage.add_argument("--research", action="store_true")
     stage.add_argument("--rights", action="store_true")
     stage.add_argument("--visual", action="store_true")
+    stage.add_argument("--ai-command", help="Trusted per-shot mockup CLI command; placeholders {input} {output} {prompt}")
     stage.add_argument("--no-probe", action="store_true")
     critique = sub.add_parser("critique", help="Report gate and QA issues")
     critique.add_argument("--project", type=Path, required=True)
@@ -687,6 +706,11 @@ def main():
     export = sub.add_parser("export", help="Export portable project bundle")
     export.add_argument("--project", type=Path, required=True)
     export.add_argument("--dest", type=Path, required=True)
+    package = sub.add_parser("package", help="Create portable Reeler package")
+    package.add_argument("--project", type=Path, required=True)
+    package.add_argument("--dest", type=Path, required=True)
+    verify_package_parser = sub.add_parser("verify-package", help="Verify portable package checksums")
+    verify_package_parser.add_argument("--bundle", type=Path, required=True)
     imp = sub.add_parser("import", help="Import portable project bundle")
     imp.add_argument("--bundle", type=Path, required=True)
     args = parser.parse_args()
@@ -699,12 +723,13 @@ def main():
         project = plan_project(args.prompt, args.max_seconds, args.style, provider, research_web=args.research)
         print(write_project(project, args.output))
     elif args.cmd == "mockup":
-        project=json.loads(args.project.read_text()); outputs=create_mockups(project,args.output or args.project.parent/"mockups")
+        output_dir=args.output or args.project.parent/"mockups"
+        result=run_stage(args.project,"mockups",output_dir,ai_command=args.ai_command)
+        outputs=result["outputs"]
         if args.shot:
-            wanted=args.shot.removeprefix("beat_").removeprefix("sb-").removeprefix("shot-sb-")
+            wanted=args.shot.removeprefix("beat_").removeprefix("sb-").removeprefix("shot-sb-").removeprefix("shot-")
             outputs=[o for o in outputs if o["beat"]==wanted or o["id"].endswith(wanted)]
-            print(json.dumps(outputs,indent=2))
-        else: print(json.dumps(outputs,indent=2))
+        print(json.dumps(outputs,indent=2))
     elif args.cmd == "render-shot":
         print(json.dumps(render_shot(json.loads(args.project.read_text()),args.shot,args.output or args.project.parent/f"shot-{args.shot}",profile=args.profile,blender=args.blender,device=args.device,ffmpeg=args.ffmpeg,max_seconds=args.max_seconds,voiceover=args.voiceover,music=args.music,probe=not args.no_probe),indent=2))
     elif args.cmd == "approve":
@@ -734,10 +759,10 @@ def main():
         if args.set_stage:
             stage_name=args.set_stage
             if stage_name not in registry: raise ValueError("Unknown provider stage")
-            registry[stage_name].update({k:v for k,v in {"provider":args.provider,"model":args.model,"base_url":args.base_url,"voice":args.voice}.items() if v is not None})
+            registry[stage_name].update({k:v for k,v in {"provider":args.provider,"model":args.model,"base_url":args.base_url,"voice":args.voice,"command":args.command}.items() if v is not None})
             print(save_provider_registry(args.project,registry,user=args.user))
         elif args.test:
-            kind=args.provider or "manual"; model=args.model or ""; base_url=args.base_url or ""
+            kind=args.provider or "manual"; model=args.model or args.command or ""; base_url=args.base_url or ""
             print(json.dumps(test_provider(kind,model,base_url),indent=2))
         else:
             print(json.dumps(registry,indent=2))
@@ -747,6 +772,7 @@ def main():
             "device":args.device,"ffmpeg":args.ffmpeg,"voiceover":args.voiceover,"music":args.music,
             "music_gain":args.music_gain,"probe":not args.no_probe,"research_web":args.research,
             "research":args.research,"rights":args.rights,"visual":args.visual,"shot":args.shot,
+            "ai_command":args.ai_command,
         }
         if args.from_stage or args.to_stage:
             order=["research","script","storyboard","shotlist","audio","mockups","render"]
@@ -775,6 +801,12 @@ def main():
     elif args.cmd == "export":
         project = json.loads(args.project.read_text())
         print(export_project(project, args.dest))
+    elif args.cmd == "package":
+        from .package import package_project
+        print(package_project(args.project,args.dest))
+    elif args.cmd == "verify-package":
+        from .package import verify_package
+        print(json.dumps(verify_package(args.bundle),indent=2))
     elif args.cmd == "import":
         print(json.dumps(import_project(args.bundle), indent=2))
     elif args.cmd == "build":
