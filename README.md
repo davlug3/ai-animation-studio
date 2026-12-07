@@ -307,6 +307,21 @@ python3 -m studio.pipeline build ... \
 
 The command must read `{input}` audio and write plain text to `{output}`. Reeler checks **lexical recall/precision against generated voiceover**, not phoneme synchronization or pronunciation. Equivalent `transcription_command`, `render-shot`, `stage`, and `REELER_TRANSCRIPTION_COMMAND` paths are supported. With no transcription command, `audio_content_sync_gate=not_checked`; human listening remains required.
 
+### Rights, consent and release gate
+
+Every reel build writes `release.json` and reports `release_gate`, `release_blockers` and `ready_to_publish` in `qa_report.json`. The gate is fail-closed: missing licenses, missing voice/music consent, undeclared AI disclosure, unnamed reviewer or missing human approval block publication. Nothing is auto-approved.
+
+```sh
+python3 -m studio.pipeline build --prompt "..." --output output/reel \
+  --voiceover vo.wav --music music.wav \
+  --voice-license original --voice-consent approved \
+  --music-license cc0 --music-consent approved \
+  --ai-disclosure true --disclosure-text "Synthetic voice; procedural 3D scenes." \
+  --reviewer "Reviewer Name" --approve-rights --approve-voice-consent --approve-music
+```
+
+Only a human should pass approval flags. `package --require-release` and `verify-package --require-release` refuse a bundle whose release gate fails; package verification also rejects a checksum mismatch against the release manifest's recorded outputs. The gate checks metadata and explicit approvals — it cannot verify ownership, consent, facts, quality or visual appearance.
+
 ### AI-authored content
 
 The simple renderer invents no content unless a provider is configured. With `--provider`, Reeler uses optional `reel.plan_script_llm` for the `script` stage (also independently runnable through `stage --stage script` or registered `script` provider), then rebuilds structure, storyboard, shotlist, audio timing, and captions. Provider output is validated; failures use deterministic fallback with `_planner`, `_planner_provider`, `_planner_error`, and related provenance fields; provider error contents are not retained. No provider key is required. Agents can also author canonical `project.json`, revise validated proposals, or use `docs/external-agent.md` for real agent-authored Blender v2 scenes.

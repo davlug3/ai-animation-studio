@@ -1,0 +1,197 @@
+{
+  "brief": {
+    "prompt": "A small greenhouse at dawn: a tending robot arm waters trays of seedlings while warm light comes through the glass roof. Three quiet shots that establish the bench, the seedlings and the arm, without dialogue.",
+    "required_capabilities": [
+      "geometry.primitives",
+      "materials.principled",
+      "materials.procedural_surfaces",
+      "lighting.area",
+      "lighting.world_strength",
+      "camera.perspective",
+      "animation.transforms",
+      "render.cycles"
+    ],
+    "limitations": [
+      "One greenhouse bench vignette, not a full building or exterior",
+      "Static set; only the robot arm rotates during the third shot",
+      "Procedural materials only, no image textures",
+      "No characters, dialogue, fluid or cloth simulation"
+    ]
+  },
+  "production": {
+    "schema_version": 2,
+    "fps": 24,
+    "resolution": [480, 270],
+    "asset_catalog": "assets.json",
+    "render": {"samples": 8, "denoise": false},
+    "scenes": [
+      {
+        "id": "greenhouse",
+        "instances": [
+          {"id": "floor", "asset": "floor", "transform": {"location": [0, 0, -0.05]}},
+          {"id": "bench", "asset": "bench", "transform": {"location": [0, 0, 0]}},
+          {"id": "tray_left", "asset": "tray", "transform": {"location": [-0.38, -0.02, 0.94]}},
+          {"id": "tray_mid", "asset": "tray", "transform": {"location": [0.02, 0.02, 0.94]}},
+          {"id": "tray_right", "asset": "tray", "transform": {"location": [0.4, -0.02, 0.94]}},
+          {"id": "seedling_left", "asset": "seedling", "transform": {"location": [-0.42, -0.04, 0.99]}},
+          {"id": "seedling_mid", "asset": "seedling", "transform": {"location": [-0.02, 0.00, 0.99]}},
+          {"id": "seedling_right", "asset": "seedling", "transform": {"location": [0.36, -0.04, 0.99]}},
+          {"id": "robot_arm", "asset": "robot_arm", "transform": {"location": [-0.72, 0.16, 0.9]}},
+          {"id": "glass_back", "asset": "glass_panel", "transform": {"location": [0, 1.3, 1.25]}},
+          {"id": "glass_left", "asset": "glass_panel", "transform": {"location": [-1.6, 0, 1.25], "rotation_deg": [0, 0, 90]}},
+          {"id": "glass_right", "asset": "glass_panel", "transform": {"location": [1.6, 0, 1.25], "rotation_deg": [0, 0, 90]}},
+          {"id": "roof_left", "asset": "glass_panel", "transform": {"location": [-0.8, 0, 2.15], "rotation_deg": [0, -28, 0]}},
+          {"id": "roof_right", "asset": "glass_panel", "transform": {"location": [0.8, 0, 2.15], "rotation_deg": [0, 28, 0]}},
+          {"id": "beam", "asset": "beam", "transform": {"location": [0, 0, 2.32]}},
+          {"id": "lamp", "asset": "lamp", "transform": {"location": [0, -0.9, 1.85], "rotation_deg": [90, 0, 0]}}
+        ],
+        "world_strength": 0.35,
+        "lights": [
+          {"id": "dawn", "location": [2.6, -2.8, 1.9], "target": [0, 0, 0.95], "power_w": 220, "size_m": 1.4, "color": [1.0, 0.82, 0.62]},
+          {"id": "sky_fill", "location": [-2.2, -1.4, 1.7], "target": [0, 0, 1.0], "power_w": 55, "size_m": 1.8, "color": [0.62, 0.76, 1.0]},
+          {"id": "warm_bounce", "location": [0.8, 1.0, 1.2], "target": [0, 0, 0.9], "power_w": 25, "size_m": 0.6, "color": [1.0, 0.7, 0.45]}
+        ]
+      }
+    ],
+    "shots": [
+      {
+        "id": "dawn_wide",
+        "scene": "greenhouse",
+        "frames": 20,
+        "camera": {
+          "lens_mm": 35,
+          "keys": [
+            {"frame": 1, "location": [2.3, -2.7, 1.4], "target": [0, 0, 1.0]},
+            {"frame": 20, "location": [2.1, -2.45, 1.35], "target": [0, 0, 1.0]}
+          ]
+        },
+        "animation": []
+      },
+      {
+        "id": "tray_close",
+        "scene": "greenhouse",
+        "frames": 20,
+        "camera": {
+          "lens_mm": 65,
+          "keys": [
+            {"frame": 1, "location": [0.75, -1.15, 1.22], "target": [0.05, 0, 0.99]},
+            {"frame": 20, "location": [0.62, -1.02, 1.18], "target": [0.05, 0, 0.99]}
+          ]
+        },
+        "animation": []
+      },
+      {
+        "id": "arm_detail",
+        "scene": "greenhouse",
+        "frames": 20,
+        "camera": {
+          "lens_mm": 50,
+          "keys": [
+            {"frame": 1, "location": [-1.55, -1.6, 1.25], "target": [-0.62, 0.1, 0.98]},
+            {"frame": 20, "location": [-1.4, -1.45, 1.2], "target": [-0.62, 0.1, 0.98]}
+          ]
+        },
+        "animation": [
+          {
+            "instance": "robot_arm",
+            "keys": [
+              {"frame": 1, "rotation_deg": [0, 0, 0]},
+              {"frame": 20, "rotation_deg": [0, 0, -12]}
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "assets": {
+    "schema_version": 2,
+    "materials": [
+      {"id": "concrete", "base_color": [0.32, 0.31, 0.29], "metallic": 0, "roughness": 0.85, "surface": {"kind": "concrete", "detail": 6, "scale": [1.5, 1.5, 1.5]}},
+      {"id": "terra", "base_color": [0.55, 0.24, 0.12], "metallic": 0, "roughness": 0.62, "surface": {"kind": "ceramic", "contrast": 0.2}},
+      {"id": "soil", "base_color": [0.09, 0.07, 0.05], "metallic": 0, "roughness": 0.95, "surface": {"kind": "stone", "detail": 8, "scale": [6, 6, 6]}},
+      {"id": "leaf", "base_color": [0.12, 0.42, 0.15], "metallic": 0, "roughness": 0.48, "surface": {"kind": "plastic", "sheen": 0.2}},
+      {"id": "stem", "base_color": [0.28, 0.38, 0.16], "metallic": 0, "roughness": 0.6, "surface": {"kind": "plastic"}},
+      {"id": "steel", "base_color": [0.55, 0.57, 0.58], "metallic": 0.9, "roughness": 0.28, "surface": {"kind": "brushed_metal"}},
+      {"id": "glass", "base_color": [0.72, 0.84, 0.86], "metallic": 0, "roughness": 0.05, "surface": {"kind": "glass", "transmission": 0.92, "ior": 1.45}},
+      {"id": "robot", "base_color": [0.74, 0.71, 0.65], "metallic": 0.2, "roughness": 0.38, "surface": {"kind": "paint"}},
+      {"id": "amber", "base_color": [1.0, 0.62, 0.28], "metallic": 0, "roughness": 0.4, "surface": {"kind": "emissive", "emission_strength": 6.0}}
+    ],
+    "assets": [
+      {
+        "id": "floor",
+        "kind": "procedural",
+        "license": "original",
+        "parts": [
+          {"id": "slab", "primitive": "cube", "material": "concrete", "transform": {"location": [0, 0, 0], "scale": [8, 8, 0.1]}}
+        ]
+      },
+      {
+        "id": "bench",
+        "kind": "procedural",
+        "license": "original",
+        "parts": [
+          {"id": "top", "primitive": "cube", "material": "steel", "transform": {"location": [0, 0, 0.86], "scale": [1.5, 0.62, 0.08]}},
+          {"id": "leg_a", "primitive": "cube", "material": "steel", "transform": {"location": [-0.68, -0.24, 0.41], "scale": [0.07, 0.07, 0.82]}},
+          {"id": "leg_b", "primitive": "cube", "material": "steel", "transform": {"location": [0.68, -0.24, 0.41], "scale": [0.07, 0.07, 0.82]}},
+          {"id": "leg_c", "primitive": "cube", "material": "steel", "transform": {"location": [-0.68, 0.24, 0.41], "scale": [0.07, 0.07, 0.82]}},
+          {"id": "leg_d", "primitive": "cube", "material": "steel", "transform": {"location": [0.68, 0.24, 0.41], "scale": [0.07, 0.07, 0.82]}}
+        ]
+      },
+      {
+        "id": "tray",
+        "kind": "procedural",
+        "license": "original",
+        "parts": [
+          {"id": "shell", "primitive": "cube", "material": "terra", "transform": {"location": [0, 0, 0], "scale": [0.3, 0.26, 0.07]}},
+          {"id": "fill", "primitive": "cube", "material": "soil", "transform": {"location": [0, 0, 0.028], "scale": [0.27, 0.23, 0.02]}}
+        ]
+      },
+      {
+        "id": "seedling",
+        "kind": "procedural",
+        "license": "original",
+        "parts": [
+          {"id": "stalk", "primitive": "cylinder", "material": "stem", "transform": {"location": [0, 0, 0.06], "scale": [0.012, 0.012, 0.12]}},
+          {"id": "leaf_a", "primitive": "sphere", "material": "leaf", "transform": {"location": [-0.05, 0, 0.125], "rotation_deg": [0, -24, 0], "scale": [0.11, 0.05, 0.012]}},
+          {"id": "leaf_b", "primitive": "sphere", "material": "leaf", "transform": {"location": [0.05, 0.01, 0.135], "rotation_deg": [0, 24, 0], "scale": [0.11, 0.05, 0.012]}}
+        ]
+      },
+      {
+        "id": "robot_arm",
+        "kind": "procedural",
+        "license": "original",
+        "parts": [
+          {"id": "base", "primitive": "cylinder", "material": "robot", "transform": {"location": [0, 0, 0], "scale": [0.16, 0.16, 0.06]}},
+          {"id": "column", "primitive": "cylinder", "material": "steel", "transform": {"location": [0, 0, 0.2], "scale": [0.07, 0.07, 0.34]}},
+          {"id": "upper", "primitive": "cube", "material": "robot", "transform": {"location": [0.17, 0, 0.4], "scale": [0.34, 0.06, 0.06]}},
+          {"id": "wrist", "primitive": "cube", "material": "steel", "transform": {"location": [0.34, 0, 0.34], "scale": [0.05, 0.08, 0.05]}},
+          {"id": "nozzle", "primitive": "cylinder", "material": "amber", "transform": {"location": [0.38, 0, 0.27], "scale": [0.02, 0.02, 0.1]}}
+        ]
+      },
+      {
+        "id": "glass_panel",
+        "kind": "procedural",
+        "license": "original",
+        "parts": [
+          {"id": "pane", "primitive": "cube", "material": "glass", "transform": {"location": [0, 0, 0], "scale": [1.6, 0.02, 1.1]}}
+        ]
+      },
+      {
+        "id": "beam",
+        "kind": "procedural",
+        "license": "original",
+        "parts": [
+          {"id": "bar", "primitive": "cube", "material": "steel", "transform": {"location": [0, 0, 0], "scale": [0.06, 2.7, 0.06]}}
+        ]
+      },
+      {
+        "id": "lamp",
+        "kind": "procedural",
+        "license": "original",
+        "parts": [
+          {"id": "tube", "primitive": "cylinder", "material": "amber", "transform": {"location": [0, 0, 0], "scale": [0.04, 0.04, 1.2]}}
+        ]
+      }
+    ]
+  }
+}

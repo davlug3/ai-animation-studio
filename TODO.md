@@ -1,5 +1,17 @@
 # Session handoff — 2026-12-03
 
+## Latest checkpoint — 2026-12-07 (runtime audit, release gate, D6 greenhouse proof)
+
+- [x] Runtime audit on the actual host, not recorded evidence: Blender **4.0.2** (PRoot `ubuntu`), FFmpeg/FFprobe **9.1**, Python **3.14.6**, 8 CPU cores, **no GPU**, ~1.5 GiB free disk. Recorded in `output/runtime/runtime.json` by `python3 -m studio.probe --output output/runtime`. Prior docs claimed Blender 5.0.1 / FFmpeg 8.0.1; treat those as historical.
+- [x] Capability advertising reconciled: `physics.fluid` is `experimental` / `unverified` (fluid domain API present, fluid settings probe false); `render.cycles` advertises probed CPU only. `cycles_usable=true` even though the engine enum only lists EEVEE.
+- [x] Fixed `tests/test_reeler_remaining.py` writing to read-only `/tmp/opencode`; it now uses `tempfile.TemporaryDirectory()`.
+- [x] Added `studio.release`: versioned release manifest, license/consent/approval enums, checksummed outputs, blocker codes, and a gate that never self-approves. Wired into `build_reel` / `build_from_project` (QA `release_gate`, `release_blockers`, `ready_to_publish`), `critique_project`, portable package/`verify-package` (`--require-release`), and CLI flags for licenses, consent, AI disclosure, reviewer and explicit approvals. A failing gate blocks strict packaging.
+- [x] Native end-to-end smoke: `output/runtime-smoke-03/reel` — 5 shots × 12 frames, draft 360x640/16 samples, voiceover + music, 2.5 s, QA `status=ok`, audio/sync/timing gates pass, `release_gate=fail` with four expected blockers (pending voice consent, missing human approvals). `package --require-release` refused; non-strict package verified 21 files and reported the same blockers.
+- [x] Caption burn verified numerically (SSIM between master and captioned master, All 0.948 — frames changed; not visual approval).
+- [x] D6 second-brief proof: `benchmarks/d6-greenhouse/response.json` (agent-authored, original procedural greenhouse at dawn, 3 shots × 20 frames, 480x270/8 samples, 1 animated robot arm) rendered to `output/d6-greenhouse-01` on CPU. Structural inspection passed 3/3 with 0 issues; frames measured (YAVG 79–100, first/last SSIM 0.54–0.60); robot-arm rotation verified in the saved scene (0° frame 1 → −12° frame 20); review page + `review.json` + per-shot looping previews served over HTTP (all referenced files 200). **Visual approval pending; no images were viewed and no audio heard.**
+- [x] Checks: **219 tests passed**, all JS `node --check`, `git diff --check`.
+- [ ] Still blocked: human visual/audio approval, GPU, final 1080x1920 profile, real spoken-content transcription, live provider keys, production-quality D6 acceptance.
+
 ## Resume here
 
 **Primary goal:** reusable AI-assisted production of complete, editable Blender scenes from natural-language briefs. Read AGENTS.md and ROADMAP.md first. Do not resume isolated rigging experiments unless the production roadmap requires them.

@@ -6,7 +6,9 @@
 
 - Branch `main`; remote `origin`.
 - Implementation baseline `f3d5eb8`; docs checkpoint committed + pushed separately when `git rev-parse HEAD` advances. `origin/main` should match after push.
-- Tests baseline **206**. Re-run full suite + JS + `git diff --check`; don’t rely on stale counts.
+- Tests baseline **219**. Re-run full suite + JS + `git diff --check`; don’t rely on stale counts.
+- Runtime on this host (probed 2026-12-07): Blender 4.0.2 (PRoot `ubuntu`), FFmpeg/FFprobe 9.1, Python 3.14.6, 8 cores, no GPU, ~1.5 GiB free. Recording: `output/runtime/runtime.json`; re-probe with `python3 -m studio.probe --output output/runtime`.
+- Latest checkpoint: `TODO.md` 2026-12-07 runtime audit + release gate + D6 greenhouse. `output/d6-greenhouse-01/review/index.html` awaits human visual review.
 - Documentation + checkpoint history `TODO.md`, `DECISIONS.md`, `ROADMAP.md`, `HANDOFF.md`, `HANDOVER.md`, `SKILL.md`, `README.md`, `docs/`.
 
 ## Choose what to do

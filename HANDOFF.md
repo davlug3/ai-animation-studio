@@ -7,7 +7,8 @@
 - **Remote:** `origin/main`
 - **Implementation baseline:** `f3d5eb8` — `feat: add creative prompt + assisted external-AI production`
 - **Documentation checkpoint:** this handoff update; commit + push when checks pass. Latest revision at any time: `git rev-parse HEAD`.
-- **Working tree:** clean at start of documentation pass; generated test output is not committed.
+- **Latest work (uncommitted at time of writing):** runtime probe + capability reconciliation, release/rights gate wired through reel/pipeline/package, and D6 greenhouse render proof. Details in `TODO.md` latest checkpoint.
+- **Working tree:** generated test output is not committed; source/test/doc changes from the runtime + release + D6 pass are pending commit.
 - **Active execution plan:** `docs/PRODUCTION_PLAN.md`; checkpoint recorded in `TODO.md`.
 - **Handover for next session:** `HANDOVER.md`.
 
@@ -90,10 +91,13 @@ python3 -m studio.pipeline build --prompt "..." output/... --profile draft
 
 ## Verification recorded
 
-- `python3 -m unittest discover -s tests` — **206 passed**
+- `python3 -m unittest discover -s tests` — **219 passed**
 - All `review/**/*.js` `node --check` checks — passed
 - `git diff --check` — passed
 - `git diff --cached --check` — passed
+- `python3 -m studio.probe --output output/runtime` — actual host: Blender 4.0.2 (PRoot), FFmpeg/FFprobe 9.1, Python 3.14.6, 8 cores, no GPU, ~1.5 GiB free; Cycles CPU usable; fluid experimental/unverified.
+- Native release-gate smoke `output/runtime-smoke-03/reel` — draft 5×12 frames, 2.5 s, audio + sync gates pass, `release_gate=fail` with expected blockers; `package --require-release` refused; non-strict package verified 21 files.
+- D6 `benchmarks/d6-greenhouse/response.json` → `output/d6-greenhouse-01` — 3×20 frames at 480x270/8 samples, CPU; structural inspection 3/3 pass; measured frames; review page + previews verified over HTTP. Visual approval pending.
 - Wheel build + clean-venv checks — passed, including `reeler-assisted`
 - Real Blender rendered test `/tmp/opencode/reeler-creative-cli-test`
 - Real Blender scene test `/tmp/opencode/reeler-agent-v2-render`
@@ -102,7 +106,7 @@ python3 -m studio.pipeline build --prompt "..." output/... --profile draft
 - Native `scene.blend`, rendered PNG + previews, `run.json`, `inspection.json`, `review`, `review.json`, `captions`, `audio_sync`, QA checks verified where outputs exist.
 - Numeric/render checks are **not** visual, audio, factual, rights, or production acceptance.
 
-Runtime on this checkout: Blender 5.0.1; FFmpeg + FFprobe 8.0.1; Python 3.11+ required. No provider API keys currently needed for deterministic / agent-authored Blender or assisted manual modes.
+Runtime on this checkout (probed, not assumed): Blender 4.0.2 via `proot-distro login ubuntu`; FFmpeg + FFprobe 9.1; Python 3.14.6; 8 CPU cores; no GPU; ~1.5 GiB free disk. Probe: `python3 -m studio.probe --output output/runtime`. Earlier records of Blender 5.0.1 / FFmpeg 8.0.1 are historical. No provider API keys currently needed for deterministic / agent-authored Blender or assisted manual modes.
 
 ## Remaining incomplete / blocked
 
