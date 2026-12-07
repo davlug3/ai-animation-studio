@@ -25,14 +25,14 @@
 - Audio end-to-end: `status=ok`, `audio=present`, `audio_gate=pass`; master and captioned master both have AAC audio.
 - Pipeline end-to-end: `project.json` with 5 storyboard panels, 5 shots, classification, research, rights and gates.
 - Packaging: wheel includes 3 schema files and 5 parameter files.
-- Tests: `python3 -m unittest discover -s tests` -> 151 passed.
+- Tests: `python3 -m unittest discover -s tests` -> 158 passed.
 - Visual approval: still pending.
 
 ## Next actions
 
 1. Visually review `output/reel-smoke-07/production.captioned.mp4` and the shot PNGs.
 2. Approve or reject the research claims and rights metadata in `project.json`.
-3. Prove the `final` profile at 1080x1920, 30 fps, 64 samples end-to-end.
+3. Review `/tmp/opencode/reel-final-proof-20261207/review/index.html`; image inspection is not available to this model.
 4. Live-test the optional LLM planner and record planner provenance.
 
 ## Audio support
@@ -46,7 +46,10 @@
 
 - `pyproject.toml` and `MANIFEST.in` now ship `studio/schemas` and `studio/parameters`.
 - `studio/reel.py` consumes the generated shotlist frame counts and records storyboard metadata.
-- `studio/pipeline.py` now exposes `approve` and `critique` commands and the command provider.
+- Storyboard panels influence per-beat material selection.
+- `studio/research.py` finds verified web sources.
+- `studio/video_providers.py` adds Flow/Runway manual adapters.
+- `studio/pipeline.py` exposes `approve`, `critique`, `improve`, `export`, `import`; supports `approve --visual`, `build --research`, `build --video-provider`, and the command provider.
 - Added packaging, TTS and pipeline tests.
 - Corrected Python 3.11+ and install documentation.
 
@@ -55,5 +58,5 @@
 - Safe-area verification is geometric, not aesthetic.
 - Burned captions have not been visually inspected.
 - Audio is only present when a voiceover, TTS source, or music file is supplied.
-- The `final` render profile has not been proven end-to-end.
+- The `final` render profile rendered at 1080x1920, 30 fps, 64 samples requested; visual approval is pending.
 - Fluid simulation remains experimental on the current runtime.

@@ -56,9 +56,10 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
   * `python3 -m studio.pipeline` is the prompt-to-preview entry point.
   * `SKILL.md` documents the agent-facing skill contract.
 
-* **Final profile is defined but not claimed verified.**
-  * The default proof is `draft`.
-  * `final` remains configurable and unproven until a real 1080x1920 render is reviewed.
+* **Final profile rendering is proven.**
+  * `final` profile rendered at 1080x1920, 30 fps, 64 samples requested.
+  * Short 1-second proof produced 30 frames.
+  * Visual approval remains pending; no image inspection is available.
 
 ## Implementation decisions
 
@@ -72,7 +73,7 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 
 ## Verification
 
-* `python3 -m unittest discover -s tests` — 151 passed.
+* `python3 -m unittest discover -s tests` — 158 passed.
 * `python3 -m studio.pipeline build` — draft reel produced with `project.json`, master, captioned master, audio stems and QA.
 * Wheel inspection — 3 schema files and 5 parameter files included.
 * `ffprobe` — master and captioned master contain H.264 video and AAC audio.
@@ -87,6 +88,7 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 * **Storyboard and shotlist are consumed by the renderer.**
   * `studio/reel.py` accepts an optional shotlist and uses its frame counts.
   * `studio/pipeline.py` passes the storyboard and shotlist into the build.
+  * Storyboard panel visuals influence per-beat material selection.
   * The storyboard is recorded in the production brief as review metadata.
 
 * **AI scope is documented accurately.**

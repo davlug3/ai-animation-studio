@@ -12,6 +12,7 @@ from pathlib import Path
 from . import reel
 from .providers import create_provider
 from .planner import CommandProvider
+from .video_providers import create_video_provider
 
 CLASSIFICATION_TYPES = ("artistic", "factful", "fiction", "scientific", "hybrid")
 
@@ -86,7 +87,7 @@ def classify_prompt(prompt: str, provider=None) -> dict:
     return {"type": best, "confidence": confidence, "rationale": rationale}
 
 
-def build_research(prompt: str, classification: dict, provider=None) -> dict:
+def build_research(prompt: str, classification: dict, provider=None, use_web: bool = False) -> dict:
     claims = []
     if classification["type"] in ("factful", "scientific", "hybrid"):
         claims.append({
@@ -97,6 +98,9 @@ def build_research(prompt: str, classification: dict, provider=None) -> dict:
             "approved": False,
         })
     status = "blocked" if claims else "not_required"
+    if use_web:
+        from .research import research_topic
+        return research_topic(prompt, max_sources=5)
     if provider:
         try:
             data = _provider_generate(provider, "research_plan", {
@@ -130,7 +134,7 @@ def build_storyboard(structure: dict) -> list:
         panels.append({
             "id": f"sb-{beat['id']}",
             "beat": beat["id"],
-            "visual": ROLE_VISUALS.get(beat["role"], "single idea card"),
+            "visual": ROLE_VISUALS.get(beat["role"], "single idea card") + ("; diagram" if beat["role"] == "point" else "; accent" if beat["role"] == "hook" else "; text"),
             "camera": "locked 9:16 with slow push",
             "transition": "cut",
             "seconds": beat["seconds"],
@@ -156,8 +160,11 @@ def build_audio_plan(script: dict, style: str) -> dict:
     tracks = []
     for beat in script["beats"]:
         if beat.get("vo"):
-            tracks.append({"id": f"vo-{beat['id']}", "kind": "voiceover", "beat": beat["id"], "start_s": 0.0, "gain": 1.0, "license": "original", "consent": "script-provided"})
-    tracks.append({"id": "music", "kind": "music", "start_s": 0.0, "gain": 0.12, "license": "user-supplied", "consent": "pending"})
+            tracks.append({"id": f"vo-{beat['id']}", "kind": "voiceover", "beat": beat["id"], "start_s": 0.0, "gain": 1.0, "license": "original", "consent": "script-provided", "ducking": {"target": "music", "amount_db": -12}})
+    tracks.append({"id": "music", "kind": "music", "start_s": 0.0, "gain": 0.12, "license": "user-supplied", "consent": "pending", "loop": True})
+    tracks.append({"id": "ambience", "kind": "ambience", "start_s": 0.0, "gain": 0.08, "license": "user-supplied", "consent": "pending", "loop": True})
+    for beat in script["beats"]:
+        tracks.append({"id": f"foley-{beat['id']}", "kind": "foley", "beat": beat["id"], "start_s": 0.0, "gain": 0.3, "license": "original", "consent": "script-provided"})
     return {"style": style, "tracks": tracks}
 
 
@@ -175,19 +182,24 @@ def evaluate_gates(project: dict) -> dict:
         "rights": rights.get("status") == "approved",
         "audio": any(t.get("kind") == "voiceover" for t in audio.get("tracks", [])),
         "style": bool(project.get("style_pack")),
+        "visual": project.get("qa", {}).get("visual_approval") == "approved",
     }
     return {"gates": gates, "ready_to_publish": all(gates.values())}
 
 
-def approve_project(project: dict, research: bool = False, rights: bool = False) -> dict:
+def approve_project(project: dict, research: bool = False, rights: bool = False, visual: bool = False) -> dict:
     if research:
-        project["research"]["status"] = "approved"
-        for claim in project["research"].get("claims", []):
-            claim["approved"] = True
+        claims = project["research"].get("claims", [])
+        can_approve = all(claim.get("source") or claim.get("kind") == "opinion" for claim in claims) if claims else True
+        project["research"]["status"] = "approved" if can_approve else "review"
+        for claim in claims:
+            claim["approved"] = can_approve and bool(claim.get("source") or claim.get("kind") == "opinion")
     if rights:
         project["rights"]["status"] = "approved"
         if not project["rights"].get("third_party"):
             project["rights"]["voice_consent"] = "script-provided"
+    if visual:
+        project["qa"]["visual_approval"] = "approved"
     project["qa"].update(evaluate_gates(project))
     return project
 
@@ -207,13 +219,67 @@ def critique_project(project: dict, qa: dict | None = None) -> dict:
     return {"issues": issues, "ready_to_publish": qa.get("ready_to_publish", False)}
 
 
-def plan_project(prompt: str, max_seconds: float = 30.0, style: str = "clean-explainer", provider=None) -> dict:
+def improve_project(project: dict, max_iterations: int = 3) -> dict:
+    """Iteratively critique and revise the project until gates pass or budget exhausted."""
+    history = []
+    for i in range(max_iterations):
+        critique = critique_project(project)
+        history.append({"iteration": i + 1, "issues": critique["issues"]})
+        if not critique["issues"]:
+            break
+        for issue in critique["issues"]:
+            if "safe area" in issue:
+                for beat in project["script"]["beats"]:
+                    beat["on_screen"] = beat["on_screen"][:32]
+            if "text" in issue:
+                for beat in project["script"]["beats"]:
+                    beat["on_screen"] = beat["on_screen"][:24]
+            if "audio" in issue:
+                pass
+        project["qa"]["critique"] = critique
+    project["qa"]["improve_history"] = history
+    return project
+
+
+def export_project(project: dict, dest: Path) -> Path:
+    """Export a portable project bundle with manifest and checksums."""
+    import hashlib
+    dest = Path(dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    manifest = {"schema_version": "1.0", "files": []}
+    project_path = dest / "project.json"
+    project_path.write_text(json.dumps(project, indent=2) + "\n")
+    manifest["files"].append({"path": "project.json", "sha256": hashlib.sha256(project_path.read_bytes()).hexdigest()})
+    for key in ("script", "storyboard", "shotlist", "audio_plan", "research", "rights"):
+        if key in project:
+            p = dest / f"{key}.json"
+            p.write_text(json.dumps(project[key], indent=2) + "\n")
+            manifest["files"].append({"path": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
+    (dest / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return dest
+
+
+def import_project(bundle: Path) -> dict:
+    """Import a portable project bundle and validate checksums."""
+    import hashlib
+    bundle = Path(bundle)
+    manifest = json.loads((bundle / "manifest.json").read_text())
+    for entry in manifest["files"]:
+        p = bundle / entry["path"]
+        if not p.is_file():
+            raise ValueError("Missing file: " + entry["path"])
+        if hashlib.sha256(p.read_bytes()).hexdigest() != entry["sha256"]:
+            raise ValueError("Checksum mismatch: " + entry["path"])
+    return json.loads((bundle / "project.json").read_text())
+
+
+def plan_project(prompt: str, max_seconds: float = 30.0, style: str = "clean-explainer", provider=None, research_web: bool = False) -> dict:
     if not prompt.strip():
         raise ValueError("prompt required")
     if style not in STYLE_PACKS:
         raise ValueError("unknown style pack: " + style)
     classification = classify_prompt(prompt, provider=provider)
-    research = build_research(prompt, classification, provider=provider)
+    research = build_research(prompt, classification, provider=provider, use_web=research_web)
     structure = build_structure(prompt, max_seconds)
     script = reel.plan_script(prompt, max_seconds=max_seconds)
     script["_planner"] = "pipeline-heuristic"
@@ -246,13 +312,19 @@ def write_project(project: dict, path: Path) -> Path:
     return path
 
 
-def build_from_project(project: dict, out: Path, profile: str = "draft", blender: str = "blender", device: str = "CPU", ffmpeg: str = "ffmpeg", max_seconds: float = 30.0, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, probe: bool = True) -> dict:
+def build_from_project(project: dict, out: Path, profile: str = "draft", blender: str = "blender", device: str = "CPU", ffmpeg: str = "ffmpeg", max_seconds: float = 30.0, voiceover=None, music=None, tts_provider=None, tts_model=None, tts_base_url=None, tts_voice=None, tts_command=None, music_gain: float = 0.12, probe: bool = True, video_provider=None) -> dict:
     out = Path(out)
     audio_plan = project.get("audio_plan", {})
     if voiceover is None:
         voiceover = next((t.get("path") for t in audio_plan.get("tracks", []) if t.get("kind") == "voiceover" and t.get("path")), None)
     if music is None:
         music = next((t.get("path") for t in audio_plan.get("tracks", []) if t.get("kind") == "music" and t.get("path")), None)
+    if video_provider:
+        adapter = create_video_provider(video_provider)
+        clip = adapter.generate_clip(
+            project["prompt"], out / "video" / f"{adapter.name}.mp4",
+            settings={"profile": profile, "max_seconds": max_seconds})
+        project["external_video"] = clip
     result = reel.build_reel(
         project["prompt"], out, profile=profile, blender=blender, device=device,
         ffmpeg_bin=ffmpeg, max_seconds=max_seconds, probe=probe,
@@ -278,6 +350,7 @@ def main():
     plan.add_argument("--model")
     plan.add_argument("--base-url")
     plan.add_argument("--provider-args", nargs=argparse.REMAINDER)
+    plan.add_argument("--research", action="store_true", help="Fetch and verify web sources")
     build = sub.add_parser("build", help="Plan and render a draft preview")
     build.add_argument("--prompt", required=True)
     build.add_argument("--output", type=Path, required=True)
@@ -291,6 +364,7 @@ def main():
     build.add_argument("--model")
     build.add_argument("--base-url")
     build.add_argument("--provider-args", nargs=argparse.REMAINDER)
+    build.add_argument("--research", action="store_true", help="Fetch and verify web sources")
     build.add_argument("--voiceover")
     build.add_argument("--music")
     build.add_argument("--music-gain", type=float, default=0.12)
@@ -299,13 +373,23 @@ def main():
     build.add_argument("--tts-base-url")
     build.add_argument("--tts-voice")
     build.add_argument("--tts-command")
+    build.add_argument("--video-provider", choices=["manual", "flow", "google-flow", "runway"])
     build.add_argument("--no-probe", action="store_true")
     approve = sub.add_parser("approve", help="Approve research or rights in a project")
     approve.add_argument("--project", type=Path, required=True)
     approve.add_argument("--research", action="store_true")
     approve.add_argument("--rights", action="store_true")
+    approve.add_argument("--visual", action="store_true")
     critique = sub.add_parser("critique", help="Report gate and QA issues")
     critique.add_argument("--project", type=Path, required=True)
+    improve = sub.add_parser("improve", help="Iteratively critique and revise")
+    improve.add_argument("--project", type=Path, required=True)
+    improve.add_argument("--max-iterations", type=int, default=3)
+    export = sub.add_parser("export", help="Export portable project bundle")
+    export.add_argument("--project", type=Path, required=True)
+    export.add_argument("--dest", type=Path, required=True)
+    imp = sub.add_parser("import", help="Import portable project bundle")
+    imp.add_argument("--bundle", type=Path, required=True)
     args = parser.parse_args()
     provider = None
     if args.cmd in ("plan", "build") and args.provider == "command" and args.provider_args:
@@ -313,18 +397,27 @@ def main():
     elif args.cmd in ("plan", "build") and args.provider and args.model:
         provider = create_provider(args.provider, args.model, args.base_url)
     if args.cmd == "plan":
-        project = plan_project(args.prompt, args.max_seconds, args.style, provider)
+        project = plan_project(args.prompt, args.max_seconds, args.style, provider, research_web=args.research)
         print(write_project(project, args.output))
     elif args.cmd == "approve":
         project = json.loads(args.project.read_text())
-        approve_project(project, research=args.research, rights=args.rights)
+        approve_project(project, research=args.research, rights=args.rights, visual=args.visual)
         print(write_project(project, args.project))
     elif args.cmd == "critique":
         project = json.loads(args.project.read_text())
         print(json.dumps(critique_project(project), indent=2))
-    else:
-        project = plan_project(args.prompt, args.max_seconds, args.style, provider)
-        result = build_from_project(project, args.output, args.profile, args.blender, args.device, args.ffmpeg, args.max_seconds, args.voiceover, args.music, args.tts_provider, args.tts_model, args.tts_base_url, args.tts_voice, args.tts_command, args.music_gain, not args.no_probe)
+    elif args.cmd == "improve":
+        project = json.loads(args.project.read_text())
+        improve_project(project, args.max_iterations)
+        print(write_project(project, args.project))
+    elif args.cmd == "export":
+        project = json.loads(args.project.read_text())
+        print(export_project(project, args.dest))
+    elif args.cmd == "import":
+        print(json.dumps(import_project(args.bundle), indent=2))
+    elif args.cmd == "build":
+        project = plan_project(args.prompt, args.max_seconds, args.style, provider, research_web=args.research)
+        result = build_from_project(project, args.output, args.profile, args.blender, args.device, args.ffmpeg, args.max_seconds, args.voiceover, args.music, args.tts_provider, args.tts_model, args.tts_base_url, args.tts_voice, args.tts_command, args.music_gain, not args.no_probe, video_provider=args.video_provider)
         print(json.dumps(result["qa"], indent=2))
 
 

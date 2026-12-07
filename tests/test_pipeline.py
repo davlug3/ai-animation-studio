@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from studio.pipeline import classify_prompt, plan_project, build_from_project, evaluate_gates, approve_project, critique_project
+from studio.pipeline import classify_prompt, plan_project, build_from_project, evaluate_gates, approve_project, critique_project, improve_project, export_project, import_project
 from studio.tts import synthesize, TTSError
 
 
@@ -40,14 +40,52 @@ class PipelineTests(unittest.TestCase):
 
     def test_approve_project_updates_gates(self):
         project = plan_project("A news report about a study", max_seconds=6)
-        approve_project(project, research=True, rights=True)
+        project["research"]["claims"] = [{"id": "claim-1", "text": "A sourced claim.", "kind": "cited", "source": "https://example.com", "approved": False}]
+        approve_project(project, research=True, rights=True, visual=True)
         self.assertTrue(project["qa"]["gates"]["research"])
         self.assertTrue(project["qa"]["gates"]["rights"])
+        self.assertTrue(project["qa"]["gates"]["visual"])
+        self.assertTrue(project["qa"]["ready_to_publish"])
+
+    def test_approve_project_does_not_approve_unsourced_claims(self):
+        project = plan_project("A news report about a study", max_seconds=6)
+        approve_project(project, research=True)
+        self.assertFalse(project["qa"]["gates"]["research"])
 
     def test_critique_reports_issues(self):
         project = plan_project("A news report about a study", max_seconds=6)
         report = critique_project(project)
         self.assertTrue(any("gate failed" in issue for issue in report["issues"]))
+
+    def test_audio_plan_includes_full_cue_sheet(self):
+        project = plan_project("A short explainer", max_seconds=6)
+        kinds = {t["kind"] for t in project["audio_plan"]["tracks"]}
+        self.assertIn("voiceover", kinds)
+        self.assertIn("music", kinds)
+        self.assertIn("ambience", kinds)
+        self.assertIn("foley", kinds)
+
+    def test_improve_project_is_bounded(self):
+        project = plan_project("A news report about a study", max_seconds=6)
+        improve_project(project, max_iterations=2)
+        self.assertEqual(len(project["qa"]["improve_history"]), 2)
+
+    def test_export_import_roundtrip(self):
+        project = plan_project("A short explainer", max_seconds=6)
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "bundle"
+            export_project(project, dest)
+            restored = import_project(dest)
+            self.assertEqual(restored["prompt"], project["prompt"])
+
+    def test_video_provider_records_manual_provenance(self):
+        project = plan_project("A short explainer", max_seconds=6)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            with patch("studio.pipeline.reel.build_reel", return_value={"qa": {"status": "ok"}}):
+                build_from_project(project, out, profile="draft", video_provider="runway")
+            self.assertEqual(project["external_video"]["provider"], "runway")
+            self.assertEqual(project["external_video"]["mode"], "manual")
 
     def test_tts_command_adapter(self):
         with tempfile.TemporaryDirectory() as tmp:

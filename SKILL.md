@@ -17,7 +17,11 @@ Use this skill when the user wants a short video or animation from a prompt.
 6. Run `python3 -m studio.pipeline critique --project output/reel/project.json`.
 7. Revise the project JSON and rebuild; never overwrite approved output.
 
-Providers may be `command`, `ollama` or `openai-compatible`. Storyboard, shotlist and audio plan are deterministic.
+Providers may be `command`, `ollama` or `openai-compatible`. Storyboard, shotlist and audio plan are deterministic. Use `--research` to fetch and verify web sources.
+
+Video provider `manual`, `flow`, `google-flow` or `runway` records a manual/assisted handoff with provenance; it does not claim auto-driving.
+
+Additional commands: `approve --research --rights --visual`, `improve`, `critique`, `export`, `import`.
 
 ## Contracts
 

@@ -150,8 +150,17 @@ def compile_reel(script: dict, profile_name="preview", shotlist=None, storyboard
         _box_asset("track","track",1.44,0.02,0.022),
         _box_asset("fill","accent2",1.44,0.02,0.022),
     ]
+    storyboard_by_beat = {p.get("beat"): p for p in (storyboard or []) if p.get("beat")}
     for b in beats:
         mat = "accent" if b["role"]=="hook" else "accent2" if b["role"]=="cta" else "white"
+        panel = storyboard_by_beat.get(b["id"], {})
+        visual = str(panel.get("visual", "")).lower()
+        if "diagram" in visual:
+            mat = "accent2"
+        elif "cinematic" in visual or "accent" in visual:
+            mat = "accent"
+        elif "text" in visual:
+            mat = "white"
         wrapped, truncated = wrap_on_screen(b["on_screen"])
         if truncated:
             script.setdefault("_warnings",[]).append(f"{b['id']}: on_screen copy truncated to fit 3 lines")
