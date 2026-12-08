@@ -22,3 +22,11 @@ Next: verify new CI, extract services with parity tests and wire worker adapters
 
 ### Batch 2 — durable state
 Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart, dependency gating, concurrent claims, atomic rollback, expiry and cancellation. Fresh CI for this batch pending; initial batch CI succeeded. Expiry fails closed rather than re-running potentially active workers. No actual subprocess cancellation, artifact verification, retry or production integration claimed.
+
+### Batch 3 — service boundaries and contracts
+- Batch 2 regression CI passed: run 48078034261.
+- Extracted assisted artifact helpers to studio/artifact_service.py, retaining compatibility aliases.
+- Mounted read-only durable status/event routes via studio/job_api.py without changing legacy endpoints.
+- Added trusted callback worker with lease heartbeats and cooperative cancellation; real engine handlers, process termination and verified artifact commit pending.
+- Added standalone asset and rational-FPS editorial contracts and worker/API/timeline tests; no legacy migration yet.
+- Local native/browser checks remain deferred. Batch 3 CI pending. Next: project persistence, real worker adapters, compatibility fixtures and frontend shell integration.

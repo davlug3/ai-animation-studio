@@ -381,6 +381,10 @@ class Handler(SimpleHTTPRequestHandler):
         b=json.dumps(data).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
     def do_GET(self):
         path=urlsplit(self.path).path
+        from studio.job_api import dispatch_get
+        durable = dispatch_get(self.path, OUTPUT / 'production-jobs.sqlite')
+        if durable is not None:
+            return self.reply(*durable)
         if path in ("/","/studio","/studio/"):
             return self.ui_file(ROOT/"review"/"studio.html")
         if path in ("/pipeline","/pipeline.html","/reeler"):

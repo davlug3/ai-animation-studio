@@ -32,3 +32,7 @@ See PROGRESS.md for evidence, DECISIONS.md for rationale, README.md for supporte
 
 ## Implemented job persistence foundation (batch 2)
 JobStore uses a local SQLite file, schema version 1, transactional graph enqueue, dependency-aware claim by executor, attempt tokens, bounded leases, heartbeat, finish, cancellation request, conservative expiry recovery and cursor-based event polling. State and events commit together. This is a standalone repository, not a running scheduler: worker supervision, retries, artifact staging/fencing, blocked-dependency propagation, API/CLI integration and existing project migration remain planned. A failed predecessor leaves dependent jobs queued until explicit intervention; no automatic retry or external side effect is performed.
+
+
+## Batch 3 boundaries
+Artifact helpers retain assisted compatibility names. Job API exposes GET /api/production/jobs/status?id= and /api/production/jobs/events?after=&limit= against output/production-jobs.sqlite if present. Worker.run_once claims registered executors and maintains leases during trusted callbacks; no background daemon or actual Blender/provider handler is started. media_contracts defines immutable asset references, tracks and clips with rational FPS, dependency and range checks. Actual file confinement/checksum verification, source media duration, licensing approval, migrations and production adapters remain planned.

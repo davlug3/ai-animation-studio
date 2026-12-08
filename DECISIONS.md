@@ -138,3 +138,10 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 - Lease/attempt token fences stale completion; expired jobs fail closed because a worker might still be alive. Explicit reconciliation and retry are future work.
 - Cancellation is a state request until a worker acknowledges completion; it is not a process kill. Dependencies require complete predecessors.
 - User deferred native/local/browser verification until Local Commander returns; CI continues. No production gate is waived.
+
+
+## Wave 1 batch 3
+- Extract existing artifact helpers first, preserve assisted imports and legacy routes.
+- Read-only durable API under /api/production/jobs hides attempt tokens.
+- Worker uses trusted callbacks, never commands from job payloads; real adapters must verify outputs before confirming success.
+- Editorial frames are zero-based half-open ranges with rational FPS; v1 forbids overlapping clips on one track. Source duration validation, transitions and legacy adapters remain planned.

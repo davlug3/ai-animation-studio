@@ -591,3 +591,7 @@ Multiple clips may be scheduled per character with `motions` entries. Overlappin
 7. **Context belongs to the project.** Memory travels with the files, not with a provider, and the user can always read and edit it.
 8. **The AI proposes, the engine validates, the user approves.**
 9. **One engine, many clients.** The web app, CLI, chat and agents are thin front ends over the same engine and project files.
+
+
+### Experimental Wave 1 services
+Developer-only modules now include a durable job callback runner, read-only job status/event API and versioned media contracts. Existing production flows do not yet enqueue these jobs automatically. See PROGRESS.md for verification and limitations.
