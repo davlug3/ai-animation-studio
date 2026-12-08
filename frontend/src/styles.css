@@ -926,8 +926,10 @@ textarea::placeholder {
 .field--inline {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   margin: 0;
+  min-width: 0;
 }
 
 .field--inline label {
@@ -938,6 +940,7 @@ textarea::placeholder {
 .field--inline select {
   width: auto;
   min-width: 160px;
+  max-width: 100%;
 }
 
 /* Project */

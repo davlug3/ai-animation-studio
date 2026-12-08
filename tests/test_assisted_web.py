@@ -6,6 +6,7 @@ import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from studio.assisted import new_session
@@ -92,8 +93,19 @@ class AssistedWebTests(unittest.TestCase):
                     status,doc=call("/api/assisted/document?id="+name)
                     self.assertEqual(doc["session"]["rights"]["voice_consent"],"approved")
                     self.assertEqual(doc["session"]["rights"]["third_party"][0]["name"],"Fixture track")
-                    status,result=call("/api/assisted/stage-output",{"id":name,"stage":"shotlist","payload":{"shots":[{"id":"shot_01","title":"Hook","prompt":"blue card"}]},"source":"fixture","rights":"original","consent":"not-required"})
+                    envelope={"contract":"reeler.assisted.stage-output","contract_version":1,"stage":"shotlist","status":"complete","summary":"HTTP fixture shotlist","data":{"shots":[{"id":"shot_01","title":"Hook","prompt":"blue card"}]}}
+                    status,check=call("/api/assisted/stage-output/validate",{"id":name,"stage":"shotlist","payload":envelope})
+                    self.assertEqual(status,200);self.assertEqual(check["shot_count"],1)
+                    with self.assertRaises(HTTPError) as caught:
+                        call("/api/assisted/stage-output",{"id":name,"stage":"shotlist","payload":{"shots":[{"id":"shot_01","prompt":"blue card"}]}})
+                    self.assertEqual(caught.exception.code,400)
+                    error_body=json.loads(caught.exception.read())
+                    caught.exception.close()
+                    self.assertTrue(error_body["errors"])
+                    self.assertFalse(assisted_document(name)["session"]["outputs"])
+                    status,result=call("/api/assisted/stage-output",{"id":name,"stage":"shotlist","payload":envelope,"source":"fixture","rights":"original","consent":"not-required"})
                     self.assertEqual(status,200);self.assertEqual(result["shots"][0]["id"],"shot_01")
+                    self.assertEqual(result["output"]["contract_status"],"valid")
                     status,shots=call("/api/assisted/shots?id="+name)
                     self.assertEqual(status,200);self.assertEqual(shots[0]["shot"],"shot_01")
                     status,result=call("/api/assisted/package",{"id":name,"require_release":False})

@@ -10,7 +10,7 @@ Use when ChatGPT/Local Commander is the agent operating this repo.
 1. Create or open a session.
 2. Read `next` and `questions`.
 3. Ask/record missing interview answers.
-4. For each stage, produce the actual stage output in chat (`--mode in_chat`) or use the prompt pack as the contract.
+4. For each stage, produce the actual stage output in chat (`--mode in_chat`) as one JSON object matching `response.schema`, or use the prompt pack as the contract.
 5. Import returned outputs with `stage-output` / `add-output`.
 6. For manual-only apps (Google Flow, Runway, Veo), generate per-shot handoff prompts and wait for returned artifacts.
 7. Assemble, review actual media, approve specific outputs/shots, then package with release gate.
@@ -79,10 +79,13 @@ python3 -m studio.pipeline assisted answer output/assisted/demo --question platf
 python3 -m studio.pipeline assisted rights output/assisted/demo --json '{"ai_disclosure":true,"disclosure_text":"Made with AI assistance"}'
 python3 -m studio.pipeline assisted next output/assisted/demo
 
-# stage prompt/output
+# stage prompt/output (pure JSON contracts)
 python3 -m studio.pipeline assisted prompt output/assisted/demo research --mode in_chat
 python3 -m studio.pipeline assisted stage-output output/assisted/demo shotlist \
-  --json '{"shots":[{"id":"shot_01","title":"Hook","duration_seconds":3,"prompt":"..."}]}'
+  --json '{"contract":"reeler.assisted.stage-output","contract_version":1,"stage":"shotlist","status":"complete","summary":"Two-shot hook","data":{"shots":[{"id":"shot_01","title":"Hook","duration_seconds":3,"prompt":"..."}]}}'
+
+# contract reference
+python3 -m studio.assisted schema --stage shotlist --kind output
 
 # artifact intake
 python3 -m studio.pipeline assisted add-output output/assisted/demo production \
@@ -106,10 +109,15 @@ Browser verification (headless Chromium) covered desktop 1440px and mobile 390px
 
 ## Output contracts
 
-- **shotlist**: JSON object with `shots[]`; each shot needs stable `id` (or `shot_number`) plus prompt/camera/action/timing fields. Import is strict.
-- **research/script/storyboard/audio/review**: structured text or JSON; record provenance and rights.
-- **production/render**: local file path (copied/checksummed), or URL recorded as unverified.
+Every stage uses the versioned pure-JSON envelopes documented in [assisted-contracts.md](assisted-contracts.md):
+
+- **Input** (`reeler.assisted.stage-input`): stage, mode, session brief/answers, task requirements + guardrails, prior context, and the exact output schema.
+- **Output** (`reeler.assisted.stage-output`): `contract`, `contract_version`, `stage`, `status`, `summary`, `data`, plus optional `assumptions`, `sources`, `rights`, `warnings`, `open_questions`.
+- **shotlist**: `data.shots[]`; each shot needs a stable `id` and a `prompt`. Import is strict and normalizes shot numbers.
+- **production/render**: artifact files stay attached through `add-output` (path copied/checksummed) or recorded as unverified URLs.
 - Every output records source/provider/model/rights/consent/notes.
+
+Validation failures write nothing and return structured `errors` (`path`, `code`, `message`). Approval-like fields are rejected: AI output cannot grant acceptance or release.
 
 ## Release gate
 

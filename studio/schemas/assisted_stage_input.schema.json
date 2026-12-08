@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reeler assisted stage input",
+  "description": "Stage-specific: response.schema is stage_output_schema(stage).",
+  "type": "object",
+  "properties": {
+    "contract": {
+      "const": "reeler.assisted.stage-input"
+    },
+    "contract_version": {
+      "const": 1
+    },
+    "stage": {
+      "enum": [
+        "intent",
+        "research",
+        "structure",
+        "script",
+        "storyboard",
+        "shotlist",
+        "audio",
+        "mockups",
+        "production",
+        "render",
+        "review",
+        "revision",
+        "final"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "handoff",
+        "in_chat"
+      ]
+    },
+    "session": {
+      "type": "object"
+    },
+    "task": {
+      "type": "object"
+    },
+    "context": {
+      "type": "object"
+    },
+    "shot": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "contract": {
+          "const": "reeler.assisted.stage-output"
+        },
+        "contract_version": {
+          "const": 1
+        },
+        "statuses": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "schema": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "contract",
+        "contract_version",
+        "statuses",
+        "schema"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "contract",
+    "contract_version",
+    "stage",
+    "mode",
+    "session",
+    "task",
+    "context",
+    "shot",
+    "response"
+  ],
+  "additionalProperties": false
+}

@@ -161,12 +161,15 @@ python3 -m studio.pipeline assisted questions output/assisted/my-reel --stage in
 python3 -m studio.pipeline assisted answer output/assisted/my-reel \
   --question platform --value "YouTube Shorts"
 
-# Get a copy-ready stage prompt
+# Get the JSON input contract for a stage
 python3 -m studio.pipeline assisted prompt output/assisted/my-reel shotlist --mode handoff
 
-# Import a returned output
+# Import the external AI's JSON output (validated against the stage schema)
 python3 -m studio.pipeline assisted stage-output output/assisted/my-reel shotlist \
-  --json '{"shots":[{"id":"shot_01","title":"Hook","duration_seconds":3,...}]}'
+  --json '{"contract":"reeler.assisted.stage-output","contract_version":1,"stage":"shotlist","status":"complete","summary":"Two-shot hook","data":{"shots":[{"id":"shot_01","title":"Hook","duration_seconds":3,"prompt":"..."}]}}'
+
+# Print any contract schema
+python3 -m studio.assisted schema --stage shotlist --kind output
 
 # Record rights and disclosure
 python3 -m studio.pipeline assisted rights output/assisted/my-reel \
@@ -182,7 +185,7 @@ python3 -m studio.pipeline assisted package output/assisted/my-reel output/packa
 python3 -m studio.pipeline assisted verify output/packages/my-reel --require-release
 ```
 
-See `docs/assisted-agent.md` for the full agent workflow, JSON contracts, and safety rules.
+See `docs/assisted-agent.md` for the full agent workflow and safety rules, and `docs/assisted-contracts.md` for the pure-JSON stage input/output contracts.
 
 ### Creative rendering: no required examples, presets, title-card structure, or shot limits
 

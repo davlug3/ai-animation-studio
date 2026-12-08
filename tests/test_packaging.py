@@ -15,6 +15,8 @@ class PackagingTests(unittest.TestCase):
     def test_runtime_data_files_exist(self):
         self.assertTrue((ROOT / "studio" / "schemas" / "production.schema.json").is_file())
         self.assertTrue((ROOT / "studio" / "schemas" / "assets.schema.json").is_file())
+        self.assertTrue((ROOT / "studio" / "schemas" / "assisted_stage_input.schema.json").is_file())
+        self.assertTrue((ROOT / "studio" / "schemas" / "assisted_stage_output.schema.json").is_file())
         self.assertTrue((ROOT / "studio" / "parameters" / "facial.json").is_file())
 
     def test_manifest_includes_data(self):

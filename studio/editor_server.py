@@ -421,6 +421,12 @@ class Handler(SimpleHTTPRequestHandler):
             query=parse_qs(urlsplit(self.path).query);name=(query.get("id") or query.get("project") or [""])[0]
             from studio.assisted import next_step
             return self.reply(next_step(assisted_path(name)))
+        if path=="/api/assisted/schema":
+            query=parse_qs(urlsplit(self.path).query);stage=(query.get("stage") or ["shotlist"])[0];kind=(query.get("kind") or ["output"])[0]
+            from studio.assisted_contracts import stage_input_schema, stage_output_schema
+            if kind=="input":return self.reply(stage_input_schema(stage))
+            if kind=="data":return self.reply(stage_output_schema(stage)["properties"]["data"])
+            return self.reply(stage_output_schema(stage))
         if path=="/api/projects":return self.reply(PROJECTS.list())
         if path=="/api/projects/templates":return self.reply(PROJECTS.templates_list())
         if path=="/api/projects/template-status":return self.reply(PROJECTS.template_status())
@@ -495,13 +501,13 @@ class Handler(SimpleHTTPRequestHandler):
         b=path.read_bytes();self.send_response(200);self.send_header("Content-Type",mimetypes.guess_type(str(path))[0] or "application/octet-stream");self.send_header("Content-Length",str(len(b)));self.send_header("Cache-Control","no-cache");self.end_headers();self.wfile.write(b)
 
     def do_POST(self):
-        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export','/api/pipeline/chat','/api/pipeline/chat-apply','/api/pipeline/stage','/api/pipeline/mockups','/api/pipeline/approve','/api/providers','/api/assisted/new','/api/assisted/chat','/api/assisted/output','/api/assisted/stage-output','/api/assisted/answer','/api/assisted/rights','/api/assisted/advance','/api/assisted/approve-output','/api/assisted/assemble','/api/assisted/package','/api/assisted/revise','/api/assisted/approve','/api/assisted/revision','/api/settings/keys') and not self.path.startswith('/api/settings/keys/'):return self.reply({'error':'Unknown endpoint'},404)
+        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export','/api/pipeline/chat','/api/pipeline/chat-apply','/api/pipeline/stage','/api/pipeline/mockups','/api/pipeline/approve','/api/providers','/api/assisted/new','/api/assisted/chat','/api/assisted/output','/api/assisted/stage-output','/api/assisted/stage-output/validate','/api/assisted/answer','/api/assisted/rights','/api/assisted/advance','/api/assisted/approve-output','/api/assisted/assemble','/api/assisted/package','/api/assisted/revise','/api/assisted/approve','/api/assisted/revision','/api/settings/keys') and not self.path.startswith('/api/settings/keys/'):return self.reply({'error':'Unknown endpoint'},404)
         if self.headers.get('Origin') not in tuple(f'http://{host}:{self.server.server_port}' for host in ('localhost','127.0.0.1')) or self.headers.get('Content-Type')!='application/json':
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
             n=int(self.headers.get('Content-Length','0'))
             if self.path=="/api/projects/save":limit=16*1024*1024
-            elif self.path in ('/api/assisted/output','/api/assisted/stage-output'):limit=4*1024*1024
+            elif self.path in ('/api/assisted/output','/api/assisted/stage-output','/api/assisted/stage-output/validate'):limit=4*1024*1024
             elif self.path in ('/api/assisted/chat','/api/assisted/revise','/api/assisted/revision'):limit=256*1024
             else:limit=16384
             if not 0<n<=limit:raise ValueError('Invalid request size')
@@ -538,19 +544,23 @@ class Handler(SimpleHTTPRequestHandler):
                 with LOCK:result=set_rights(session_path,**values)
                 result["evaluation"].pop("session",None)
                 return self.reply(result)
-            if self.path=="/api/assisted/stage-output":
+            if self.path in ("/api/assisted/stage-output","/api/assisted/stage-output/validate"):
                 name=data["id"];session_path=assisted_path(name)
-                from studio.assisted import import_stage_output
+                from studio.assisted import import_stage_output, validate_stage_output_import
                 payload=data.get("payload")
                 if payload is None and data.get("json") not in (None,""):
                     payload=json.loads(data["json"]) if isinstance(data["json"],str) else data["json"]
+                artifact_path=assisted_artifact_source(name,data.get("path",""))
                 with LOCK:
-                    result=import_stage_output(
-                        session_path,data.get("stage","shotlist"),data.get("content",""),payload,
-                        path=assisted_artifact_source(name,data.get("path","")),shot=data.get("shot",""),provider=data.get("provider",""),
-                        model=data.get("model",""),rights=data.get("rights","pending"),consent=data.get("consent","pending"),
-                        source=data.get("source",""),notes=data.get("notes",""),audio_kind=data.get("audio_kind",""),
-                    )
+                    if self.path.endswith("/validate"):
+                        result=validate_stage_output_import(session_path,data.get("stage","shotlist"),data.get("content",""),payload,path=artifact_path)
+                    else:
+                        result=import_stage_output(
+                            session_path,data.get("stage","shotlist"),data.get("content",""),payload,
+                            path=artifact_path,shot=data.get("shot",""),provider=data.get("provider",""),
+                            model=data.get("model",""),rights=data.get("rights","pending"),consent=data.get("consent","pending"),
+                            source=data.get("source",""),notes=data.get("notes",""),audio_kind=data.get("audio_kind",""),
+                        )
                 result.pop("session",None);return self.reply(result)
             if self.path=="/api/assisted/output":
                 name=data["id"];session_path=assisted_path(name)
@@ -720,7 +730,10 @@ class Handler(SimpleHTTPRequestHandler):
                 ACTIVE.add(ident)
                 threading.Thread(target=run_job,args=(module,folder),daemon=True).start()
             return self.reply({'id':ident},202)
-        except (ValueError,KeyError,TypeError,OSError) as e:return self.reply({'error':str(e)},400)
+        except (ValueError,KeyError,TypeError,OSError) as e:
+            body={'error':str(e)}
+            if getattr(e,'errors',None):body['errors']=e.errors
+            return self.reply(body,400)
 
     def submit_physics(self,data):
         from studio.physics_runtime import snapshot

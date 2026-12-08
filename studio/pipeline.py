@@ -808,7 +808,7 @@ def main():
     creative_prompt.add_argument("--device", choices=["CPU", "CUDA", "OPTIX"], default="CPU")
     creative_prompt.add_argument("--ffmpeg", default="ffmpeg")
     assisted = sub.add_parser("assisted", help="Conversational external-AI production without Blender")
-    assisted.add_argument("action", choices=["new","chat","prompt","shots","questions","answer","rights","next","advance","add-output","stage-output","import","revise","approve","approve-output","approve-shot","assemble","package","verify","show","evaluate"])
+    assisted.add_argument("action", choices=["new","chat","prompt","shots","questions","answer","rights","next","advance","add-output","stage-output","import","schema","revise","approve","approve-output","approve-shot","assemble","package","verify","show","evaluate"])
     assisted.add_argument("session", type=Path, help="Session directory, session.json, or package bundle")
     assisted.add_argument("--prompt", default="")
     assisted.add_argument("--message", default="")
@@ -981,9 +981,15 @@ def main():
             new_session, next_step, package_session, prompt_pack, questions, revise, set_rights,
             shot_prompts, verify_session_package,
         )
+        from .assisted_contracts import stage_input_schema, stage_output_schema
         explicit_stage = bool(args.stage_arg or args.stage)
         stage = args.stage_arg or args.stage or "intent"
-        if args.action == "new":
+        if args.action == "schema":
+            if not explicit_stage:raise ValueError("--stage required")
+            if args.kind == "input":result=stage_input_schema(stage)
+            elif args.kind == "data":result=stage_output_schema(stage)["properties"]["data"]
+            else:result=stage_output_schema(stage)
+        elif args.action == "new":
             if not args.prompt.strip():raise ValueError("--prompt required")
             result={"session":str(new_session(args.prompt,args.session,args.app,args.style,args.duration,args.aspect,args.output_type))}
         elif args.action == "chat":

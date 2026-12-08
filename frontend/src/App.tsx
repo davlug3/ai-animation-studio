@@ -15,6 +15,7 @@ import {
   useState,
 } from "react";
 import {
+  ApiError,
   addOutput,
   advanceSession,
   answerQuestion,
@@ -29,6 +30,7 @@ import {
   getQuestions,
   getShots,
   importStageOutput,
+  validateStageOutput,
   packageSession,
   reviseShot,
   saveRights,
@@ -48,6 +50,7 @@ import {
 import { answerText, pretty, stageLabel } from "./lib/format";
 import type {
   AssistedDocument,
+  ContractErrorItem,
   MessageMode,
   NextStep,
   Output,
@@ -57,6 +60,7 @@ import type {
   Question,
   QuestionsResult,
   Shot,
+  StageValidationResult,
 } from "./lib/types";
 import { ApprovalsPanel } from "./components/ApprovalsPanel";
 import { ChatPanel } from "./components/ChatPanel";
@@ -127,6 +131,7 @@ function makeOutputForm(stage: string, app: string): OutputFormState {
     shot: "",
     audioKind: "",
     content: "",
+    jsonPath: "",
     path: "",
     sourceUrl: "",
     provider: app || "chatgpt",
@@ -136,6 +141,10 @@ function makeOutputForm(stage: string, app: string): OutputFormState {
     consent: "pending",
     notes: "",
   };
+}
+
+function contractErrors(error: unknown): ContractErrorItem[] {
+  return error instanceof ApiError ? error.errors : [];
 }
 
 export default function App() {
@@ -196,6 +205,9 @@ export default function App() {
   );
   const [outputSaving, setOutputSaving] = useState(false);
   const [stageImporting, setStageImporting] = useState(false);
+  const [stageValidating, setStageValidating] = useState(false);
+  const [stageValidation, setStageValidation] = useState<StageValidationResult | null>(null);
+  const [contractErrorItems, setContractErrorItems] = useState<ContractErrorItem[]>([]);
   const [outputError, setOutputError] = useState<string | null>(null);
   const [outputBusyId, setOutputBusyId] = useState<string | null>(null);
 
@@ -635,14 +647,19 @@ export default function App() {
     }
   }
 
-  function validateOutput(requireContent: boolean): string | null {
+  function validateOutput(): string | null {
+    if (!selectedId) return "Open or create a session first.";
+    if (!outputForm.path.trim() && !outputForm.sourceUrl.trim()) {
+      return "Add a local file path or a source URL.";
+    }
+    return null;
+  }
+
+  function validateStageJson(): string | null {
     if (!selectedId) return "Open or create a session first.";
     if (!outputForm.stage) return "Choose a stage.";
-    if (requireContent && !outputForm.content.trim() && !outputForm.path.trim()) {
-      return "Paste a structured result or add a local file path.";
-    }
-    if (!requireContent && !outputForm.content.trim() && !outputForm.path.trim() && !outputForm.sourceUrl.trim()) {
-      return "Paste content, add a local file, or record a source URL.";
+    if (!outputForm.content.trim() && !outputForm.jsonPath.trim()) {
+      return "Paste the stage JSON envelope or add a .json file path.";
     }
     return null;
   }
@@ -650,16 +667,18 @@ export default function App() {
   async function handleSaveOutput(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedId) return;
-    const validation = validateOutput(false);
+    const validation = validateOutput();
     if (validation) {
       setOutputError(validation);
-      document.getElementById("output-content")?.focus();
+      document.getElementById("output-path")?.focus();
       return;
     }
     setOutputError(null);
+    setContractErrorItems([]);
+    setStageValidation(null);
     setOutputSaving(true);
     try {
-      const result = (await addOutput({
+      await addOutput({
         id: selectedId,
         stage: outputForm.stage,
         kind: outputForm.kind,
@@ -671,20 +690,13 @@ export default function App() {
         source: outputForm.source,
         notes: outputForm.notes,
         audio_kind: outputForm.audioKind,
-        content: outputForm.content,
+        content: "",
         path: outputForm.path,
         source_url: outputForm.sourceUrl,
-      })) as Output;
-      if (result.shotlist_import_error) {
-        announce(`Output saved, but the shotlist could not be parsed: ${result.shotlist_import_error}`, "error");
-      } else if (outputForm.stage === "shotlist") {
-        announce("Shotlist output saved and normalized. Review the shots in step 6.", "success");
-      } else {
-        announce("Output saved. It stays unapproved until you accept it in step 10.", "success");
-      }
+      });
+      announce("Output saved. It stays unapproved until you accept it in step 10.", "success");
       setOutputForm((current) => ({
         ...current,
-        content: "",
         path: "",
         sourceUrl: "",
         source: "",
@@ -699,15 +711,47 @@ export default function App() {
     }
   }
 
-  async function handleStageImport() {
+  async function handleValidateStageImport() {
     if (!selectedId) return;
-    const validation = validateOutput(true);
+    const validation = validateStageJson();
     if (validation) {
       setOutputError(validation);
       document.getElementById("output-content")?.focus();
       return;
     }
     setOutputError(null);
+    setContractErrorItems([]);
+    setStageValidation(null);
+    setStageValidating(true);
+    try {
+      const result = await validateStageOutput({
+        id: selectedId,
+        stage: outputForm.stage,
+        content: outputForm.content,
+        path: outputForm.jsonPath,
+      });
+      setStageValidation(result);
+      announce(`Contract valid for ${result.stage}: ${result.status}.`, "success");
+    } catch (error) {
+      setOutputError(errorText(error));
+      setContractErrorItems(contractErrors(error));
+      announce(`Contract check failed: ${errorText(error)}`, "error");
+    } finally {
+      setStageValidating(false);
+    }
+  }
+
+  async function handleStageImport() {
+    if (!selectedId) return;
+    const validation = validateStageJson();
+    if (validation) {
+      setOutputError(validation);
+      document.getElementById("output-content")?.focus();
+      return;
+    }
+    setOutputError(null);
+    setContractErrorItems([]);
+    setStageValidation(null);
     setStageImporting(true);
     try {
       const result = (await importStageOutput({
@@ -722,27 +766,25 @@ export default function App() {
         notes: outputForm.notes,
         audio_kind: outputForm.audioKind,
         content: outputForm.content,
-        path: outputForm.path,
+        path: outputForm.jsonPath,
       })) as { output?: Output; shots?: Shot[] };
       const count = result.shots?.length || 0;
       announce(
         count
-          ? `Structured shotlist imported with ${count} shots.`
-          : "Structured stage output imported.",
+          ? `Contract-valid shotlist imported with ${count} shots.`
+          : "Contract-valid stage output imported.",
         "success",
       );
       setOutputForm((current) => ({
         ...current,
         content: "",
-        path: "",
-        sourceUrl: "",
-        source: "",
-        notes: "",
+        jsonPath: "",
       }));
       setDataNonce((value) => value + 1);
     } catch (error) {
       setOutputError(errorText(error));
-      announce(`Could not import the structured output: ${errorText(error)}`, "error");
+      setContractErrorItems(contractErrors(error));
+      announce(`Could not import the stage output: ${errorText(error)}`, "error");
     } finally {
       setStageImporting(false);
     }
@@ -1200,12 +1242,18 @@ export default function App() {
                   onChange={(patch) => {
                     setOutputForm((current) => ({ ...current, ...patch }));
                     setOutputError(null);
+                    setContractErrorItems([]);
+                    setStageValidation(null);
                   }}
                   onSubmit={handleSaveOutput}
                   onStageImport={() => void handleStageImport()}
+                  onValidate={() => void handleValidateStageImport()}
                   saving={outputSaving}
                   importing={stageImporting}
+                  validating={stageValidating}
                   error={outputError}
+                  contractErrors={contractErrorItems}
+                  validation={stageValidation}
                 />
 
                 <ShotsPanel

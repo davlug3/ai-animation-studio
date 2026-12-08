@@ -58,6 +58,7 @@ python3 -m studio.pipeline assisted new output/assisted/my-project \
 - Apps ChatGPT / Google Flow / Runway / Google Veo / other.
 - Conversational `chat`, per-stage `prompt`, per-shot `shots`, `add-output`, targeted `revise`, explicit `approve`, `evaluate`, `show`.
 - Per-stage prompts; per-shot production prompts + references + camera + motion + audio; research + fact check; storyboard/shotlist; audio; review; revision; final.
+- Versioned pure-JSON stage contracts (`reeler.assisted.stage-input` / `reeler.assisted.stage-output`); strict validated imports; `assisted schema --stage ...`; see `docs/assisted-contracts.md`.
 - Outputs + local checksum + optional FFprobe + source + provenance + rights + consent + disclosure; no secrets.
 - **No auto-driving ChatGPT/Google Flow/Runway/Google Veo.**
 - **Google Flow has no verified official API in Reeler.**

@@ -18,7 +18,7 @@ Use this skill when the user wants a short video, animation, reel, scene, storyb
 
 ### Assisted external AI workflow
 
-Read `docs/assisted-agent.md` for the full agent loop. This mode is **no Blender** and **fail-closed** for release.
+Read `docs/assisted-agent.md` and `docs/assisted-contracts.md` for the full agent loop and JSON contracts. This mode is **no Blender** and **fail-closed** for release.
 
 ```sh
 python3 -m studio.pipeline assisted new output/assisted/my-project \
@@ -39,11 +39,11 @@ python3 -m studio.pipeline assisted answer output/assisted/my-project --question
 python3 -m studio.pipeline assisted rights output/assisted/my-project --json '{"ai_disclosure":true,"disclosure_text":"Made with AI assistance","music_license":"approved"}'
 python3 -m studio.pipeline assisted next output/assisted/my-project
 python3 -m studio.pipeline assisted prompt output/assisted/my-project research --app chatgpt --mode handoff
-python3 -m studio.pipeline assisted stage-output output/assisted/my-project shotlist --json '{"shots":[{"id":"shot_01","title":"...","prompt":"..."}]}'
+python3 -m studio.pipeline assisted stage-output output/assisted/my-project shotlist --json '{"contract":"reeler.assisted.stage-output","contract_version":1,"stage":"shotlist","status":"complete","summary":"...","data":{"shots":[{"id":"shot_01","title":"...","prompt":"..."}]}}'
 python3 -m studio.pipeline assisted shots output/assisted/my-project --app google-flow
 ```
 
-Stages: `intent`, `research`, `structure`, `script`, `storyboard`, `shotlist`, `audio`, `mockups`, `production`, `render`, `review`, `revision`, `final`. Intent uses a structured interview/brief. Later prompts include prior accepted outputs, brief, and schema. Shotlist output must be valid JSON with stable IDs.
+Stages: `intent`, `research`, `structure`, `script`, `storyboard`, `shotlist`, `audio`, `mockups`, `production`, `render`, `review`, `revision`, `final`. Intent uses a structured interview/brief. Later prompts include prior accepted outputs, brief, and the exact output schema. Every stage exchanges the versioned pure-JSON envelopes in `docs/assisted-contracts.md`; imports are strict and shotlist output needs stable IDs plus prompts.
 
 **App guides**
 

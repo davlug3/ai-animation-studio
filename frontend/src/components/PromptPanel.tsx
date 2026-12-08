@@ -66,8 +66,8 @@ export function PromptPanel({
       <SectionHeader
         id="step-prompt"
         step={3}
-        title="Copy the prompt for this stage"
-        description={`Use this in ${appName}, then bring the result back in step 5. The prompt includes the brief, stage contract, guardrails, and prior context.`}
+        title="Copy the JSON contract for this stage"
+        description={`Send this JSON to ${appName}, then import the JSON result in step 5. It contains the brief, task contract, prior context, and the exact output schema.`}
         aside={
           prompt ? (
             <Badge tone="info" icon={ScrollText}>
@@ -134,8 +134,8 @@ export function PromptPanel({
             </Button>
             <CopyButton
               text={prompt?.prompt || ""}
-              label="Copy prompt"
-              copiedLabel="Prompt copied"
+              label="Copy JSON"
+              copiedLabel="JSON copied"
               variant="primary"
               onCopied={onCopied}
               onFailed={onCopyFailed}
@@ -165,6 +165,9 @@ export function PromptPanel({
               <Badge tone="neutral" icon={Wand2}>
                 {prompt.app_name}
               </Badge>
+              <Badge tone="info" icon={FileJson}>
+                JSON contract v{String(prompt.input?.contract_version ?? 1)}
+              </Badge>
               <Badge tone="neutral" icon={FileJson}>
                 Output: {prompt.output_contract || "Stage output"}
               </Badge>
@@ -193,7 +196,7 @@ export function PromptPanel({
             <div className="prompt-output">
               <div className="prompt-output__head">
                 <span>
-                  <Clipboard size={16} aria-hidden="true" /> Copy-ready prompt
+                  <Clipboard size={16} aria-hidden="true" /> JSON input contract
                 </span>
                 <CopyButton
                   text={prompt.prompt}
@@ -208,11 +211,11 @@ export function PromptPanel({
               <pre>{prompt.prompt}</pre>
             </div>
 
-            <Details summary="Show output contract and schema">
+            <Details summary="Show the required output schema">
               <p className="muted-copy">{prompt.output_contract || "See the prompt."}</p>
-              {prompt.schema ? (
+              {prompt.response_schema ? (
                 <pre className="code-block">
-                  {JSON.stringify(prompt.schema, null, 2)}
+                  {JSON.stringify(prompt.response_schema, null, 2)}
                 </pre>
               ) : null}
             </Details>

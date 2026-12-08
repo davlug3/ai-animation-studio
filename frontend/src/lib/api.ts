@@ -1,19 +1,23 @@
 import type {
   AssistedDocument,
+  ContractErrorItem,
   NextStep,
   PackageResult,
   PromptPack,
   QuestionsResult,
   Shot,
+  StageValidationResult,
 } from "./types";
 
 export class ApiError extends Error {
   status: number;
+  errors: ContractErrorItem[];
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, errors: ContractErrorItem[] = []) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.errors = errors;
   }
 }
 
@@ -35,11 +39,10 @@ async function request<T>(path: string, data?: unknown): Promise<T> {
     payload = null;
   }
   if (!response.ok) {
-    const message =
-      payload && typeof payload === "object" && "error" in payload
-        ? String((payload as { error?: unknown }).error)
-        : `Request failed (${response.status})`;
-    throw new ApiError(message, response.status);
+    const body =
+      payload && typeof payload === "object" ? (payload as { error?: unknown; errors?: ContractErrorItem[] }) : {};
+    const message = body.error !== undefined ? String(body.error) : `Request failed (${response.status})`;
+    throw new ApiError(message, response.status, Array.isArray(body.errors) ? body.errors : []);
   }
   return payload as T;
 }
@@ -151,6 +154,15 @@ export function importStageOutput(
   payload: Record<string, unknown>,
 ): Promise<unknown> {
   return request("/api/assisted/stage-output", payload);
+}
+
+export function validateStageOutput(
+  payload: Record<string, unknown>,
+): Promise<StageValidationResult> {
+  return request<StageValidationResult>(
+    "/api/assisted/stage-output/validate",
+    payload,
+  );
 }
 
 export function approveOutput(payload: {

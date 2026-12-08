@@ -22,6 +22,18 @@ from pathlib import Path
 
 from . import package as package_mod
 from . import release as release_mod
+from .assisted_contracts import (
+    CONTRACT_VERSION,
+    INPUT_CONTRACT,
+    OUTPUT_CONTRACT,
+    OUTPUT_STATUSES,
+    ContractError,
+    parse_contract_json,
+    stage_input_schema,
+    stage_output_schema,
+    validate_stage_input,
+    validate_stage_output,
+)
 
 SECRET_PATTERNS = [
     re.compile(r"\bBearer\s+[A-Za-z0-9._~+/=-]+", re.I),
@@ -87,7 +99,7 @@ GUARDRAILS = [
     "Unsupported app capabilities are reported; prompts don’t invent app features or silently downgrade.",
 ]
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 ASPECTS = ("9:16", "16:9", "1:1", "4:5", "3:4", "auto")
 OUTPUT_TYPES = ("video", "image", "audio", "mixed", "text")
 STAGE_ORDER = [stage["id"] for stage in STAGES]
@@ -148,27 +160,6 @@ QUESTION_BANK = {
     ],
 }
 
-SHOTLIST_SCHEMA = {
-    "shots": [
-        {
-            "id": "shot_01",
-            "shot_number": 1,
-            "title": "Short shot title",
-            "purpose": "Why this shot exists",
-            "duration_seconds": 3,
-            "camera": "framing, angle, lens, movement",
-            "location": "consistent location id/description",
-            "characters": ["character_or_prop_id"],
-            "action": "what happens",
-            "audio": "dialogue, SFX, ambience or none",
-            "negative": "what must not appear",
-            "reference_images": ["licensed input image path or id"],
-            "prompt": "copy-ready provider prompt for this shot",
-        }
-    ]
-}
-
-
 def _brief_defaults(prompt: str, style: str, duration: int, aspect: str, output_type: str) -> dict:
     return {
         "platform": "",
@@ -204,7 +195,7 @@ def _brief_defaults(prompt: str, style: str, duration: int, aspect: str, output_
 
 
 def _upgrade_session(session: dict) -> dict:
-    """Add v2 fields in memory. Existing v1 sessions remain readable."""
+    """Add current-schema fields in memory. Older sessions remain readable."""
     if not isinstance(session, dict):
         raise ValueError("Assisted session must be an object")
     session.setdefault("brief", _brief_defaults(
@@ -228,6 +219,10 @@ def _upgrade_session(session: dict) -> dict:
     rights.setdefault("disclosure_text", "")
     rights.setdefault("disclosure", "AI-assisted/generated content disclosure status pending")
     session["schema_version"] = max(int(session.get("schema_version") or 1), SCHEMA_VERSION)
+    session.setdefault("contracts", {"input": INPUT_CONTRACT, "output": OUTPUT_CONTRACT, "version": CONTRACT_VERSION})
+    for output in session.get("outputs", []):
+        if not output.get("contract_status"):
+            output["contract_status"] = "valid" if output.get("contract") == OUTPUT_CONTRACT else "legacy"
     for stage in session.get("stages", []):
         stage.setdefault("status", "not_started")
         stage.setdefault("outputs", [])
@@ -302,6 +297,7 @@ def new_session(
     if target.exists():raise FileExistsError(f"Output exists: {target}")
     session = {
         "schema_version":SCHEMA_VERSION,
+        "contracts":{"input":INPUT_CONTRACT,"output":OUTPUT_CONTRACT,"version":CONTRACT_VERSION},
         "id":session_id or uuid.uuid4().hex,
         "created":_now(),
         "updated":_now(),
@@ -494,7 +490,7 @@ def next_step(session_path: Path) -> dict:
             "stage": stage_id,
             "prompt": pack["prompt"],
             "output_contract": pack["output_contract"],
-            "schema": pack.get("schema"),
+            "schema": pack.get("response_schema"),
             "message": "Produce or generate this stage, then return its output with provenance.",
         }
     accepted = [output for output in outputs if output.get("approved")]
@@ -525,8 +521,15 @@ def advance_session(session_path: Path, force: bool = False) -> dict:
     return {"action": "advanced", "stage": target, "next": next_step(session_path), "session": session}
 
 
+def _output_ref(output: dict, include_content: bool = True) -> dict:
+    ref = {key: output.get(key) for key in ("id", "stage", "shot", "kind", "contract_status", "source_url", "path") if output.get(key)}
+    if include_content and output.get("content"):
+        ref["content"] = _truncate(output.get("content"))
+    return ref
+
+
 def _recent_outputs(session: dict, stage: str | None = None) -> list:
-    return [o for o in session.get("outputs",[]) if stage is None or o.get("stage")==stage]
+    return [_output_ref(output) for output in session.get("outputs", []) if stage is None or output.get("stage") == stage]
 
 
 def _shots(session: dict) -> list:
@@ -537,7 +540,11 @@ def _shots(session: dict) -> list:
             try:
                 data=json.loads(output["content"])
                 if isinstance(data,list):return data
-                if isinstance(data,dict) and isinstance(data.get("shots"),list):return data["shots"]
+                if isinstance(data,dict):
+                    if data.get("contract")==OUTPUT_CONTRACT:
+                        inner=(data.get("data") or {}).get("shots")
+                        if isinstance(inner,list):return inner
+                    if isinstance(data.get("shots"),list):return data["shots"]
             except ValueError:pass
     return shots
 
@@ -570,17 +577,8 @@ def _context_outputs(session: dict, stage_id: str) -> list:
     return result
 
 
-def _stage_schema(stage_id: str) -> dict | str:
-    if stage_id == "shotlist":
-        return SHOTLIST_SCHEMA
-    if stage_id == "research":
-        return {"notes": "string", "sources": [{"title": "string", "url": "string", "accessed": "ISO date"}], "claims": [{"claim": "string", "status": "verified|unverified|fiction", "source": "string"}]}
-    if stage_id == "script":
-        return {"shots": [{"id": "shot_01", "narration": "string", "on_screen": "string", "duration_seconds": 3}], "notes": "string"}
-    return "Use a clear, structured text response unless a JSON schema is supplied above."
-
-
-def prompt_pack(session: dict, stage_id: str, shot_id: str = "", app: str | None = None, mode: str = "handoff") -> dict:
+def build_stage_input(session: dict, stage_id: str, shot_id: str = "", app: str | None = None, mode: str = "handoff") -> dict:
+    """Build the standard pure-JSON request sent to the external AI."""
     stage = _stage(session, stage_id)
     app = app or session.get("app", "chatgpt")
     profile = APP_PROFILES.get(app, APP_PROFILES["other"])
@@ -594,8 +592,6 @@ def prompt_pack(session: dict, stage_id: str, shot_id: str = "", app: str | None
     if mode not in ("handoff", "in_chat"):
         raise ValueError("Unsupported prompt mode: " + mode)
     context = {
-        "brief": session.get("brief", {}),
-        "answers": session.get("answers", {}),
         "goal": session.get("goal") or session.get("prompt"),
         "prompt": session.get("prompt"),
         "style": session.get("style"),
@@ -603,7 +599,7 @@ def prompt_pack(session: dict, stage_id: str, shot_id: str = "", app: str | None
         "aspect_ratio": session.get("aspect_ratio"),
         "output_type": session.get("output_type"),
         "approved_outputs": [
-            {k: o.get(k) for k in ("stage", "shot", "kind", "content", "source_url", "path") if o.get(k)}
+            _output_ref(o)
             for o in session.get("outputs", []) if o.get("approved")
         ],
         "recent_stage_outputs": _recent_outputs(session, stage_id)[-3:],
@@ -611,45 +607,52 @@ def prompt_pack(session: dict, stage_id: str, shot_id: str = "", app: str | None
         "shotlist": shots,
         "questions": questions(session, stage_id),
     }
-    schema = _stage_schema(stage_id)
-    per_shot = stage_id in ("storyboard", "shotlist", "mockups", "production", "render", "review", "revision")
     requirements = [
-        "Return practical, specific, copy-ready output—not vague advice.",
-        "Preserve stable shot IDs and state which shots remain unchanged.",
-        "Invent original content where allowed; disclose approximations, unsupported features, and assumptions.",
+        "Return exactly one JSON object matching response.schema: no Markdown, no code fences, and no prose outside the JSON.",
+        "Set contract, contract_version, stage, and status exactly as allowed; put the stage deliverable in data.",
+        "Use assumptions, warnings, and open_questions for uncertainty instead of inventing facts or sources.",
+        "Never include approval, acceptance, or release fields; a human approves separately.",
+        "Return practical, specific, copy-ready values inside the JSON, not vague advice.",
+        "Preserve stable shot IDs and list unchanged shots when revising.",
+        "Invent original content where allowed; disclose approximations, unsupported app features, and assumptions.",
         "Separate facts/sources from fiction; flag claims, rights, consent, and fact-check status.",
         "Give exact per-shot prompts and settings where relevant.",
     ]
-    if stage_id == "shotlist":
-        requirements.append("Return only valid JSON matching the supplied schema; do not wrap it in Markdown fences.")
     if mode == "in_chat":
-        requirements.append("You are the production assistant in this chat. Do the work now and return the actual stage output; do not tell the user to paste this prompt into another chat.")
-    prompt = "\n".join([
-        f"# {stage['title']}",
-        stage["purpose"],
-        "",
-        "## Production context",
-        json.dumps(context, indent=2, ensure_ascii=False),
-        "",
-        *(["## Shot", json.dumps(shot, indent=2, ensure_ascii=False), ""] if shot else []),
-        "## Required output",
-        stage["output"],
-        "",
-        "## Output schema",
-        json.dumps(schema, indent=2, ensure_ascii=False) if isinstance(schema, dict) else schema,
-        "",
-        "## Instructions",
-        *("\n- " + item for item in requirements),
-        "",
-        "## Guardrails",
-        *("\n- " + item for item in GUARDRAILS),
-        "",
-        "## Execution mode",
-        "In-chat: produce the stage output directly." if mode == "in_chat" else f"Handoff: use {profile['name']}.",
-        "",
-        "## External app",
-        profile["setup"],
-    ])
+        requirements.append("You are the production assistant in this chat. Do the work now and produce the stage output directly; do not tell the user to paste this prompt into another chat.")
+    envelope = {
+        "contract": INPUT_CONTRACT,
+        "contract_version": CONTRACT_VERSION,
+        "stage": stage_id,
+        "mode": mode,
+        "session": {"id": session.get("id"), "app": app, "brief": session.get("brief", {}), "answers": session.get("answers", {})},
+        "task": {
+            "title": stage["title"],
+            "purpose": stage["purpose"],
+            "output_contract": stage["output"],
+            "requirements": requirements,
+            "guardrails": list(GUARDRAILS),
+        },
+        "context": context,
+        "shot": shot,
+        "response": {
+            "contract": OUTPUT_CONTRACT,
+            "contract_version": CONTRACT_VERSION,
+            "statuses": list(OUTPUT_STATUSES),
+            "schema": stage_output_schema(stage_id),
+        },
+    }
+    validate_stage_input(envelope, stage_id)
+    return envelope
+
+
+def prompt_pack(session: dict, stage_id: str, shot_id: str = "", app: str | None = None, mode: str = "handoff") -> dict:
+    stage = _stage(session, stage_id)
+    app = app or session.get("app", "chatgpt")
+    profile = APP_PROFILES.get(app, APP_PROFILES["other"])
+    envelope = build_stage_input(session, stage_id, shot_id, app, mode)
+    prompt = json.dumps(envelope, indent=2, ensure_ascii=False)
+    per_shot = stage_id in ("storyboard", "shotlist", "mockups", "production", "render", "review", "revision")
     return {
         "stage": stage_id,
         "title": stage["title"],
@@ -660,11 +663,13 @@ def prompt_pack(session: dict, stage_id: str, shot_id: str = "", app: str | None
         "prompt": _secret_safe_text(prompt),
         "copy_prompt": _secret_safe_text(prompt),
         "output_contract": stage["output"],
-        "schema": schema,
-        "shot": shot,
+        "input": envelope,
+        "response_schema": envelope["response"]["schema"],
+        "schema": envelope["response"]["schema"]["properties"]["data"],
+        "shot": envelope["shot"],
         "per_shot": per_shot,
         "mode": mode,
-        "questions": context["questions"],
+        "questions": envelope["context"]["questions"],
         "limitations": profile.get("note", ""),
     }
 
@@ -707,7 +712,7 @@ def handle_message(session_path: Path, message: str, provider=None, stage: str |
                 "message": "string",
                 "prompt": "optional copy-ready prompt",
                 "next_stage": "optional stage id",
-                "stage_output": "optional object/string to record as this stage output",
+                "stage_output": "optional reeler.assisted.stage-output envelope to record as this stage output",
                 "revision_requests": "optional list",
             },
         })
@@ -825,23 +830,6 @@ def _artifact_path(session_path: Path, output: dict) -> Path | None:
     return path
 
 
-def _parse_json_text(text: str):
-    value = str(text or "").strip()
-    if value.startswith("```"):
-        value = re.sub(r"^```(?:json)?\s*", "", value, flags=re.I)
-        value = re.sub(r"\s*```$", "", value)
-    try:
-        return json.loads(value)
-    except ValueError:
-        start = min((i for i in (value.find("{"), value.find("[")) if i >= 0), default=-1)
-        if start >= 0:
-            try:
-                return json.loads(value[start:])
-            except ValueError:
-                pass
-    raise ValueError("Content is not valid JSON")
-
-
 def _normalize_shots(payload) -> list:
     if isinstance(payload, dict):
         payload = payload.get("shots")
@@ -905,6 +893,8 @@ def add_output(
     notes: str = "",
     audio_kind: str = "",
     copy: bool = True,
+    shots: list | None = None,
+    contract: dict | None = None,
 ) -> dict:
     _secret_safe_text(content);_secret_safe_text(source_url);_secret_safe_text(source);_secret_safe_text(notes);_secret_safe_text(provider);_secret_safe_text(model)
     if kind not in ("text","image","video","audio","transcript","file","prompt","url"):raise ValueError("Unsupported output kind")
@@ -943,19 +933,15 @@ def add_output(
         if not source_url.startswith(("https://","http://")):raise ValueError("source_url must be http(s)")
         output["artifact_verification"]="url recorded; content + rights not independently verified"
     if content:output["artifact_verification"]="content recorded; factual + visual verification pending"
-    if stage=="shotlist":
-        try:
-            raw=content
-            if not raw and path and Path(path).suffix.lower()==".json":
-                raw=_resolve_input_path(root,path).read_text(encoding="utf-8")
-            parsed=_parse_json_text(raw)
-            shots=_normalize_shots(parsed)
-            session["shots"]=shots
-            output["content"]=json.dumps({"shots":shots},indent=2,ensure_ascii=False)
-            output["shots_imported"]=len(shots)
-            output["artifact_verification"]="shotlist parsed and normalized; visual + provider feasibility pending"
-        except ValueError as exc:
-            output["shotlist_import_error"]=str(exc)
+    if shots is not None:
+        session["shots"]=shots
+        output["shots_imported"]=len(shots)
+        output["artifact_verification"]="shotlist contract validated; visual + provider feasibility pending"
+    if contract:
+        output["contract"]=contract.get("contract")
+        output["contract_version"]=contract.get("contract_version")
+        output["contract_status"]="valid"
+        output["stage_data"]=contract.get("data")
     if shot:
         session.setdefault("shot_approvals",{}).setdefault(str(shot),{"status":"pending","output_ids":[],"approved_at":None})
     session.setdefault("outputs",[]).append(output);session.setdefault("artifacts",[]);_stage(session,stage)["outputs"].append(output["id"]);_stage(session,stage)["status"]="output_added"
@@ -964,24 +950,70 @@ def add_output(
     _write_atomic(session_file_path,_clean(session));return output
 
 
-def import_stage_output(session_path: Path, stage: str, content="", payload=None, **kwargs) -> dict:
-    """Strict stage-output intake used by agents and the HTTP/CLI adapters."""
+def _read_stage_payload(session_path: Path, content="", payload=None, path: str = ""):
     if payload is not None:
-        if stage=="shotlist":
-            shots=_normalize_shots(payload)
-            content=json.dumps({"shots":shots},indent=2,ensure_ascii=False)
-        else:
-            content=json.dumps(payload,indent=2,ensure_ascii=False)
-    if stage=="shotlist":
-        raw=content
-        path_value=kwargs.get("path","")
-        if not raw and path_value:
-            raw=_resolve_input_path(session_file(session_path).parent.resolve(),path_value).read_text(encoding="utf-8")
-        shots=_normalize_shots(_parse_json_text(raw))
-        content=json.dumps({"shots":shots},indent=2,ensure_ascii=False)
-    output=add_output(session_path,stage,kind=kwargs.pop("kind","text"),content=content,**kwargs)
-    session=load_session(session_path)
-    return {"output":output,"shots":session.get("shots",[]),"session":session}
+        return payload
+    raw = content
+    if not str(raw or "").strip() and path:
+        root = session_file(session_path).parent.resolve()
+        raw = _resolve_input_path(root, path).read_text(encoding="utf-8")
+    return parse_contract_json(raw)
+
+
+def _validated_stage_output(session_path: Path, stage: str, content="", payload=None, path: str = "") -> dict:
+    _stage_index(stage)
+    envelope = validate_stage_output(_read_stage_payload(session_path, content, payload, path), stage)
+    if stage == "shotlist":
+        try:
+            envelope["data"]["shots"] = _normalize_shots(envelope["data"].get("shots"))
+        except ValueError as exc:
+            raise ContractError(str(exc), [{"path": "$.data.shots", "code": "shotlist", "message": str(exc)}]) from None
+    return envelope
+
+
+def validate_stage_output_import(session_path: Path, stage: str, content="", payload=None, path: str = "") -> dict:
+    """Validate a stage output against its contract without writing anything."""
+    envelope = _validated_stage_output(session_path, stage, content, payload, path)
+    result = {
+        "ok": True,
+        "stage": stage,
+        "contract": envelope["contract"],
+        "contract_version": envelope["contract_version"],
+        "status": envelope["status"],
+        "summary": envelope["summary"],
+        "stage_data": envelope["data"],
+        "envelope": envelope,
+    }
+    if stage == "shotlist":
+        result["shot_count"] = len(envelope["data"]["shots"])
+    return result
+
+
+def import_stage_output(session_path: Path, stage: str, content="", payload=None, **kwargs) -> dict:
+    """Strict stage-output intake: validate the standard envelope before writing."""
+    envelope = _validated_stage_output(session_path, stage, content, payload, kwargs.get("path", ""))
+    shots = envelope["data"].get("shots") if stage == "shotlist" else None
+    contract = {
+        "contract": envelope["contract"],
+        "contract_version": envelope["contract_version"],
+        "stage": envelope["stage"],
+        "status": envelope["status"],
+        "summary": envelope["summary"],
+        "data": envelope["data"],
+    }
+    output = add_output(
+        session_path, stage, kind=kwargs.pop("kind", "text"),
+        content=json.dumps(envelope, indent=2, ensure_ascii=False),
+        shots=shots, contract=contract, **kwargs,
+    )
+    session = load_session(session_path)
+    return {
+        "output": output,
+        "shots": session.get("shots", []),
+        "stage_data": envelope["data"],
+        "contract": {key: value for key, value in contract.items() if key != "data"},
+        "session": session,
+    }
 
 
 def _artifact_url(session_id: str, output: dict) -> str | None:
@@ -1223,6 +1255,24 @@ def evaluate(session_path: Path) -> dict:
     checks["stage_questions:intent"] = intent_questions["complete"]
     checks.update({f"approval:{key}": bool(approvals.get(key)) for key in required_approvals})
     blockers = [name for name, passed in checks.items() if not passed]
+    contract_coverage = {
+        "contract": OUTPUT_CONTRACT,
+        "contract_version": CONTRACT_VERSION,
+        "outputs_total": len(outputs),
+        "contract_valid": 0,
+        "unvalidated": 0,
+        "legacy": 0,
+        "stages": {},
+    }
+    for output in outputs:
+        status = output.get("contract_status") or "legacy"
+        if status not in ("valid", "unvalidated", "legacy"):
+            status = "legacy"
+        contract_coverage[status if status != "valid" else "contract_valid"] += 1
+        stage_id = str(output.get("stage") or "unknown")
+        record = contract_coverage["stages"].setdefault(stage_id, {"outputs": 0, "contract_valid": 0, "unvalidated": 0, "legacy": 0})
+        record["outputs"] += 1
+        record["contract_valid" if status == "valid" else status] += 1
     release = build_release(session_file(session_path))
     release_result = release_mod.evaluate_release(release)
     if release_result["release_gate"] != "pass":
@@ -1233,6 +1283,7 @@ def evaluate(session_path: Path) -> dict:
         "checks":checks,"blockers":blockers,"ready_to_publish":ready,
         "release_gate":release_result["release_gate"],"release_checks":release_result["checks"],
         "release_blockers":release_result["blockers"],
+        "contract_coverage":contract_coverage,
         "visual_approval":"approved" if approvals.get("visual") else "pending",
         "factual_approval":"approved" if approvals.get("factual") else "pending",
         "rights_approval":"approved" if approvals.get("rights") else "pending",
@@ -1401,6 +1452,7 @@ def assemble_session(session_path: Path) -> dict:
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest="action",required=True)
+    p=sub.add_parser("schema");p.add_argument("--stage",required=True);p.add_argument("--kind",choices=("input","output","data"),default="output")
     p=sub.add_parser("new");p.add_argument("session",type=Path);p.add_argument("--prompt",required=True);p.add_argument("--app",choices=sorted(APP_PROFILES),default="chatgpt");p.add_argument("--style",default="");p.add_argument("--duration",type=int,default=30);p.add_argument("--aspect",default="9:16");p.add_argument("--output-type",default="video")
     p=sub.add_parser("chat");p.add_argument("session",type=Path);p.add_argument("message");p.add_argument("--stage");p.add_argument("--app",choices=sorted(APP_PROFILES));p.add_argument("--mode",choices=("handoff","in_chat"),default="handoff");p.add_argument("--provider");p.add_argument("--model");p.add_argument("--base-url")
     p=sub.add_parser("prompt");p.add_argument("session",type=Path);p.add_argument("stage");p.add_argument("--shot",default="");p.add_argument("--app",choices=sorted(APP_PROFILES));p.add_argument("--mode",choices=("handoff","in_chat"),default="handoff")
@@ -1421,7 +1473,11 @@ def main():
     p=sub.add_parser("verify");p.add_argument("bundle",type=Path);p.add_argument("--require-release",action="store_true")
     p=sub.add_parser("show");p.add_argument("session",type=Path);p.add_argument("--evaluate",action="store_true");p.add_argument("--next",action="store_true")
     args=parser.parse_args()
-    if args.action=="new":result={"session":str(new_session(args.prompt,args.session,args.app,args.style,args.duration,args.aspect,args.output_type))}
+    if args.action=="schema":
+        if args.kind=="input":result=stage_input_schema(args.stage)
+        elif args.kind=="data":result=stage_output_schema(args.stage)["properties"]["data"]
+        else:result=stage_output_schema(args.stage)
+    elif args.action=="new":result={"session":str(new_session(args.prompt,args.session,args.app,args.style,args.duration,args.aspect,args.output_type))}
     elif args.action=="chat":
         provider=None
         if args.provider:

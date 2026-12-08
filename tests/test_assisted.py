@@ -14,6 +14,10 @@ from studio.assisted import (
 )
 
 
+def stage_output(stage, data, status="complete", summary="Local test fixture"):
+    return {"contract": "reeler.assisted.stage-output", "contract_version": 1, "stage": stage, "status": status, "summary": summary, "data": data}
+
+
 class AssistedSessionTests(unittest.TestCase):
     def test_prompt_only_creation_without_blender_or_provider(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -134,8 +138,8 @@ class AssistedWorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/"s"
             new_session("Original reel",p)
-            payload={"shots":[{"id":"shot_01","title":"Hook","duration_seconds":2,"prompt":"Open on a seedling"},{"shot_number":2,"title":"Tip","prompt":"Show watering can"}]}
-            result=import_stage_output(p,"shotlist",payload=payload,source="chatgpt",rights="original",consent="not-required")
+            payload={"shots":[{"id":"shot_01","title":"Hook","duration_seconds":2,"prompt":"Open on a seedling"},{"shot_number":2,"id":"shot_02","title":"Tip","prompt":"Show watering can"}]}
+            result=import_stage_output(p,"shotlist",payload=stage_output("shotlist",payload),source="chatgpt",rights="original",consent="not-required")
             self.assertEqual(len(result["shots"]),2)
             self.assertEqual(result["shots"][1]["id"],"shot_02")
             session=load_session(p)
@@ -163,10 +167,10 @@ class AssistedWorkflowTests(unittest.TestCase):
             root=Path(tmp);session=root/"assisted";new_session("Local labeled fixture reel",session,app="chatgpt",duration_seconds=4,aspect_ratio="9:16")
             for qid,value in [("platform","TikTok"),("audience","Test audience"),("goal","Demonstrate assisted workflow"),("format","video"),("duration_seconds",4),("aspect_ratio","9:16"),("tone","clear"),("factual_status","fiction"),("disclosure_required",False)]:
                 answer_question(session,qid,value)
-            import_stage_output(session,"research",payload={"notes":"Local fixture research","claims":[]},source="fixture",rights="original",consent="not-required")
-            import_stage_output(session,"script",payload={"shots":[{"id":"shot_01","narration":"hello"}]},source="fixture",rights="original",consent="not-required")
-            import_stage_output(session,"storyboard",payload={"frames":[{"shot":"shot_01"}]},source="fixture",rights="original",consent="not-required")
-            import_stage_output(session,"shotlist",payload={"shots":[{"id":"shot_01","title":"One","prompt":"blue card"},{"id":"shot_02","title":"Two","prompt":"green card"}]},source="fixture",rights="original",consent="not-required")
+            import_stage_output(session,"research",payload=stage_output("research",{"notes":"Local fixture research","sources":[],"claims":[]}),source="fixture",rights="original",consent="not-required")
+            import_stage_output(session,"script",payload=stage_output("script",{"shots":[{"id":"shot_01","narration":"hello"}]}),source="fixture",rights="original",consent="not-required")
+            import_stage_output(session,"storyboard",payload=stage_output("storyboard",{"shots":[{"id":"shot_01"}]}),source="fixture",rights="original",consent="not-required")
+            import_stage_output(session,"shotlist",payload=stage_output("shotlist",{"shots":[{"id":"shot_01","title":"One","prompt":"blue card"},{"id":"shot_02","title":"Two","prompt":"green card"}]}),source="fixture",rights="original",consent="not-required")
             audio=root/"voice.wav"
             subprocess.check_call(["ffmpeg","-y","-v","error","-f","lavfi","-i","anullsrc=r=48000:cl=mono","-t","1",str(audio)])
             add_output(session,"audio","audio",path=str(audio),audio_kind="voiceover",rights="original",consent="not-required",source="local labeled test fixture")

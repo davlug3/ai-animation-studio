@@ -49,6 +49,45 @@ export interface Output {
   url?: string | null;
   probe?: Record<string, unknown>;
   shotlist_import_error?: string;
+  contract?: string;
+  contract_version?: number;
+  contract_status?: string;
+  stage_data?: unknown;
+}
+
+export interface ContractErrorItem {
+  path: string;
+  code: string;
+  message: string;
+}
+
+export interface ContractCoverageStage {
+  outputs?: number;
+  contract_valid?: number;
+  unvalidated?: number;
+  legacy?: number;
+}
+
+export interface ContractCoverage {
+  contract?: string;
+  contract_version?: number;
+  outputs_total?: number;
+  contract_valid?: number;
+  unvalidated?: number;
+  legacy?: number;
+  stages?: Record<string, ContractCoverageStage>;
+}
+
+export interface StageValidationResult {
+  ok: boolean;
+  stage: string;
+  contract: string;
+  contract_version: number;
+  status: string;
+  summary: string;
+  shot_count?: number;
+  stage_data?: unknown;
+  envelope?: Record<string, unknown>;
 }
 
 export interface ShotDetail {
@@ -215,6 +254,7 @@ export interface Evaluation {
   reviewer?: string | null;
   notes?: string[];
   release?: Record<string, unknown>;
+  contract_coverage?: ContractCoverage;
   session?: Session;
 }
 
@@ -237,6 +277,8 @@ export interface PromptPack {
   prompt: string;
   copy_prompt?: string;
   output_contract?: string;
+  input?: Record<string, unknown>;
+  response_schema?: unknown;
   schema?: unknown;
   shot?: ShotDetail | null;
   per_shot?: boolean;
@@ -258,6 +300,7 @@ export interface OutputFormState {
   shot: string;
   audioKind: string;
   content: string;
+  jsonPath: string;
   path: string;
   sourceUrl: string;
   provider: string;
