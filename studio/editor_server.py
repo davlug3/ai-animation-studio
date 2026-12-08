@@ -405,7 +405,7 @@ class Handler(SimpleHTTPRequestHandler):
         # Protect both GET and HEAD, including decoded paths and symlink aliases.
         target = Path(self.translate_path(self.path)).resolve()
         root = OUTPUT.resolve()
-        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-snapshots','production-attempts','native-cache'}
+        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache'}
         if not target.is_relative_to(root) or any(part == name or part.startswith(name+'-') for part in target.relative_to(root).parts for name in private):
             self.send_error(404)
             return None
@@ -414,7 +414,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         from urllib.parse import unquote
-        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-snapshots','production-attempts','native-cache'}
+        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache'}
         if any(part.split('-sqlite')[0] in private or any(part.startswith(name + '-') for name in private) for part in unquote(path).split('/')):
             return self.reply({'error':'Private production storage'},404)
         from studio.job_api import dispatch_get, resolve_review_artifact
@@ -433,6 +433,15 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(workspace_api.document(runtime,q['project'][0],q.get('revision',[None])[0]))
             except (ValueError,KeyError,OSError,TypeError):
                 return self.reply({'error':'Project or revision unavailable'},404)
+        if path == '/api/production/parameters':
+            from studio.workspace_parameters import fields
+            return self.reply({'fields':fields()})
+        if path == '/api/production/sessions':
+            return self.reply({'sessions':assisted_projects()})
+        if path == '/api/production/review':
+            from studio.visual_review import history
+            q=parse_qs(urlsplit(self.path).query)
+            return self.reply({'reviews':history(OUTPUT,q.get('id',[''])[0])})
         if path == '/api/production/projects':
             from studio.project_store import ProjectStore
             db = OUTPUT / 'production-projects.sqlite'

@@ -75,3 +75,6 @@ Batch 12 hosted regression/native/browser evidence passed. Batch 13 adds opened-
 
 ## Wave 2 workspace
 ProductionWorkspace provides overview, project library, scene/shot inspector, render settings, shot sequence and registered media preview. workspace_api exposes confined source import, revision history and validated native spec revisions through the existing origin-checked server. Existing assisted app and legacy native tools remain available. Runtime workflow includes the dependent branch. Generic runtime registry controls, live scene viewport, full timeline/editor and hybrid integration are still pending.
+
+## Wave 2 extensions
+SceneViewport projects object locations and exposes orbit and translation controls. ParameterFields consumes server-declared render field definitions; native engine validation remains authoritative. Shot sequence edits reorder shots and change frame counts, without full trimming/retiming of animation. visual_review stores append-only decisions bound to verified manifests. Linked assisted/hybrid records share ProjectStore and optionally pin native revisions. Actual geometry viewport, comprehensive generic settings, full nonlinear editing and hybrid execution remain pending.

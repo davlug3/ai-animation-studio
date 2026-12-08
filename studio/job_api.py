@@ -34,7 +34,7 @@ def dispatch_get(url, database):
         return {"error": str(exc)}, 400
 
 POST_ROUTES = {"/api/production/jobs/submit", "/api/production/jobs/cancel",
-               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise"}
+               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review"}
 
 def dispatch_post(path, data, root, repository=None):
     if path not in POST_ROUTES:
@@ -45,6 +45,12 @@ def dispatch_post(path, data, root, repository=None):
         if not isinstance(data, dict):
             raise ValueError("Expected object")
         runtime = Runtime(root)
+        if path == '/api/production/link':
+            from .workspace_api import create_linked
+            return {'revision':create_linked(runtime,data['project'],data['mode'],data['session'],data.get('native_project'))},201
+        if path == '/api/production/review':
+            from .visual_review import record
+            return record(root,data['id'],data['decision'],data['note']),201
         if path == '/api/production/import':
             from .workspace_api import import_project
             if repository is None: raise ValueError('Source root unavailable')

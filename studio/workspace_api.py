@@ -46,3 +46,20 @@ def revisions(runtime, project):
     runtime.projects.get(project)
     with runtime.projects.transaction() as db:
         return [dict(row) for row in db.execute("SELECT id,parent,sha256 FROM revisions WHERE project=? ORDER BY rowid DESC",(project,))]
+
+def create_linked(runtime, project, mode, session, native_project=None):
+    identifier(project)
+    identifier(session)
+    if mode not in ("assisted","hybrid"):
+        raise ValueError("Unsupported linked mode")
+    root=(runtime.root/"assisted").resolve()
+    path=(root/session/"session.json").resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise ValueError("Unknown assisted session")
+    link={"kind":"linked-session","session":session}
+    if mode=="hybrid":
+        data=runtime.projects.get(native_project)
+        if data["project"]["mode"]!="native":
+            raise ValueError("Expected native project")
+        link["native"]={"project":native_project,"revision":data["revision"]["id"]}
+    return runtime.projects.create(project,mode,link)

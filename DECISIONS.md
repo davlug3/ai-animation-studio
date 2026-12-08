@@ -188,3 +188,6 @@ Freeze foundation feature expansion at the verified hosted baseline. Treat produ
 
 ## Wave 2 integrated pass
 Use existing React bundle with pathname-selected workspace; retain legacy routes. Native source selection confined to workspace/benchmarks; revision edits copy verified inputs into temporary staging and invoke existing engine validation before immutable import. Queueing remains separate from worker execution. Shot timeline is a read-only sequence, not the editorial engine. Do not equate form-based scene editing with a live 3D viewport.
+
+## Wave 2 extensions
+Use a lightweight projected position proxy without adding a 3D dependency; do not represent it as native evaluated geometry. Preserve full production spec validation when saving field and shot edits. Store visual decisions append-only against verified manifest and revision, separate from release approval. Hybrid library links pin a native revision but reference a legacy assisted session; they do not imply integrated execution.

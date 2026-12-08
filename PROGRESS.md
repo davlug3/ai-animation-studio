@@ -89,3 +89,7 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 ### Wave 2 — integrated workspace implementation pass
 - Added unified React workspace at / and /workspace, preserving /studio, /pipeline and /assisted. Native source import, immutable revision browsing, validated scene/camera/light/render edits, queue submission, job monitor, shot sequence and verified media preview are wired to real APIs. Added responsive layout and loading/error/empty states.
 - Added workspace API tests and expanded Chromium smoke to import, edit, save and queue a native project on mobile and desktop. Runtime workflow now runs on wave-2-workspace. CI pending. No live 3D viewport, full timeline editing, generic parameter registry integration, visual approval/comparison or unified hybrid editing yet. No paid requests. Main unchanged.
+
+### Wave 2 — integrated extensions
+- Added interactive projected 3D position-proxy layout with orbit/elevation/zoom and object translation, server-defined render control fields, shot reordering and frame-duration edits, comparison pinning and append-only visual review decisions, assisted/hybrid project links with pinned native revision. Added tests for links, review evidence and field definitions. CI pending.
+- Not full evaluated geometry, rotation/scale gizmos, full nonlinear editing, generic legacy parameter integration or unified hybrid execution. Visual review history exists via API; UI records decisions but does not yet display history. Assisted links refer to mutable legacy sessions. No paid calls. Main unchanged.

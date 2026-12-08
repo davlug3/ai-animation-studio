@@ -21,3 +21,6 @@ Status: initialized plan; workspace feature implementation pending.
 
 ## Integrated implementation checkpoint
 Implemented first-pass navigation, native library/import/revision selection, scene/shot and render forms, queue and job controls, shot-sequence overview, verified media preview, legacy route links and expanded browser workflow tests. Pending CI and full acceptance. Remaining: actual live viewport, generic parameter-definition-driven editing, timeline editing, approval/comparison workflow, assisted/hybrid shared state and browser coverage for cancellation/retry/completed media. Preserve Wave 1 deferred release gates.
+
+## Integrated extensions checkpoint
+First implementations added in all five workstreams: projected scene proxies with translation, server-defined render fields, shot reorder/duration, pinned comparison and persisted visual decisions, assisted/hybrid library links. Full evaluated geometry, generic legacy runtime parameters, nonlinear trimming/retiming, visible review history, and unified hybrid editing/execution remain open. CI pending; no production acceptance claim.
