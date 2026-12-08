@@ -124,3 +124,10 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 * **Automated Google Flow driving.** Runway + Google Veo APIs are optional key-gated; no Google Flow auto-driving; explicitly chosen `assisted` / external output doesn’t silently replace Blender.
 * Claiming visual quality without human review.
 * Replacing Blender with generated video in `creative*`. `assisted` is explicitly separate external-AI output, not silent substitution.
+
+## 2026-12-08 — Wave 1 architecture decisions
+- Adopt incremental domain/application/infrastructure boundaries; retain legacy APIs and v2 compatibility until parity verified.
+- Use SQLite for transactional mutable state (planned), portable JSON for exchange, files for media. No database migration is performed in this batch.
+- Define native, assisted and explicit hybrid modes in a standalone task graph. Hybrid execution itself remains planned; native and external output provenance must remain distinct.
+- Use a separate integration branch until regression and native gates are met. CI is an additional gate, not proof of visual quality.
+- Track actual progress in PROGRESS.md, architecture in ARCHITECTURE.md, decisions here, user-facing supported features in README.md. Preserve historical TODO and production plan evidence.

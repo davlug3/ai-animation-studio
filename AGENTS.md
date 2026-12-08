@@ -48,3 +48,7 @@ Cache and resume only verified artifacts under input/runtime/settings fingerprin
 Run relevant regression, schema, native build/render/inspection and media checks, plus actual browser tests for UX changes where accessible. Record commands, runtime versions, artifact paths, measured performance and results. For visual changes, retrieve actual images/video, compare equivalent baseline views and publish existing review interface. Never substitute generated footage for native Blender output. Preserve source, licenses, voice consent and approval. Final delivery must retain editable scene/asset/animation/audio/timeline data and reproducible manifest, not just MP4.
 
 Use the phased 60-second cinematic benchmark and unrelated second brief to prove reusability. Keep preview and final-quality settings separate; defaults are configurable. Do not spend entire cycles perfecting one asset while production-level gaps remain.
+
+
+## Wave 1 tracking (2026-12-08)
+Maintain PROGRESS.md (status/evidence/blockers), DECISIONS.md (rationale), ARCHITECTURE.md (current versus target), and README.md (supported user workflows) after each substantive batch. Do not mark planned architecture as implemented. Preserve historical production plan and TODO evidence. Commit/push and merge only within authorized scope; record actual verification and blockers.

@@ -1,0 +1,30 @@
+# Reeler architecture
+
+## Current versus target
+Current: Python studio modules, Blender native runtime, separate assisted session workflow, FFmpeg assembly, React assisted frontend and legacy review pages. Target below is incremental; existing contracts and execution remain unchanged until adapters are verified.
+
+## Boundaries
+- Domain: project, revision, asset, shot, task, job, artifact, approval, timeline; stable IDs and explicit schema versions.
+- Application: commands, queries and services shared by CLI, web and external agents.
+- Infrastructure: SQLite transactions for mutable state, content-addressed artifact files, portable JSON exports, jobs and cache.
+- Engines: Blender native execution, external AI execution, editorial/audio and inspection. No external media is represented as native Blender output.
+- Clients: one React workspace, CLI and structured manual handoffs; all validate against shared application services.
+
+## Wave 1 contract
+`studio.production_contracts` defines a standalone versioned task graph with project/revision IDs, native/assisted/hybrid mode, explicit executor per task, dependency validation and deterministic topological order. It is not an existing production v2 or assisted contract replacement. Adapters are future work.
+
+## Planned persistence and job protocol
+Use SQLite with foreign keys, transactions, busy timeout and numbered additive migrations. Store revisions and artifact references separately from mutable job attempts. Commit state and event records atomically; never hold transactions during rendering. Claim jobs transactionally with leases and attempt IDs; cancellation is cooperative followed by bounded termination. Recover expired leases conservatively; reuse only verified artifacts under runtime/input fingerprints. Store outputs in confined project directories, atomic staging then publish. No automatic approval or overwrite of accepted artifacts.
+
+## Planned asset and editorial contracts
+Assets: stable ID, immutable version, checksum, kind, source, license, consent, dependencies, relative artifact path. Editorial: rational FPS/timebase, track IDs, clip source and timeline ranges, explicit transforms and transitions, audio gain, deterministic duration. Native and external clips can coexist only in explicit hybrid projects; preserve provenance.
+
+## Migration
+1. Baseline regressions and native smoke.
+2. Shared contracts and compatibility fixtures.
+3. Transactional repository and jobs.
+4. Extract assisted services and HTTP routes behind existing interfaces.
+5. Unified React shell, asset and timeline adapters.
+6. Native/browser/provider benchmark gates.
+
+See PROGRESS.md for evidence, DECISIONS.md for rationale, README.md for supported usage, and docs/PRODUCTION_PLAN.md for historical production workstreams.

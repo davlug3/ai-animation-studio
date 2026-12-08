@@ -1,5 +1,7 @@
 # Reeler
 
+Development tracking: [PROGRESS.md](PROGRESS.md) · [DECISIONS.md](DECISIONS.md) · [ARCHITECTURE.md](ARCHITECTURE.md). Wave 1 introduces standalone foundation contracts; existing user workflows remain unchanged. See progress for verification status.
+
 Local-first, provider-independent AI-assisted Blender production framework for viral reels, motion graphics and 3D animation.
 
 Reeler turns natural-language instructions into complete, visually coherent, editable Blender scenes: geometry, assets, materials, environments, lighting, cameras, animation, effects and rendering. AI plans and selects capabilities; the deterministic engine validates and executes specifications. The same engine is reused across unrelated scenes.
