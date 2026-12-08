@@ -34,7 +34,7 @@ def dispatch_get(url, database):
         return {"error": str(exc)}, 400
 
 POST_ROUTES = {"/api/production/jobs/submit", "/api/production/jobs/cancel",
-               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted", "/api/production/assets/convert", "/api/production/assets/generate-preview"}
+               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted", "/api/production/assets/convert", "/api/production/assets/generate-preview", "/api/production/director/request", "/api/production/director/save", "/api/production/director/approve"}
 
 def dispatch_post(path, data, root, repository=None):
     if path not in POST_ROUTES:
@@ -44,6 +44,14 @@ def dispatch_post(path, data, root, repository=None):
     try:
         if not isinstance(data, dict):
             raise ValueError("Expected object")
+        if path.startswith('/api/production/director/'):
+            from . import director_planning as planning
+            if path.endswith('/request'):
+                return planning.request(root,data["brief"]),200
+            if path.endswith('/save'):
+                return {"revision":planning.save(root,data["name"],data["brief"],data["plan"],data.get("expected_head"))},201
+            if path.endswith('/approve'):
+                return {"revision":planning.approve(root,data["name"],data["revision"],data["note"])},201
         runtime = Runtime(root)
         if path in ('/api/production/assets/convert','/api/production/assets/generate-preview'):
             from .asset_derivatives import convert,generate_preview

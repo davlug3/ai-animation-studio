@@ -1,0 +1,13 @@
+# Wave 4 — Intelligent AI Director
+
+Goal: turn natural-language briefs into reviewed production plans and validated native/assisted/hybrid production inputs, without mandatory paid dependencies.
+
+1. Provider-neutral brief and structured plan contracts; immutable revision and approval history.
+2. Story, character, shot, camera, narration, timing, continuity and factual claim validation.
+3. Version-pinned asset discovery, dependency verification and rights warnings.
+4. Explicit local/provider generation, bounded requests, validation feedback and revision-aware repair.
+5. Approved-plan handoff to native authoring/compiler and assisted/hybrid shot contracts; deterministic feasibility checks, no silent unsupported execution.
+6. Unified Director UI with editing, version history, feasibility reports and explicit approval/authoring controls.
+7. Acceptance: malformed plan rejection, frame and continuity checks, pinned asset integrity, stale revisions, no implicit provider calls, native compiled render and browser workflow.
+
+Initial implementation covers foundational contracts, validation, revision/approval store, manual handoff and UI. Remaining steps include direct providers, compilation, richer continuity/feasibility, revision UI and end-to-end acceptance. CI pending. Main unchanged; no production certification.

@@ -666,3 +666,5 @@ Native preview correction: validate converted polygons and realize collection me
 Wave 3 acceptance follow-up: corrected malformed OBJ smoke fixture; native rerun pending.
 
 Wave 3 development acceptance passed at 2ec3f7b (all five CI jobs); asset library scope frozen. Broader format certification remains deferred.
+
+Wave 4 begins with the Director workspace: enter a brief, generate a provider-neutral JSON request, paste an agent plan, validate/save an immutable revision and explicitly approve it. No provider call or render is automatic. Native compilation and direct provider integration are next. Wave 3 remains frozen.

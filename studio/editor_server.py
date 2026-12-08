@@ -417,7 +417,7 @@ class Handler(SimpleHTTPRequestHandler):
         # Protect both GET and HEAD, including decoded paths and symlink aliases.
         target = Path(self.translate_path(self.path)).resolve()
         root = OUTPUT.resolve()
-        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache','asset-library','asset-inbox'}
+        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache','asset-library','asset-inbox','director-plans.sqlite'}
         if not target.is_relative_to(root) or any(part == name or part.startswith(name+'-') for part in target.relative_to(root).parts for name in private):
             self.send_error(404)
             return None
@@ -426,7 +426,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         from urllib.parse import unquote
-        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache','asset-library','asset-inbox'}
+        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache','asset-library','asset-inbox','director-plans.sqlite'}
         if any(part.split('-sqlite')[0] in private or any(part.startswith(name + '-') for name in private) for part in unquote(path).split('/')):
             return self.reply({'error':'Private production storage'},404)
         from studio.job_api import dispatch_get, resolve_review_artifact
@@ -447,6 +447,16 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply({'error':'Project or revision unavailable'},404)
         if path == '/api/production/assets/preview':
             return self.asset_preview()
+        if path.startswith('/api/production/director/'):
+            from studio.director_planning import store
+            try:
+                q=parse_qs(urlsplit(self.path).query)
+                db=store(OUTPUT)
+                if path.endswith('/list'):return self.reply({'plans':db.list_projects()})
+                if path.endswith('/document'):return self.reply(db.get(q['name'][0],q.get('revision',[None])[0]))
+                return self.reply({'error':'Unknown director endpoint'},404)
+            except (ValueError,KeyError,OSError,TypeError):
+                return self.reply({'error':'Director plan unavailable'},400)
         if path.startswith('/api/production/assets/'):
             from studio.asset_library import AssetLibrary
             from studio.asset_library_api import sources,source_files

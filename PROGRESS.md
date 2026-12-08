@@ -133,3 +133,6 @@ At 984c2f2 native failed conversion polygon validation. Inspection found the CI 
 
 ### Wave 3 frozen development baseline
 All five acceptance jobs passed at 2ec3f7b: regression 48116701218 and runtime 48116701605. Native OBJ conversion, preview geometry, reuse and assembly smoke passed. Freeze agreed development scope, not production certification. Start Wave 4 on a dependent branch.
+
+### Wave 4 initial implementation
+Wave 3 frozen at c788080 after all five checks passed on 2ec3f7b. Created wave-4-director. Added provider-neutral brief/plan contract, immutable director plan revisions, explicit approval, frame/continuity/camera/asset validation, factual and rights warnings, manual agent handoff and Director workspace UI. Unit tests and runtime CI branch coverage added. Pending: direct provider integration, native compilation/handoff, deeper feasibility and continuity checks, browser acceptance. CI pending.

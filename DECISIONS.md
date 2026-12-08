@@ -223,3 +223,6 @@ For isolated asset previews, realize collection instance meshes into temporary o
 Native conversion fixtures must assert real file records before invoking Blender; distinguish malformed test data from importer defects.
 
 Wave 3 development acceptance approved at 2ec3f7b. Preserve deferred format fidelity, untrusted import isolation and advanced runtime orchestration requirements. Main remains unchanged.
+
+## Wave 4 director boundary
+Creative plans are immutable reviewed data in director-plans.sqlite, separate from executable native snapshots. Reuse existing provider and native authoring contracts. No automatic paid call or rendering. Exact frame totals, shot continuity links, pinned assets and explicit approvals are validated; factual source claims are not independently verified.

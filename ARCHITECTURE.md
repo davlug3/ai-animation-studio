@@ -106,3 +106,5 @@ Preview-only collection realization supplements dependency graph extraction; log
 Conversion validates source mesh polygons immediately after import and again after baking the collection. CI checks source OBJ line records explicitly.
 
 Wave 3 asset library is a verified development baseline at 2ec3f7b. Wave 4 consumes its immutable version references rather than creating a second asset database.
+
+Wave 4 adds director_planning.py and DirectorPlanning.tsx. Plans carry structured briefs, story, characters, camera/shot instructions, narration, continuity, asset versions, claims and limitations. ProjectStore persists revision history with optimistic head checks. AssetLibrary resolves verified dependency closures. Existing native planner/compiler remains unchanged pending reviewed-plan handoff.
