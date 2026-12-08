@@ -238,3 +238,5 @@ Accepted at aea363ed660c3943a3f501a4ecd12f513dad909f: regression 48177826501 and
 Editorial projects use the existing ProjectStore and durable shared executor. Source references are verified library versions or completed job manifests. Video tracks are ordered opaque layers over black; gaps expose lower layers. Audio tracks are explicit, mixed with gain and overlap fades. Frame indices are zero-based. LocalStorage stores a recoverable draft; saved revisions remain authoritative. No automatic render or paid dependencies.
 
 Composite preview reuses the saved-revision export compositor and shared worker (not instant live compositing). Captions export as separate SRT. Drag/drop snaps to integer frames; overlaps still require explicit valid transitions. Waveform decoding bounded to 600 seconds and 160 peak bins.
+
+Advanced candidate e85d649 passed both Python jobs and native runtime; frontend and browser build failed due to omitted waveform/preview state declarations. Added typed state, revision-specific preview frame rate, bounded polling lifecycle and cleanup. Rerun pending; no freeze.

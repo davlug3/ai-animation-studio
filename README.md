@@ -679,3 +679,5 @@ Accepted at aea363ed660c3943a3f501a4ecd12f513dad909f: regression 48177826501 and
 Wave 5 introduces Editorial in the workspace. Select completed job media or versioned audio/video library assets; add tracks and clips, edit frame ranges, split, overlap with crossfades, set audio gain, undo/redo and recover local drafts. Save a revision, queue export and run python -m studio.production_runtime run-shared-once. FFmpeg/FFprobe required. Explicit audio tracks only. New CI pending.
 
 Editorial adds six transitions, drag/drop, waveform analysis, resolution presets and caption SRT export. Composite playback requires saving and processing a shared-worker job; it is not instantaneous live preview. Advanced candidate CI pending.
+
+Advanced candidate e85d649 passed both Python jobs and native runtime; frontend and browser build failed due to omitted waveform/preview state declarations. Added typed state, revision-specific preview frame rate, bounded polling lifecycle and cleanup. Rerun pending; no freeze.
