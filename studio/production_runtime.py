@@ -1,0 +1,126 @@
+"""Explicit local production runtime; no automatic background execution."""
+import argparse
+import json
+import shutil
+import tempfile
+from pathlib import Path
+from .artifact_integrity import artifact, fingerprint, verify
+from .director import inspect_plan
+from .engine_adapters import NativeAdapter
+from .job_store import JobStore
+from .job_worker import Worker
+from .production_contracts import Executor
+from .production_service import ProductionService
+from .project_store import ProjectStore
+
+
+class Runtime:
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.projects = ProjectStore(self.root / "production-projects.sqlite")
+        self.jobs = JobStore(self.root / "production-jobs.sqlite")
+        self.service = ProductionService(self.projects, self.jobs)
+
+    def import_native(self, project, source, expected_head=None):
+        source = Path(source).resolve()
+        plan = inspect_plan(source)
+        manifest = [artifact(source, path) for path in sorted(plan["inputs"])]
+        if {item["path"]: item["sha256"] for item in manifest} != plan["inputs"]:
+            raise ValueError("Source changed during inspection")
+        key = fingerprint(manifest, {}, {"kind": "native-source"})
+        snapshots = self.root / "production-snapshots"
+        snapshots.mkdir(exist_ok=True)
+        target = snapshots / key
+        if not target.resolve().is_relative_to(self.root):
+            raise ValueError("Unconfined snapshot")
+        if not target.exists():
+            with tempfile.TemporaryDirectory(dir=snapshots) as temp:
+                staging = Path(temp) / "snapshot"
+                staging.mkdir()
+                for item in manifest:
+                    dest = staging / item["path"]
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source / item["path"], dest)
+                verify(staging, manifest)
+                if inspect_plan(staging)["inputs"] != plan["inputs"]:
+                    raise ValueError("Snapshot dependency mismatch")
+                try:
+                    staging.rename(target)
+                except OSError:
+                    if not target.is_dir():
+                        raise
+        verify(target, manifest)
+        document = {"kind": "native-source", "snapshot": key, "manifest": manifest}
+        if expected_head is None:
+            return self.projects.create(project, "native", document)
+        current = self.projects.get(project)
+        if current["project"]["mode"] != "native":
+            raise ValueError("Project mode mismatch")
+        return self.projects.save(project, expected_head, document)
+
+    def resolve_native(self, job):
+        data = self.projects.get(job["project"], job["revision"])
+        document = data["revision"]["document"]
+        manifest = document["manifest"]
+        key = fingerprint(manifest, {}, {"kind": "native-source"})
+        if document["kind"] != "native-source" or document["snapshot"] != key:
+            raise ValueError("Invalid native snapshot")
+        target = (self.root / "production-snapshots" / key).resolve()
+        if not target.is_relative_to(self.root / "production-snapshots"):
+            raise ValueError("Unconfined snapshot")
+        verify(target, manifest)
+        if inspect_plan(target)["inputs"] != {a["path"]: a["sha256"] for a in manifest}:
+            raise ValueError("Snapshot dependency mismatch")
+        return target
+
+    def submit_native(self, project, revision):
+        self.resolve_native({"project": project, "revision": revision})
+        return self.service.submit(project, revision, [{"id": "render", "executor": "blender"}])
+
+    def run_native_once(self, execute=None):
+        self.jobs.recover_expired()
+        adapter = NativeAdapter(self.resolve_native, self.root / "production-attempts", execute)
+        return Worker(self.jobs, {Executor.BLENDER: adapter}).run_once(Executor.BLENDER)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path("output"))
+    sub = parser.add_subparsers(dest="command", required=True)
+    imp = sub.add_parser("import-native")
+    imp.add_argument("project")
+    imp.add_argument("source", type=Path)
+    imp.add_argument("--expected-head")
+    submit = sub.add_parser("submit-native")
+    submit.add_argument("project")
+    submit.add_argument("revision")
+    sub.add_parser("run-native-once")
+    sub.add_parser("projects")
+    status = sub.add_parser("status")
+    status.add_argument("job")
+    cancel = sub.add_parser("cancel")
+    cancel.add_argument("job")
+    events = sub.add_parser("events")
+    events.add_argument("--after", type=int, default=0)
+    args = parser.parse_args()
+    runtime = Runtime(args.root)
+    if args.command == "import-native":
+        result = {"revision": runtime.import_native(args.project, args.source, args.expected_head)}
+    elif args.command == "submit-native":
+        result = runtime.submit_native(args.project, args.revision)
+    elif args.command == "run-native-once":
+        result = runtime.run_native_once()
+    elif args.command == "projects":
+        result = runtime.projects.list_projects()
+    elif args.command == "status":
+        result = runtime.jobs.get(args.job)
+    elif args.command == "cancel":
+        result = {"requested": runtime.jobs.cancel(args.job)}
+    else:
+        result = runtime.jobs.events(args.after)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

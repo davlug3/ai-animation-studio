@@ -598,3 +598,17 @@ Developer-only modules now include a durable job callback runner, read-only job 
 
 
 Wave 1 batch 4 adds experimental project revision storage, shared submission services, artifact verification, native callback and returned-media adapters, and React workspace navigation source. These developer foundations do not replace existing production workflows. See PROGRESS.md for integration and verification limits.
+
+
+### Experimental native runtime CLI
+With an existing validated native project directory, use:
+
+```sh
+python -m studio.production_runtime import-native my-project path/to/native-project
+python -m studio.production_runtime submit-native my-project REVISION_ID
+python -m studio.production_runtime run-native-once
+python -m studio.production_runtime status JOB_ID
+python -m studio.production_runtime events
+```
+
+The import returns a revision ID and submission returns job IDs. The run-once command explicitly executes a queued native job using the configured local Blender installation and existing director defaults. Input snapshots are checksum-verified; output remains subject to human review. This experimental path has not been native-runtime verified yet. The existing CLI and web workflows are unchanged.

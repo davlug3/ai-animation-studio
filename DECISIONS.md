@@ -152,3 +152,8 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 - Fingerprint explicitly supplied inputs, runtime and settings. Cache reuse requires verified artifacts and pinned dependencies.
 - Native callback invokes existing director into attempt-specific outputs; external callback verifies returned artifacts only. No provider API calls or automatic approval.
 - Introduce navigation without replacing legacy UI routes. Keep workflows operational while shared services are integrated.
+
+
+## Wave 1 batch 5
+- Native import pins only inspected dependencies into a content-addressed snapshot. Verify before and after copy and before execution; fail closed on corruption.
+- Start with an explicit run-once CLI instead of an automatic daemon. This limits unexpected resource usage and preserves user control. No claim of subprocess termination or cache reuse.

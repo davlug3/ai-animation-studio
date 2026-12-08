@@ -39,3 +39,9 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 - Added React workspace navigation linking existing studio/native/assisted pages; not a unified editor. Generated frontend assets require a build; source only changed.
 - Added regression/integration fixtures, including concurrent revision saves and fake native execution. Batch 4 CI pending. Local/native/browser checks deferred.
 - Next: validated snapshot materialization, worker registration, job submission/control API, cache manifests and frontend integration.
+
+### Batch 5 — explicit native runtime integration
+- Implemented validated, content-addressed native input snapshots using director inspection, pinned hashes and post-copy verification. Source edits do not mutate saved revisions.
+- Connected project revisions, job submission and trusted native worker through an explicit local CLI (studio.production_runtime); no daemon or implicit execution. External provider submission, durable artifact publication and cache reuse remain pending.
+- Added mocked end-to-end test covering import, source modification, submission, worker completion and snapshot corruption rejection. Batch 4 CI was in progress at last check; batch 5 CI pending. Native/browser verification deferred.
+- Next: durable result manifests, job control UI/API and provider execution with explicit approval, budgets and verified output contracts.
