@@ -28,13 +28,20 @@ class AssistedWebTests(unittest.TestCase):
         root=Path(__file__).resolve().parents[1]
         html=(root/"review/assisted.html").read_text()
         js=(root/"review/assisted.js").read_text()
-        ids=set(re.findall(r'\bid="([^"]+)"',html))
+        id_list=re.findall(r'\bid="([^"]+)"',html)
+        ids=set(id_list)
         refs=set(re.findall(r'\$\("([^"]+)"\)',js))
+        self.assertEqual(len(id_list),len(ids))
         self.assertEqual(sorted(refs-ids),[])
         for field in ("rightsDisclosure","rightsDisclosureText","rightsVoiceConsent","rightsMusicLicense","rightsImageRights","rightsAttribution","rightsThirdParty","rightsSummary","saveRights"):
             self.assertIn(field,ids)
+        for anchor in ("step-project","step-workflow","step-prompt","step-chat","step-output","step-shots","step-package","step-rights","step-approvals","step-outputs"):
+            self.assertIn(anchor,ids)
+        for marker in ("data-example","data-style-choice","data-duration-choice","styleSuggestions"):
+            self.assertIn(marker,html)
         self.assertIn("/api/assisted/rights",js)
         self.assertIn("saveRights",js)
+        self.assertIn("applyExample",js)
 
     def test_http_interview_stage_output_and_package_routes(self):
         with tempfile.TemporaryDirectory() as tmp:

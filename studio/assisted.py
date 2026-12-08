@@ -98,16 +98,16 @@ MEDIA_KINDS = ("video", "image", "audio", "file")
 # without forcing a long questionnaire on a small job.
 QUESTION_BANK = {
     "intent": [
-        {"id": "platform", "field": "platform", "question": "Where will this be published?", "type": "text", "required": True, "example": "TikTok / Instagram Reels / YouTube Shorts / internal review"},
+        {"id": "platform", "field": "platform", "question": "Where will this be published?", "type": "text", "required": True, "example": "TikTok / Instagram Reels / YouTube Shorts / internal review", "suggestions": ["TikTok / Reels / Shorts", "YouTube", "Internal review", "Website embed"]},
         {"id": "audience", "field": "audience", "question": "Who is the audience, and what do they already know?", "type": "text", "required": True, "example": "New gardeners; no jargon"},
         {"id": "goal", "field": "goal", "question": "What should the viewer do or feel after watching?", "type": "text", "required": True, "example": "Understand one watering mistake and save the reel"},
         {"id": "format", "field": "format", "question": "What format and output type do you need?", "type": "choice", "required": True, "options": list(OUTPUT_TYPES), "example": "video"},
         {"id": "duration_seconds", "field": "duration_seconds", "question": "How long should the finished piece be, in seconds?", "type": "number", "required": True, "example": "30"},
         {"id": "aspect_ratio", "field": "aspect_ratio", "question": "What aspect ratio should it use?", "type": "choice", "required": True, "options": list(ASPECTS), "example": "9:16"},
-        {"id": "tone", "field": "tone", "question": "What tone and visual style should it have?", "type": "text", "required": True, "example": "Warm, practical, cinematic but not glossy"},
+        {"id": "tone", "field": "tone", "question": "What tone and visual style should it have?", "type": "text", "required": True, "example": "Warm, practical, cinematic but not glossy", "suggestions": ["Warm and practical", "Upbeat and clean", "Cinematic and moody", "Playful and bright", "Calm and minimal"]},
         {"id": "factual_status", "field": "factual_status", "question": "Is this fiction, factual, or mixed? If factual, what must be verified?", "type": "choice", "required": True, "options": ["fiction", "factual", "mixed"], "example": "factual"},
-        {"id": "references", "field": "references", "question": "What references, source material, or input images should be used?", "type": "text", "required": False, "example": "Two licensed photos; no third-party footage"},
-        {"id": "constraints", "field": "constraints", "question": "What must not change, and what constraints should every stage respect?", "type": "text", "required": False, "example": "No human faces; keep the product label readable"},
+        {"id": "references", "field": "references", "question": "What references, source material, or input images should be used?", "type": "text", "required": False, "example": "Two licensed photos; no third-party footage", "suggestions": ["No third-party footage", "Use only original or licensed visuals", "I will provide product photos", "Use the attached storyboard images"]},
+        {"id": "constraints", "field": "constraints", "question": "What must not change, and what constraints should every stage respect?", "type": "text", "required": False, "example": "No human faces; keep the product label readable", "suggestions": ["No human faces", "Keep product label readable", "No on-screen text", "Vertical-safe framing", "No fake claims"]},
         {"id": "disclosure_required", "field": "disclosure_required", "question": "Is AI-generated or AI-assisted disclosure required?", "type": "boolean", "required": True, "example": "true"},
         {"id": "disclosure_text", "field": "disclosure_text", "question": "If disclosure is required, what exact text should be shown?", "type": "text", "required": False, "example": "Created with AI assistance"},
     ],
@@ -129,22 +129,22 @@ QUESTION_BANK = {
         {"id": "reference_images", "field": "reference_images", "question": "Which licensed reference images or storyboard inputs should be attached per shot?", "type": "text", "required": False},
     ],
     "shotlist": [
-        {"id": "shot_count_target", "field": "shot_count_target", "question": "How many shots do you want, or what pacing target should the shotlist hit?", "type": "text", "required": False, "example": "6 shots, 3-5 seconds each"},
+        {"id": "shot_count_target", "field": "shot_count_target", "question": "How many shots do you want, or what pacing target should the shotlist hit?", "type": "text", "required": False, "example": "6 shots, 3-5 seconds each", "suggestions": ["6 shots, 3-5 seconds each", "10 shots, 2-3 seconds each", "4 shots, 5-8 seconds each"]},
         {"id": "shotlist_notes", "field": "shotlist_notes", "question": "What must every shot prompt include for consistency and safety?", "type": "text", "required": False},
     ],
     "audio": [
-        {"id": "voice_required", "field": "voice_required", "question": "Is voiceover or dialogue required? Who owns/consents to the voice?", "type": "text", "required": False},
-        {"id": "music_required", "field": "music_required", "question": "Is music or SFX required, and what license/consent applies?", "type": "text", "required": False},
+        {"id": "voice_required", "field": "voice_required", "question": "Is voiceover or dialogue required? Who owns/consents to the voice?", "type": "text", "required": False, "suggestions": ["No voiceover", "Original voiceover with consent", "TTS voice under provider terms"]},
+        {"id": "music_required", "field": "music_required", "question": "Is music or SFX required, and what license/consent applies?", "type": "text", "required": False, "suggestions": ["No music", "Original music", "Licensed track", "Generated music under provider terms"]},
     ],
     "production": [
-        {"id": "generation_notes", "field": "generation_notes", "question": "What settings, references, or per-shot constraints must the external app receive?", "type": "text", "required": False},
+        {"id": "generation_notes", "field": "generation_notes", "question": "What settings, references, or per-shot constraints must the external app receive?", "type": "text", "required": False, "suggestions": ["Keep the same character and product across shots", "Use only the provided reference images", "No logos or text in generated frames"]},
     ],
     "review": [
-        {"id": "review_method", "field": "review_method", "question": "How will the actual output be reviewed (full speed, slow motion, per shot, audio)?", "type": "text", "required": False},
-        {"id": "remaining_risks", "field": "remaining_risks", "question": "What risks or unverified claims must remain visible in the review?", "type": "text", "required": False},
+        {"id": "review_method", "field": "review_method", "question": "How will the actual output be reviewed (full speed, slow motion, per shot, audio)?", "type": "text", "required": False, "suggestions": ["Full speed, then slow motion, then per shot", "Check audio sync and captions separately", "Compare against the approved baseline"]},
+        {"id": "remaining_risks", "field": "remaining_risks", "question": "What risks or unverified claims must remain visible in the review?", "type": "text", "required": False, "suggestions": ["Unverified factual claims", "Rights or consent not confirmed", "Audio sync not checked", "Visual quality not reviewed"]},
     ],
     "final": [
-        {"id": "delivery_format", "field": "delivery_format", "question": "What final files, captions, audio, and editable sources must the package contain?", "type": "text", "required": False},
+        {"id": "delivery_format", "field": "delivery_format", "question": "What final files, captions, audio, and editable sources must the package contain?", "type": "text", "required": False, "suggestions": ["MP4 + separate audio", "MP4 + captions + editable source", "Vertical + square versions", "Review package only"]},
     ],
 }
 

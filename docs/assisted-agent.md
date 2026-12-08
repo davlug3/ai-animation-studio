@@ -60,7 +60,7 @@ python3 -m studio.pipeline assisted package output/assisted/demo output/assisted
 python3 -m studio.pipeline assisted verify output/assisted-packages/demo --require-release
 ```
 
-The `/assisted` browser page now includes **Rights + disclosure** controls for AI disclosure, disclosure text, voice consent, music license, image/video rights, attribution, and third-party `Name | License | Source` entries. Saving rights records facts only; release approval remains a separate explicit human decision.
+The `/assisted` browser page is organized as ten numbered steps with a sticky quick-start panel, jump links, a prominent next-action card, clickable stage chips and clear status feedback. It offers example briefs, style chips, duration presets, recommended aspect/output labels, and clickable suggestions for common interview answers. It also includes **Rights + disclosure** controls for AI disclosure, disclosure text, voice consent, music license, image/video rights, attribution, and third-party `Name | License | Source` entries. Saving rights records facts only; release approval remains a separate explicit human decision.
 
 ## Output contracts
 

@@ -3,105 +3,332 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reeler Assisted AI</title>
+<link rel="icon" href="data:,">
 <style>
-body{font:15px/1.5 system-ui,sans-serif;max-width:1180px;margin:auto;padding:24px;background:#0f172a;color:#e2e8f0}
-a{color:#7dd3fc}section{margin:20px 0;padding:16px;border:1px solid #334155;border-radius:10px;background:#111c30}
-button,input,select,textarea{padding:8px;margin:4px;border:1px solid #475569;border-radius:6px;background:#1e293b;color:#e2e8f0}
-button{cursor:pointer}button:focus,input:focus,select:focus,textarea:focus{outline:2px solid #38bdf8;outline-offset:2px}button:hover{background:#334155}
-textarea,input[type=text],input[type=url]{width:min(100%,42rem)}textarea{width:100%;min-height:88px}label{display:block;margin:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;background:#020617;padding:12px;border-radius:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.card{border:1px solid #334155;border-radius:8px;padding:12px;min-width:0;background:#0f172a}.card h3{margin:4px 0;overflow-wrap:anywhere;font-size:16px}.card p{margin:4px 0;color:#cbd5e1}.meta{font-size:12px;color:#94a3b8}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.conversation{display:flex;flex-direction:column;gap:8px;max-height:480px;overflow:auto;padding:8px}.message{padding:10px 12px;border-radius:8px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-end;background:#1d4ed8}.message.assistant{align-self:flex-start;background:#1e293b}.empty{color:#94a3b8;padding:16px;border:1px dashed #475569;border-radius:8px}.stage{padding:4px 8px;border:1px solid #475569;border-radius:4px;margin:2px;display:inline-block}.stage.done{border-color:#22c55e}.mode{display:flex;gap:12px;flex-wrap:wrap}.hidden{display:none}@media(max-width:480px){body{padding:12px}.grid{grid-template-columns:1fr}.message{max-width:100%}}</style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121c2e;--panel2:#0f172a;--line:#2b3a52;--text:#e6edf7;--muted:#9fb0c9;--accent:#38bdf8;--accent2:#2563eb;--good:#22c55e;--warn:#f59e0b;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--text)}
+a{color:#8dd7ff}main{max-width:1280px;margin:auto;padding:20px}
+.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.hero h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1}.hero p{margin:8px 0 0;color:var(--muted);max-width:760px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 0}.nav a{padding:8px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--text);background:#132038}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,.9fr);gap:18px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+section,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;box-shadow:0 1px 0 rgba(255,255,255,.03)}
+h2{margin:0 0 6px;font-size:22px}h3{margin:0 0 8px;font-size:17px}p{margin:8px 0}.meta{color:var(--muted);font-size:13px}.small{font-size:12px;color:var(--muted)}
+.step{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:#1d4ed8;color:#fff;font-weight:700;font-size:13px;margin-right:8px;flex:0 0 auto}
+.section-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}.section-head p{margin:4px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row > *{flex:0 1 auto}
+label{display:block;margin:8px 0;color:#dbe7f7;font-size:14px}
+input,select,textarea,button{font:inherit;color:var(--text);background:#18263d;border:1px solid #3a4d6b;border-radius:10px;padding:10px 12px}
+input,select,textarea{width:100%}textarea{min-height:96px;resize:vertical}
+input[type=checkbox]{width:auto;margin-right:8px;transform:translateY(1px)}
+label.inline{display:flex;align-items:center;gap:8px;margin:6px 0}
+button{cursor:pointer;background:#1e2f4a}button:hover{background:#29405f}button.primary{background:var(--accent2);border-color:#4f8df7;font-weight:600}button.primary:hover{background:#3b82f6}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.grid.two{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.card h3{margin:0 0 6px;font-size:16px;overflow-wrap:anywhere}.card p{margin:6px 0;color:#d6e2f2;overflow-wrap:anywhere}
+.empty{color:var(--muted);padding:16px;border:1px dashed #44536f;border-radius:10px;background:#0f172a}
+.statusbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:#0f1a2b;border:1px solid var(--line);min-height:44px}
+#status{font-weight:600}#status.ok{color:#86efac}#status.err{color:#fca5a5}
+.stages{display:flex;flex-wrap:wrap;gap:8px}.stage{padding:6px 10px;border:1px solid #44536f;border-radius:999px;background:#132038;color:#d7e6fb;font-size:13px}.stage.done{border-color:#3c8f5d;color:#c8f3d7;background:#10261a}.stage.current{border-color:#60a5fa;color:#dbeafe;background:#132a4a}
+.next{border:1px solid #3f5f8f;background:linear-gradient(180deg,#13233d,#101a2d)}.next .action{font-size:20px;font-weight:700;margin:0 0 4px}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#1a2a44;border:1px solid #3b4f6f;font-size:12px;color:#d6e5fb;margin:2px 6px 2px 0}
+.conversation{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding:10px;background:#0c1524;border:1px solid var(--line);border-radius:10px}
+.message{padding:10px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}.message.user{align-self:flex-end;background:#1d4ed8;color:#eff6ff}.message.assistant{align-self:flex-start;background:#1b2940}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#08101d;padding:14px;border-radius:10px;border:1px solid #26344a;margin:10px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#0f172a}details summary{cursor:pointer;color:#dbeafe;font-weight:600}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.checks label{margin:0;padding:10px;border:1px solid #33465f;border-radius:10px;background:#101a2b}
+.sticky{position:sticky;top:12px}
+.quick-links{display:flex;flex-wrap:wrap;gap:8px}.quick-links a{padding:6px 9px;border:1px solid #3b4f6f;border-radius:999px;background:#132038;text-decoration:none;color:#dce9fb;font-size:13px}.quick-links a:hover{background:#1c3353}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 10px}.suggest{width:auto;padding:6px 10px;border-radius:999px;background:#15243b;border:1px solid #3a4d6b;color:#dbeafe;font-size:13px}.suggest:hover{background:#1d3350}.suggest.recommended{border-color:#3c8f5d;background:#10261a;color:#c8f3d7}.suggest.recommended:hover{background:#153522}.suggest.active{border-color:#60a5fa;background:#193354;color:#eff6ff;box-shadow:0 0 0 1px #60a5fa inset}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.muted-box{padding:12px;border-radius:10px;background:#0d1626;border:1px solid #2a3a54;color:var(--muted)}
+video,img{max-width:100%;border-radius:8px;background:#000}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.big{padding:12px 16px}
+.field-help{margin-top:-2px;margin-bottom:8px;color:var(--muted);font-size:12px}
+</style>
 </head>
 <body>
-<nav class="mode" aria-label="Production mode">
-  <strong>Reeler</strong><a href="/pipeline">Creative Blender mode</a><a href="/assisted" aria-current="page">Assisted external AI</a><a href="/studio#pipeline">Studio pipeline</a>
-</nav>
-<h1>Assisted AI production</h1>
-<p>Conversational production using <strong>ChatGPT, Google Flow, Runway, Google Veo, or other external AI apps</strong>. No Blender. Copy prompts out; return outputs with provenance. Nothing is auto-driven. Research, rights, consent, factual, audio, rendered, visual, caption, and release approvals are separate. <strong>Google Flow has no verified official API here.</strong></p>
-
-<section aria-label="Project">
-  <h2>Project</h2>
-  <div class="row"><select id="project" aria-label="Assisted session"><option value="">Select session</option></select><button id="refresh">Refresh</button><span id="status" role="status" aria-live="polite"></span></div>
-  <label>New production request<textarea id="newPrompt" placeholder="Invent an original reel. Tell me audience, goal, length, format, style, factual vs fiction, available references, and what must not change. You can invent missing details."></textarea></label>
-  <div class="row">
-    <label>External app <select id="app"><option value="chatgpt">ChatGPT</option><option value="google-flow">Google Flow</option><option value="runway">Runway</option><option value="google-veo">Google Veo</option><option value="other">Other external AI</option></select></label>
-    <label>Style <input id="style" type="text" placeholder="Warm, funny, cinematic…"></label>
-    <label>Seconds <input id="duration" type="number" min="1" max="3600" value="30"></label>
-    <label>Aspect <select id="aspect"><option value="9:16">9:16</option><option value="16:9">16:9</option><option value="1:1">1:1</option><option value="4:5">4:5</option><option value="3:4">3:4</option><option value="auto">auto</option></select></label>
-    <label>Output <select id="outputType"><option value="video">Video</option><option value="image">Image</option><option value="audio">Audio</option><option value="mixed">Mixed</option><option value="text">Text</option></select></label>
-    <button id="create">Create session</button>
+<main>
+  <div class="hero">
+    <div>
+      <div class="nav" aria-label="Production mode">
+        <strong style="font-size:18px;margin-right:6px">Reeler</strong>
+        <a href="/pipeline">Creative Blender mode</a>
+        <a href="/assisted" aria-current="page">Assisted external AI</a>
+        <a href="/studio#pipeline">Studio pipeline</a>
+      </div>
+      <h1>Assisted AI production</h1>
+      <p>Make a video or media project with ChatGPT, Google Flow, Runway, Veo, or another external app. This page guides the steps, keeps your prompts and outputs organized, and only marks work ready when you explicitly approve it.</p>
+    </div>
   </div>
-</section>
 
-<section aria-label="Guided workflow">
-  <h2>Guided workflow</h2>
-  <p class="meta">Standard interview → research → structure → script → storyboard → shotlist → audio → production → render → review → final. The application guides the order; every output still needs source, rights/consent, and human review.</p>
-  <div id="stages" class="row" aria-label="Stage rail"></div>
-  <div class="row"><button id="advance">Advance stage</button><button id="nextRefresh">Refresh next step</button><label>Agent mode <select id="mode"><option value="handoff">Manual / handoff</option><option value="in_chat">ChatGPT in-chat</option></select></label></div>
-  <div id="nextStep" class="card" aria-live="polite"><p class="empty">Select a session to see the next guided action.</p></div>
-  <h3>Standard interview</h3>
-  <div id="questions" class="grid"><p class="empty">No interview questions yet.</p></div>
-</section>
+  <div class="statusbar" aria-live="polite"><span class="small">Status</span><span id="status">Ready.</span></div>
 
-<section aria-label="Conversation">
-  <h2>Conversation + revision</h2>
-  <div id="conversation" class="conversation"><p class="empty">Start a session, then talk through ideas, requirements, corrections, and revision. Nothing is applied to accepted shots without explicit revision + review.</p></div>
-  <label>Message<textarea id="message" placeholder="What do you want? What’s wrong? Revise shot_03 only; preserve shot_01 shot_02…"></textarea></label>
-  <div class="row"><button id="send">Send</button><button id="revise">Request targeted revision</button><label>Shot <input id="shot" type="text" placeholder="shot_01"></label><label>Stage <select id="stage"></select></label></div>
-</section>
+  <div class="layout" style="margin-top:16px">
+    <div>
 
-<section aria-label="Current prompt">
-  <h2>Copy-ready prompt for this stage</h2>
-  <div id="appGuide" class="meta"></div><pre id="prompt">Choose a session + stage.</pre><button id="copy">Copy prompt</button><button id="loadPrompt">Refresh prompt</button>
-</section>
+      <section id="step-project" aria-label="Project">
+        <div class="section-head"><span class="step">1</span><div><h2>Start or open a project</h2><p class="meta">Create a new assisted session, or reopen an existing one.</p></div></div>
+        <div class="row">
+          <label style="min-width:260px;flex:1">Existing session
+            <select id="project" aria-label="Assisted session"><option value="">Select session</option></select>
+          </label>
+          <button id="refresh">Refresh list</button>
+        </div>
+        <div class="divider"></div>
+        <label>What do you want to make?
+          <textarea id="newPrompt" placeholder="Example: A 20-second vertical product teaser for a reusable water bottle. Audience: busy students. Tone: upbeat and clean. No fake facts. I will provide logo and product photo."></textarea>
+        </label>
+        <div class="chips" aria-label="Example briefs">
+          <button type="button" class="suggest" data-example data-prompt="A 20-second vertical teaser for a reusable water bottle for busy students. Upbeat and clean. Show the bottle in real use; no fake claims. I will provide the logo and product photo." data-style="Clean product demo" data-duration="20" data-aspect="9:16">Product teaser</button>
+          <button type="button" class="suggest" data-example data-prompt="A 60-second horizontal explainer for new gardeners about one common watering mistake. Practical, warm, factual, and sourced. No human faces." data-style="Warm explainer" data-duration="60" data-aspect="16:9">Factual explainer</button>
+          <button type="button" class="suggest" data-example data-prompt="A 30-second vertical social story about a community repair cafe. Cinematic but natural; show hands and tools, not identifiable faces. Use only original or licensed visuals." data-style="Cinematic documentary" data-duration="30" data-aspect="9:16">Social story</button>
+        </div>
+        <p class="field-help">Pick an example to fill the form, then edit it before creating.</p>
+        <div class="grid two">
+          <label>External app
+            <select id="app"><option value="chatgpt">ChatGPT</option><option value="google-flow">Google Flow</option><option value="runway">Runway</option><option value="google-veo">Google Veo</option><option value="other">Other external AI</option></select>
+          </label>
+          <div>
+            <label>Style
+              <input id="style" type="text" list="styleSuggestions" placeholder="Warm, funny, cinematic…">
+            </label>
+            <datalist id="styleSuggestions"><option value="Clean product demo"></option><option value="Warm explainer"></option><option value="Upbeat social ad"></option><option value="Cinematic documentary"></option><option value="Playful animation"></option><option value="Calm and minimal"></option></datalist>
+            <div class="chips" aria-label="Style suggestions">
+              <button type="button" class="suggest" data-style-choice="Clean product demo">Clean product demo</button>
+              <button type="button" class="suggest" data-style-choice="Warm explainer">Warm explainer</button>
+              <button type="button" class="suggest" data-style-choice="Upbeat social ad">Upbeat social ad</button>
+              <button type="button" class="suggest" data-style-choice="Cinematic documentary">Cinematic documentary</button>
+              <button type="button" class="suggest" data-style-choice="Playful animation">Playful animation</button>
+            </div>
+          </div>
+          <div>
+            <label>Length (seconds)
+              <input id="duration" type="number" min="1" max="3600" value="30">
+            </label>
+            <div class="chips" aria-label="Duration suggestions">
+              <button type="button" class="suggest" data-duration-choice="15">15s</button>
+              <button type="button" class="suggest recommended" data-duration-choice="30">30s · recommended</button>
+              <button type="button" class="suggest" data-duration-choice="60">60s</button>
+              <button type="button" class="suggest" data-duration-choice="90">90s</button>
+            </div>
+            <p class="field-help">Recommended: 15–30s for social, 60–90s for explainers.</p>
+          </div>
+          <label>Aspect ratio
+            <select id="aspect"><option value="9:16">9:16 vertical — recommended for Reels / TikTok / Shorts</option><option value="16:9">16:9 horizontal — recommended for YouTube</option><option value="1:1">1:1 square — recommended for feed posts</option><option value="4:5">4:5 portrait — recommended for Instagram feed</option><option value="3:4">3:4 portrait</option><option value="auto">Auto — decide per shot</option></select>
+          </label>
+          <label>Output type
+            <select id="outputType"><option value="video">Video — recommended</option><option value="image">Image</option><option value="audio">Audio</option><option value="mixed">Mixed</option><option value="text">Text</option></select>
+          </label>
+        </div>
+        <p class="field-help">Recommended: ChatGPT for planning and scripts; Flow, Runway, or Veo for generation.</p>
+        <div class="actions"><button id="create" class="primary big">Create new session</button></div>
+      </section>
 
-<section aria-label="Shot grid">
-  <h2>Shot grid + per-shot external AI prompts</h2><p class="meta">Stable shot IDs; generated output returned per shot; accepted shots preserved; revisions target named shots. No Blender claim.</p><div id="shots" class="grid"><p class="empty">No shotlist yet. Ask for shots or add a shotlist output.</p></div>
-</section>
+      <section id="step-workflow" aria-label="Guided workflow">
+        <div class="section-head"><span class="step">2</span><div><h2>Follow the guided workflow</h2><p class="meta">The app tells you what is missing next. Complete the interview, then work stage by stage.</p></div></div>
+        <div class="row">
+          <label style="min-width:220px">Agent mode
+            <select id="mode"><option value="handoff">Manual / handoff (copy prompts) — recommended</option><option value="in_chat">ChatGPT in-chat (agent runs steps)</option></select>
+          </label>
+          <button id="nextRefresh">Refresh next step</button>
+          <button id="advance">Advance stage</button>
+        </div>
+        <p class="field-help">Recommended: manual/handoff for step-by-step control; in-chat when your ChatGPT agent can run shell commands.</p>
+        <div id="stages" class="stages" aria-label="Stage rail" style="margin:12px 0"></div>
+        <div id="nextStep" class="card next" aria-live="polite"><p class="empty">Select a session to see the next guided action.</p></div>
+        <div class="divider"></div>
+        <h3>Interview questions</h3>
+        <p class="meta">Answer these so later prompts have the right context.</p>
+        <div id="questions" class="grid"><p class="empty">No interview questions yet.</p></div>
+      </section>
 
-<section aria-label="Add output">
-  <h2>Return output + provenance</h2>
-  <div class="row"><label>Stage <select id="outputStage"></select></label><label>Kind <select id="kind"><option>text</option><option>transcript</option><option>image</option><option>video</option><option>audio</option><option>file</option><option>url</option><option>prompt</option></select></label><label>Shot <input id="outputShot" type="text" placeholder="shot_01"></label></div>
-  <label>Pasted output / notes<textarea id="content" placeholder="Paste script, research, storyboard, generated prompt, transcript, critique…"></textarea></label>
-  <label>Local output path <input id="path" type="text" placeholder="/path/to/generated.mp4"></label>
-  <label>Source / output URL <input id="sourceUrl" type="url" placeholder="https://…"></label>
-  <div class="row"><label>App/provider <input id="provider" type="text" placeholder="google-flow"></label><label>Model / version <input id="model" type="text"></label><label>Source <input id="source" type="text" placeholder="app export + reference sources"></label><label>Audio kind <select id="audioKind"><option value="">Auto</option><option value="voiceover">Voiceover</option><option value="tts">TTS</option><option value="music">Music</option><option value="ambience">Ambience</option><option value="foley">Foley</option><option value="sfx">SFX</option></select></label></div>
-  <label>Rights <select id="rights"><option value="pending">Pending</option><option value="original">Original</option><option value="licensed">Licensed</option><option value="public-domain">Public domain</option><option value="generated-provider-terms">Generated + provider terms</option><option value="approved">Approved</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select></label>
-  <label>Consent / attribution <input id="consent" type="text" value="pending"></label><label>Revision / limitation notes <input id="notes" type="text"></label>
-  <div class="row"><button id="addOutput">Add output</button><button id="stageOutput">Import structured stage output</button></div>
-  <p class="meta">Shotlist imports must be valid JSON with stable IDs; prose shotlists do not silently become machine-readable.</p>
-</section>
+      <section id="step-prompt" aria-label="Current prompt">
+        <div class="section-head"><span class="step">3</span><div><h2>Copy the prompt for the current stage</h2><p class="meta">Use this in ChatGPT, Flow, Runway, Veo, or your chosen app. Then bring the result back in step 5.</p></div></div>
+        <div class="row">
+          <label style="min-width:220px;flex:1">Stage
+            <select id="stage"></select>
+          </label>
+          <label style="min-width:160px">Shot (optional)
+            <input id="shot" type="text" placeholder="shot_01">
+          </label>
+          <button id="loadPrompt">Refresh prompt</button>
+          <button id="copy" class="primary">Copy prompt</button>
+        </div>
+        <div id="appGuide" class="muted-box meta" style="margin-top:10px"></div>
+        <pre id="prompt">Choose a session + stage.</pre>
+      </section>
 
-<section aria-label="Assembly and package">
-  <h2>Local assembly + package</h2>
-  <p class="meta">FFmpeg concatenates returned local videos in shot order, then creates a review page. Packaging never overwrites an existing bundle and release packaging is fail-closed.</p>
-  <div class="row"><button id="assemble">Assemble returned videos</button><button id="package">Build package</button><label><input type="checkbox" id="requireRelease"> Require release gate</label></div>
-  <div id="packageResult" class="meta" aria-live="polite"></div>
-  <div id="reviewLink"></div>
-</section>
+      <section id="step-chat" aria-label="Conversation">
+        <div class="section-head"><span class="step">4</span><div><h2>Chat and request revisions</h2><p class="meta">Use this for changes, clarifications, or targeted fixes. Revisions should name the shot when possible.</p></div></div>
+        <div id="conversation" class="conversation"><p class="empty">Start a session, then talk through ideas, requirements, corrections, and revision.</p></div>
+        <label>Message
+          <textarea id="message" placeholder="Example: Revise shot_03 only. Keep the same voice and product, but make the camera slower."></textarea>
+        </label>
+        <div class="actions"><button id="send" class="primary">Send message</button><button id="revise">Request targeted revision</button></div>
+      </section>
 
-<section aria-label="Rights and disclosure">
-  <h2>Rights + disclosure</h2>
-  <p class="meta">Record facts, not approval. Saving rights does not approve release; the release gate still requires explicit human approvals and a named reviewer.</p>
-  <div class="grid">
-    <label>AI disclosure<select id="rightsDisclosure"><option value="">Not declared</option><option value="true">Yes — AI-generated / AI-assisted</option><option value="false">No — no AI-generated media</option></select></label>
-    <label>Voice consent<select id="rightsVoiceConsent"><option value="pending">Pending</option><option value="approved">Approved</option><option value="script-provided">Script provided</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select></label>
-    <label>Music license<select id="rightsMusicLicense"><option value="pending">Pending</option><option value="original">Original</option><option value="licensed">Licensed</option><option value="public-domain">Public domain</option><option value="generated-provider-terms">Generated + provider terms</option><option value="approved">Approved</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select></label>
-    <label>Image / video rights<select id="rightsImageRights"><option value="pending">Pending</option><option value="original">Original</option><option value="licensed">Licensed</option><option value="public-domain">Public domain</option><option value="generated-provider-terms">Generated + provider terms</option><option value="approved">Approved</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select></label>
+      <section id="step-output" aria-label="Add output">
+        <div class="section-head"><span class="step">5</span><div><h2>Save the result you got back</h2><p class="meta">Paste text/JSON or attach a local file path. Every output should include source and rights information.</p></div></div>
+        <div class="grid two">
+          <label>Stage
+            <select id="outputStage"></select>
+          </label>
+          <label>Kind
+            <select id="kind"><option>text</option><option>transcript</option><option>image</option><option>video</option><option>audio</option><option>file</option><option>url</option><option>prompt</option></select>
+          </label>
+          <label>Shot ID (if this is for one shot)
+            <input id="outputShot" type="text" placeholder="shot_01">
+          </label>
+          <label>Audio kind
+            <select id="audioKind"><option value="">Auto / not audio</option><option value="voiceover">Voiceover</option><option value="tts">TTS</option><option value="music">Music</option><option value="ambience">Ambience</option><option value="foley">Foley</option><option value="sfx">SFX</option></select>
+          </label>
+        </div>
+        <label>Pasted output / notes
+          <textarea id="content" placeholder="Paste script, research, storyboard JSON, shotlist JSON, transcript, prompt, or review notes…"></textarea>
+        </label>
+        <div class="grid two">
+          <label>Local file path (for downloaded video/image/audio)
+            <input id="path" type="text" placeholder="/path/to/generated.mp4">
+          </label>
+          <label>Source / output URL
+            <input id="sourceUrl" type="url" placeholder="https://…">
+          </label>
+          <label>App/provider
+            <input id="provider" type="text" placeholder="chatgpt, google-flow, runway…">
+          </label>
+          <label>Model / version
+            <input id="model" type="text" placeholder="Model or app version used">
+          </label>
+          <label>Source
+            <input id="source" type="text" placeholder="Where this came from">
+          </label>
+          <label>Rights
+            <select id="rights"><option value="pending">Pending</option><option value="original">Original</option><option value="licensed">Licensed</option><option value="public-domain">Public domain</option><option value="generated-provider-terms">Generated + provider terms</option><option value="approved">Approved</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select>
+          </label>
+          <label>Consent / attribution
+            <input id="consent" type="text" value="pending">
+          </label>
+          <label>Revision / limitation notes
+            <input id="notes" type="text" placeholder="What needs checking or changing">
+          </label>
+        </div>
+        <div class="actions"><button id="addOutput" class="primary">Save output</button><button id="stageOutput">Import structured stage output</button></div>
+        <p class="small">Shotlists must be valid JSON with stable IDs. Use “Import structured stage output” for JSON shotlists.</p>
+      </section>
+
+      <section id="step-shots" aria-label="Shot grid">
+        <div class="section-head"><span class="step">6</span><div><h2>Review shots</h2><p class="meta">Each shot keeps a stable ID. Accept good shots and revise only the ones that need changes.</p></div></div>
+        <div id="shots" class="grid"><p class="empty">No shotlist yet. Ask for shots or import a shotlist JSON output.</p></div>
+      </section>
+
+      <section id="step-package" aria-label="Assembly and package">
+        <div class="section-head"><span class="step">7</span><div><h2>Assemble, review, and package</h2><p class="meta">Assembly creates a local preview from returned videos. Packaging creates a portable bundle with checksums and review evidence.</p></div></div>
+        <div class="actions">
+          <button id="assemble" class="primary">Assemble returned videos</button>
+          <button id="package">Build package</button>
+          <label class="inline" style="margin:0"><input type="checkbox" id="requireRelease"> Require release gate before packaging</label>
+        </div>
+        <div id="packageResult" class="meta" style="margin-top:10px" aria-live="polite"></div>
+        <div id="reviewLink" style="margin-top:8px"></div>
+      </section>
+
+      <section id="step-rights" aria-label="Rights and disclosure">
+        <div class="section-head"><span class="step">8</span><div><h2>Rights and disclosure</h2><p class="meta">Record the facts. Saving this does not approve release.</p></div></div>
+        <div class="grid two">
+          <label>AI disclosure
+            <select id="rightsDisclosure"><option value="">Not declared</option><option value="true">Yes — AI-generated / AI-assisted</option><option value="false">No — no AI-generated media</option></select>
+          </label>
+          <label>Voice consent
+            <select id="rightsVoiceConsent"><option value="pending">Pending</option><option value="approved">Approved</option><option value="script-provided">Script provided</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select>
+          </label>
+          <label>Music license
+            <select id="rightsMusicLicense"><option value="pending">Pending</option><option value="original">Original</option><option value="licensed">Licensed</option><option value="public-domain">Public domain</option><option value="generated-provider-terms">Generated + provider terms</option><option value="approved">Approved</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select>
+          </label>
+          <label>Image / video rights
+            <select id="rightsImageRights"><option value="pending">Pending</option><option value="original">Original</option><option value="licensed">Licensed</option><option value="public-domain">Public domain</option><option value="generated-provider-terms">Generated + provider terms</option><option value="approved">Approved</option><option value="not-required">Not required</option><option value="unknown">Unknown</option></select>
+          </label>
+        </div>
+        <label>Disclosure text
+          <textarea id="rightsDisclosureText" placeholder="Required when AI disclosure is yes. Example: Contains AI-generated visuals and voiceover."></textarea>
+        </label>
+        <label>Attribution (one per line)
+          <textarea id="rightsAttribution" placeholder="Creator or source to credit"></textarea>
+        </label>
+        <label>Third-party sources (one per line: Name | License | Source)
+          <textarea id="rightsThirdParty" placeholder="Track name | licensed | https://license-url&#10;Archive photo | public-domain | https://source-url"></textarea>
+        </label>
+        <div class="actions"><button id="saveRights" class="primary">Save rights + disclosure</button><span id="rightsSummary" class="meta" aria-live="polite"></span></div>
+      </section>
+
+      <section id="step-approvals" aria-label="Approvals">
+        <div class="section-head"><span class="step">9</span><div><h2>Approvals and release check</h2><p class="meta">Only check what you actually reviewed. Approval is a human decision and does not prove facts, rights ownership, consent, or quality.</p></div></div>
+        <div class="grid two">
+          <label>Reviewer name
+            <input id="reviewer" type="text" placeholder="Your name">
+          </label>
+          <label>Approval note
+            <input id="approvalNote" type="text" placeholder="What was checked">
+          </label>
+        </div>
+        <div class="checks" style="margin-top:10px">
+          <label class="inline"><input type="checkbox" id="approveResearch"> Research checked</label>
+          <label class="inline"><input type="checkbox" id="approveFactual"> Facts checked</label>
+          <label class="inline"><input type="checkbox" id="approveRights"> Rights + attribution checked</label>
+          <label class="inline"><input type="checkbox" id="approveVoice"> Voice / image consent checked</label>
+          <label class="inline"><input type="checkbox" id="approveMusic"> Music rights checked</label>
+          <label class="inline"><input type="checkbox" id="approveVisual"> Actual visual review done</label>
+          <label class="inline"><input type="checkbox" id="approveAudio"> Actual listening + sync done</label>
+          <label class="inline"><input type="checkbox" id="approveRender"> Output + QA checked</label>
+          <label class="inline"><input type="checkbox" id="approveCaptions"> Captions checked</label>
+          <label class="inline"><input type="checkbox" id="approveRelease"> Release / disclosure checked</label>
+        </div>
+        <div class="actions"><button id="approve" class="primary">Save approvals</button></div>
+        <details style="margin-top:12px"><summary>Evaluation details (technical)</summary><pre id="evaluation">No evaluation.</pre></details>
+      </section>
+
+      <section id="step-outputs" aria-label="Saved outputs">
+        <div class="section-head"><span class="step">10</span><div><h2>Saved outputs and provenance</h2><p class="meta">Everything returned by the external app should appear here, with source and rights details.</p></div></div>
+        <div id="outputs" class="grid"><p class="empty">No outputs yet.</p></div>
+      </section>
+    </div>
+
+    <aside class="sticky">
+      <div class="panel">
+        <h3>Jump to</h3>
+        <div class="quick-links">
+          <a href="#step-project">Project</a>
+          <a href="#step-workflow">Next step</a>
+          <a href="#step-prompt">Prompt</a>
+          <a href="#step-output">Add result</a>
+          <a href="#step-shots">Shots</a>
+          <a href="#step-rights">Rights</a>
+          <a href="#step-approvals">Approvals</a>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Quick start</h3>
+        <p class="meta">Use this order for the least confusion.</p>
+        <p><span class="pill">1</span> Create/open session</p>
+        <p><span class="pill">2</span> Answer interview questions</p>
+        <p><span class="pill">3</span> Copy the stage prompt</p>
+        <p><span class="pill">4</span> Run it in the external AI app</p>
+        <p><span class="pill">5</span> Save the result here</p>
+        <p><span class="pill">6</span> Accept or revise shots</p>
+        <p><span class="pill">7</span> Assemble and review</p>
+        <p><span class="pill">8</span> Save rights and approvals</p>
+        <p><span class="pill">9</span> Package when blockers are clear</p>
+      </div>
+      <div class="panel">
+        <h3>Important</h3>
+        <p class="meta">No Blender output is created in this mode.</p>
+        <p class="meta">Google Flow has no verified official API here. Download results manually and add the file path.</p>
+        <p class="meta">A passing release gate checks recorded metadata and explicit approvals. It does not prove facts, ownership, consent, visual quality, or audio sync.</p>
+      </div>
+    </aside>
   </div>
-  <label>Disclosure text<textarea id="rightsDisclosureText" placeholder="Required when AI disclosure is true; e.g. Contains AI-generated media."></textarea></label>
-  <label>Attribution (one per line)<textarea id="rightsAttribution" placeholder="Creator or source to credit"></textarea></label>
-  <label>Third-party sources (Name | License | Source, one per line)<textarea id="rightsThirdParty" placeholder="Track name | licensed | License URL&#10;Archive photo | public-domain | Source URL"></textarea></label>
-  <div class="row"><button id="saveRights">Save rights + disclosure</button><span id="rightsSummary" class="meta" aria-live="polite"></span></div>
-</section>
-
-<section aria-label="Approvals">
-  <h2>Approvals + evaluation</h2><p class="meta">Only check what you actually verified. Explicit approval doesn’t replace evidence. Revision resets relevant approvals. Rights release requires a named reviewer and declared AI disclosure.</p>
-  <div class="row"><label>Reviewer <input id="reviewer" type="text" placeholder="Human reviewer name"></label><label>Approval note <input id="approvalNote" type="text" placeholder="What was checked?"></label></div>
-  <div class="grid">
-    <label><input type="checkbox" id="approveResearch"> Research checked</label><label><input type="checkbox" id="approveFactual"> Facts checked</label><label><input type="checkbox" id="approveRights"> Rights + attribution</label><label><input type="checkbox" id="approveVoice"> Voice / image consent</label><label><input type="checkbox" id="approveMusic"> Music rights</label><label><input type="checkbox" id="approveVisual"> Actual visual review</label><label><input type="checkbox" id="approveAudio"> Actual listening + sync</label><label><input type="checkbox" id="approveRender"> Output + QA checked</label><label><input type="checkbox" id="approveCaptions"> Captions checked</label><label><input type="checkbox" id="approveRelease"> Release / disclosure</label>
-  </div><button id="approve">Approve checked items</button><pre id="evaluation">No evaluation.</pre>
-</section>
-
-<section aria-label="Saved outputs"><h2>Outputs + provenance</h2><div id="outputs" class="grid"><p class="empty">No outputs yet.</p></div></section>
+</main>
 <script src="/tools/assisted.js"></script>
-</body></html>
+</body>
+</html>

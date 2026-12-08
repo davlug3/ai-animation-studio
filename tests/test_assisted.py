@@ -113,6 +113,7 @@ class AssistedWorkflowTests(unittest.TestCase):
             new_session("Original reel",p,app="chatgpt",duration_seconds=20,aspect_ratio="9:16")
             q=questions(load_session(p),"intent")
             self.assertFalse(q["complete"])
+            self.assertIn("Warm and practical",next(item for item in q["questions"] if item["id"]=="tone")["suggestions"])
             for qid,value in [("platform","TikTok"),("audience","New gardeners"),("goal","Teach one watering tip"),("format","video"),("duration_seconds",20),("aspect_ratio","9:16"),("tone","warm"),("factual_status","factual"),("disclosure_required",True),("disclosure_text","Made with AI assistance")]:
                 answer_question(p,qid,value)
             doc=load_session(p)
