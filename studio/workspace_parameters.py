@@ -1,17 +1,28 @@
 """Shared declarative controls for native render parameters."""
-FIELDS=[
- {"path":["fps"],"label":"Frames per second","min":1,"max":120,"step":1},
- {"path":["resolution",0],"label":"Width","min":16,"max":8192,"step":1},
- {"path":["resolution",1],"label":"Height","min":16,"max":8192,"step":1},
- {"path":["render","samples"],"label":"Samples","min":1,"max":4096,"step":1},
- {"path":["render","denoise"],"label":"Denoise","type":"boolean"},
-]
+import json
+from pathlib import Path
 def fields():
-    return FIELDS
+    schema=json.loads((Path(__file__).parent/"schemas"/"production.schema.json").read_text())["properties"]
+    fields=[]
+    for path,label,definition in [
+        (["fps"],"Frames per second",schema["fps"]),
+        (["resolution",0],"Width",schema["resolution"]["items"]),
+        (["resolution",1],"Height",schema["resolution"]["items"]),
+        (["render","samples"],"Samples",schema["render"]["properties"]["samples"]),
+        (["render","denoise"],"Denoise",schema["render"]["properties"]["denoise"])]:
+        field={"path":path,"label":label}
+        if definition["type"]=="boolean":field["type"]="boolean"
+        else:field.update(min=definition["minimum"],max=definition["maximum"],step=1)
+        fields.append(field)
+    return fields
+
+def module_registry(root):
+    root=Path(root)
+    return [json.loads((root/(p.name.removesuffix(".pipeline.json")+".json")).read_text()) for p in sorted(root.glob("*.pipeline.json")) if (root/(p.name.removesuffix(".pipeline.json")+".json")).is_file()]
 
 def validate(spec):
     import math
-    for field in FIELDS:
+    for field in fields():
         value=spec
         try:
             for key in field["path"]: value=value[key]

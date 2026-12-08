@@ -107,6 +107,11 @@ class Runtime:
         self.jobs.recover_expired()
         return Worker(self.jobs, {Executor.EXTERNAL: adapter}).run_once(Executor.EXTERNAL)
 
+    def run_shared_once(self):
+        from .hybrid_assembly import execute
+        self.jobs.recover_expired()
+        return Worker(self.jobs,{Executor.SHARED:lambda job,cancel:execute(self,job,cancel)}).run_once(Executor.SHARED)
+
     def run_native_once(self, execute=None, cache_identity=None, max_memory_bytes=None, max_file_bytes=None, aggregate_memory_bytes=None, aggregate_output_bytes=None):
         self.jobs.recover_expired()
         from .native_cache import NativeCache
@@ -132,6 +137,7 @@ def main():
     native.add_argument("--max-memory-bytes", type=int)
     native.add_argument("--max-file-bytes", type=int)
     native.add_argument("--cache-identity", help="Trusted identity covering renderer, dependencies, hardware and code")
+    sub.add_parser("run-shared-once")
     sub.add_parser("projects")
     status = sub.add_parser("status")
     status.add_argument("job")
@@ -143,6 +149,8 @@ def main():
     runtime = Runtime(args.root)
     if args.command == "import-native":
         result = {"revision": runtime.import_native(args.project, args.source, args.expected_head)}
+    elif args.command == "run-shared-once":
+        result = runtime.run_shared_once()
     elif args.command == "submit-native":
         result = runtime.submit_native(args.project, args.revision)
     elif args.command == "run-native-once":

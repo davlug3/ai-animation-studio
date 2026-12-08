@@ -433,6 +433,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(workspace_api.document(runtime,q['project'][0],q.get('revision',[None])[0]))
             except (ValueError,KeyError,OSError,TypeError):
                 return self.reply({'error':'Project or revision unavailable'},404)
+        if path == '/api/production/modules':
+            from studio.workspace_parameters import module_registry
+            return self.reply({'modules':module_registry(REGISTRY)})
         if path == '/api/production/parameters':
             from studio.workspace_parameters import fields
             return self.reply({'fields':fields()})

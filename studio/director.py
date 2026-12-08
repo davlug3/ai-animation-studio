@@ -162,6 +162,9 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
             folder=output/shot["id"]
             report=folder/"inspection.json"
             subprocess.run(command(blender,["-b","--disable-autoexec",str(folder/"scene.blend"),"--python-exit-code","1","--python",str(inspector),"--",str(report)],[inspector.parent.parent,output]),check=True)
+            mesh=folder/"workspace-mesh.json"
+            subprocess.run(command(blender,["-b","--disable-autoexec",str(folder/"scene.blend"),"--python-exit-code","1","--python",str(Path(__file__).with_name("export_workspace_mesh.py").resolve()),"--",str(mesh)],[inspector.parent.parent,output]),check=True,timeout=120)
+            artifacts.append({"path":str(mesh.relative_to(output)),"bytes":mesh.stat().st_size})
             result=json.loads(report.read_text())
             inspections.append({"shot":shot["id"],"path":str(report.relative_to(output)),"structural_pass":result["structural_pass"],"issues":result["issues"]})
         plan["inspections"]=inspections

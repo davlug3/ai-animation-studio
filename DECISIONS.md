@@ -200,3 +200,5 @@ Use explicit distinct input labels. Expose existing evaluated mesh and legacy mo
 Hybrid workspace queue explicitly submits the pinned native component to the existing native runtime, rather than pretending a linked legacy session is an executable hybrid graph. Camera retiming uses the existing conservative backend helper; no silent retiming of unsupported channels.
 
 Explicit keyed tracks may be retimed proportionally with strictly ordered frame indices. Reject unsupported implicit timing sources rather than silently modifying them.
+
+Export bounded first-frame evaluated mesh snapshots as verified artifacts; do not claim live Blender synchronization. Reuse actual production schema and legacy module definitions rather than duplicating ranges. Hybrid assembly is explicit, revision-pinned, local and silent at 720p/24fps; paid provider generation is never automatic. Shared worker requires explicit CLI execution.

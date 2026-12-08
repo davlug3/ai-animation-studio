@@ -105,3 +105,6 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 
 ### Wave 2 keyed retiming
 - All regression and runtime smoke checks passed at 14998a6 (including desktop/mobile browser). Extended retiming to explicit object and camera keyframes; implicit time sources remain unsupported. Added tests; new CI pending.
+
+### Wave 2 integrated mesh, module registry and shared assembly
+- Regression passed at 8bbab83; runtime pending at initial check. Added bounded evaluated first-frame Blender geometry export and workspace viewer, schema-derived render controls and generic legacy module registry editor, and immutable hybrid clip assembly configuration with shared-worker FFmpeg export and integrity checks. Added hybrid source/queue tests. New CI pending. Mesh is a bounded snapshot, not live evaluated editing; hybrid assembly is silent 720p/24fps and consumes verified job clips, not arbitrary assisted session files. Rig-motion/physics/audio retiming and full nonlinear editing remain open.

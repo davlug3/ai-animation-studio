@@ -35,3 +35,6 @@ Regression passed at 3f8bc93. Browser failed ambiguous Project ID locator; corre
 Previous regression and native smoke passed. Added camera-only retiming UI/API and explicit pinned-native component queue for hybrid links; tests extended. Full evaluated mesh integration, comprehensive parameter registry, channel-aware trim/retiming and integrated hybrid assembly remain open; latest CI pending.
 
 Previous baseline 14998a6 passed all CI. Keyed retiming extended; new CI pending. Evaluated mesh integration, generic runtime parameters and hybrid assembly remain open.
+
+## Integrated extensions checkpoint
+Added bounded evaluated mesh snapshots, schema-driven native settings and generic runnable legacy module controls, revision-pinned hybrid video assembly and shared worker. Acceptance pending. Remaining: live geometry editing/playback, verified assisted-session media ingestion, audio and complete nonlinear/rig/physics timing, shared export end-to-end test and release acceptance. Do not freeze yet.

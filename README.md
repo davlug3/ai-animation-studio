@@ -646,3 +646,5 @@ Scene controls include location, rotation and scale; use the linked legacy evalu
 Timeline camera-only retiming is available in the workspace; unsupported animated channels require separate editing. Hybrid links can queue the pinned native component without any paid request. Assisted stages and final hybrid assembly remain manual.
 
 The timeline supports proportional retiming of explicit camera and object animation keys, subject to supported-channel checks and native revision validation.
+
+Workspace now includes evaluated first-frame geometry for newly rendered native jobs, runtime module definitions with explicit build submission, and hybrid clip assembly. Run `python -m studio.production_runtime run-shared-once` to process a queued assembly. Assembly currently outputs silent 720p/24fps MP4 from verified job clips. Legacy assisted file import, audio and full retiming remain pending.

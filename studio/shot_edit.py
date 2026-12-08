@@ -38,7 +38,7 @@ def retime_keyed_shot(shot, frames):
             previous=key["frame"]
     remap(result["camera"]["keys"])
     for track in result.get("animation",[]):
-        if set(track)-{"target","keys","object","instance","id","interpolation"}:
+        if set(track)-{"target","keys","object","instance","id","interpolation","part"}:
             raise ValueError("Unsupported animation channel")
         remap(track["keys"])
     result["frames"]=frames

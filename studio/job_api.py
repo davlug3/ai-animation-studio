@@ -34,7 +34,7 @@ def dispatch_get(url, database):
         return {"error": str(exc)}, 400
 
 POST_ROUTES = {"/api/production/jobs/submit", "/api/production/jobs/cancel",
-               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native"}
+               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble"}
 
 def dispatch_post(path, data, root, repository=None):
     if path not in POST_ROUTES:
@@ -48,6 +48,10 @@ def dispatch_post(path, data, root, repository=None):
         if path == '/api/production/retime':
             from .shot_edit import retime_keyed_shot
             return {"shot":retime_keyed_shot(data["shot"],data["frames"])},200
+        if path == '/api/production/hybrid/assemble':
+            from .hybrid_assembly import create_assembly,submit
+            revision=create_assembly(runtime,data["project"],data["revision"],data["clips"])
+            return {"revision":revision,"jobs":submit(runtime,data["project"],revision)},202
         if path == '/api/production/hybrid/native':
             from .workspace_api import queue_linked_native
             return {"jobs":queue_linked_native(runtime,data["project"],data["revision"])},202
@@ -99,7 +103,7 @@ def resolve_review_artifact(url, root, with_record=False):
     base = (root / "production-attempts" / result["output"]).resolve()
     if not base.is_relative_to(root / "production-attempts"):
         raise ValueError("Unconfined result")
-    if Path(relative).suffix.lower() not in (".png",".jpg",".jpeg",".webp",".mp4",".wav"):
+    if Path(relative).suffix.lower() not in (".png",".jpg",".jpeg",".webp",".mp4",".wav") and Path(relative).name!="workspace-mesh.json":
         raise ValueError("Unsupported review type")
     expected = next((item for item in result["manifest"] if item["path"] == relative),None)
     if expected is None or artifact(base,relative) != expected:

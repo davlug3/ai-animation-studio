@@ -86,3 +86,5 @@ Workspace proxy controls now edit native location, rotation_deg and scale fields
 Workspace retiming endpoint uses camera-only shot helper; UI updates draft then saves through validated immutable revisions. Hybrid links can explicitly queue their pinned native component and display associated jobs. This does not execute external stages or assemble hybrid media.
 
 The workspace retime API now supports explicit camera and object keyframe tracks. Full rig-motion, physics and audio retiming remain outside this operation.
+
+Native director exports workspace-mesh.json per shot, registered in the durable artifact manifest. Workspace exposes a projected evaluated mesh viewer. Module registry uses existing parameter JSON and legacy validated build API. Hybrid assembly saves a revision referencing verified clips and dispatches a shared executor; worker rechecks hashes, copies inputs, normalizes and concatenates video with FFmpeg, and registers output. No live mesh editing, full animation playback or audio mixing in this integration.
