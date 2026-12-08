@@ -144,3 +144,6 @@ At dc32933 regression and native compilation/render passed; browser failed waiti
 
 ## Wave 4 development freeze
 Accepted at aea363ed660c3943a3f501a4ecd12f513dad909f: regression 48177826501 and runtime 48177826584 passed all five checks. Freeze development scope only; real provider compatibility and creative quality remain uncertified. Wave 5 starts on dependent branch; main unchanged.
+
+### Wave 5 editorial acceptance candidate
+Wave 4 frozen at 9e5d814 after all five checks passed. Added editorial timelines with video layers, explicit audio tracks, frame trims/splits/placement, crossfades, gain, local draft recovery and undo/redo, immutable revisions, verified media and shared-worker FFmpeg export with frame-count verification. Added real multitrack media fixture test, native-job editorial export smoke and browser recovery smoke. CI pending. Explicit audio only; no automatic source audio, waveform or interactive composited preview yet.

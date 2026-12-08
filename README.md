@@ -675,3 +675,5 @@ Wave 4 browser acceptance correction pushed after native and regression passed. 
 
 ## Wave 4 development freeze
 Accepted at aea363ed660c3943a3f501a4ecd12f513dad909f: regression 48177826501 and runtime 48177826584 passed all five checks. Freeze development scope only; real provider compatibility and creative quality remain uncertified. Wave 5 starts on dependent branch; main unchanged.
+
+Wave 5 introduces Editorial in the workspace. Select completed job media or versioned audio/video library assets; add tracks and clips, edit frame ranges, split, overlap with crossfades, set audio gain, undo/redo and recover local drafts. Save a revision, queue export and run python -m studio.production_runtime run-shared-once. FFmpeg/FFprobe required. Explicit audio tracks only. New CI pending.

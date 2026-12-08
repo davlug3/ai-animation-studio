@@ -447,6 +447,21 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply({'error':'Project or revision unavailable'},404)
         if path == '/api/production/assets/preview':
             return self.asset_preview()
+        if path.startswith('/api/production/editorial/'):
+            from studio.production_runtime import Runtime
+            from studio.editorial import sources
+            try:
+                q=parse_qs(urlsplit(self.path).query)
+                runtime=Runtime(OUTPUT)
+                if path.endswith('/sources'):return self.reply({'sources':sources(runtime)})
+                if path.endswith('/list'):return self.reply({'projects':[p for p in runtime.projects.list_projects() if p['mode']=='hybrid' and runtime.projects.get(p['id'])['revision']['document'].get('kind')=='editorial']})
+                if path.endswith('/document'):
+                    doc=runtime.projects.get(q['project'][0])
+                    if doc['revision']['document'].get('kind')!='editorial':raise ValueError('Editorial project required')
+                    return self.reply(doc)
+                return self.reply({'error':'Unknown editorial endpoint'},404)
+            except (ValueError,KeyError,OSError,TypeError):
+                return self.reply({'error':'Editorial request failed'},400)
         if path.startswith('/api/production/director/'):
             from studio.director_planning import store
             try:
@@ -640,7 +655,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             n=int(self.headers.get('Content-Length','0'))
             if self.path in ("/api/projects/save","/api/production/revise","/api/production/director/compile"):limit=16*1024*1024
-            elif self.path=="/api/production/director/save":limit=4*1024*1024
+            elif self.path in ("/api/production/director/save","/api/production/editorial/save"):limit=4*1024*1024
             elif self.path in ('/api/assisted/output','/api/assisted/stage-output','/api/assisted/stage-output/validate'):limit=4*1024*1024
             elif self.path in ('/api/assisted/chat','/api/assisted/revise','/api/assisted/revision'):limit=256*1024
             elif self.path=='/api/assisted/suggestions':limit=64*1024

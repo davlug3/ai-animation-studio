@@ -108,9 +108,13 @@ class Runtime:
         return Worker(self.jobs, {Executor.EXTERNAL: adapter}).run_once(Executor.EXTERNAL)
 
     def run_shared_once(self):
-        from .hybrid_assembly import execute
+        from .hybrid_assembly import execute as assemble
+        from .editorial_render import execute as editorial
+        def execute(job,cancel):
+            doc=self.projects.get(job["project"],job["revision"])["revision"]["document"]
+            return (editorial if doc.get("kind")=="editorial" else assemble)(self,job,cancel)
         self.jobs.recover_expired()
-        return Worker(self.jobs,{Executor.SHARED:lambda job,cancel:execute(self,job,cancel)}).run_once(Executor.SHARED)
+        return Worker(self.jobs,{Executor.SHARED:execute}).run_once(Executor.SHARED)
 
     def run_native_once(self, execute=None, cache_identity=None, max_memory_bytes=None, max_file_bytes=None, aggregate_memory_bytes=None, aggregate_output_bytes=None):
         self.jobs.recover_expired()

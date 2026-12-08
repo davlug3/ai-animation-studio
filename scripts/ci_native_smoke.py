@@ -84,6 +84,14 @@ def main():
     assert exported["id"]==queued["assemble"] and exported["state"]=="complete",exported
     assert verify(root/"production-attempts"/exported["result"]["output"],exported["result"]["manifest"])
     (evidence/"assembly-job.json").write_text(json.dumps(exported,indent=2))
+    from studio.editorial import save as save_edit,submit as submit_edit
+    edit={"fps":24,"resolution":[160,90],"tracks":[{"id":"video","kind":"video","clips":[{"id":"first","source":{"kind":"job","job":job["id"],"path":clips[0]["path"]},"start":0,"in":0,"frames":2,"fade":0,"gain":1},{"id":"second","source":{"kind":"job","job":job["id"],"path":clips[1]["path"]},"start":2,"in":0,"frames":2,"fade":0,"gain":1}]}]}
+    edit_rev=save_edit(runtime,"ci-edit",edit)
+    edit_jobs=submit_edit(runtime,"ci-edit",edit_rev)
+    edited=runtime.run_shared_once()
+    assert edited["id"]==edit_jobs["editorial"] and edited["state"]=="complete",edited
+    assert verify(root/"production-attempts"/edited["result"]["output"],edited["result"]["manifest"])
+    (evidence/"editorial-job.json").write_text(json.dumps(edited,indent=2))
 
 if __name__ == "__main__":
     main()

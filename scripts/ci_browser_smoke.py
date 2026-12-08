@@ -92,6 +92,21 @@ def main():
                 field.wait_for()
                 assert json.loads(field.input_value())["approved_director_plan"]["shots"][0]["frames"]==720
                 page.screenshot(path=str(out/"director.png"))
+                page.get_by_role("button",name="Editorial",exact=True).click()
+                page.get_by_role("heading",name="Editorial timeline",exact=True).wait_for()
+                page.get_by_label("Editorial project ID").fill("ci-draft")
+                page.get_by_role("button",name="Add video track").click()
+                page.get_by_text("video track 3",exact=True).wait_for()
+                page.get_by_role("button",name="Undo edit").click()
+                assert page.get_by_text("video track 3",exact=True).count()==0
+                page.get_by_role("button",name="Redo edit").click()
+                page.get_by_text("video track 3",exact=True).wait_for()
+                page.reload()
+                page.get_by_role("button",name="Editorial",exact=True).click()
+                page.get_by_text("Local draft recovered. Save to validate against sources.").wait_for()
+                assert page.get_by_label("Editorial project ID").input_value()=="ci-draft"
+                page.get_by_text("video track 3",exact=True).wait_for()
+                page.screenshot(path=str(out/"editorial.png"))
                 assert not errors, errors
                 browser.close()
         finally:
