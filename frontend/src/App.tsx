@@ -217,7 +217,7 @@ export default function App() {
     document.documentElement.style.colorScheme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#061a18" : "#f0fdfa");
+      ?.setAttribute("content", theme === "dark" ? "#121614" : "#f5f6f5");
     writePreference("reeler-assisted-theme", theme);
   }, [theme]);
 

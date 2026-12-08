@@ -1,64 +1,64 @@
 :root {
-  /* Production-first palette: deep cinematic teal + warm amber.
-     Less "default shadcn pastel", more deliberate contrast. */
+  /* Desaturated, neutral production palette: muted slate-green with a
+     subdued clay accent. Lower chroma throughout. */
   --font-sans: Inter, "Inter var", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* Backgrounds */
-  --bg: #f4faf9;
-  --bg-elevated: #e7f2f0;
+  --bg: #f5f6f5;
+  --bg-elevated: #eceeec;
   --surface: #ffffff;
-  --surface-2: #f0f7f6;
-  --surface-3: #dcebea;
+  --surface-2: #f2f4f3;
+  --surface-3: #e4e8e6;
 
   /* Text */
-  --text: #0b3d39;
-  --text-strong: #06322e;
-  --muted: #475569;
-  --muted-2: #64748b;
+  --text: #2b3633;
+  --text-strong: #1c2522;
+  --muted: #55605c;
+  --muted-2: #66716c;
 
-  /* Borders — thin and subtle; separation mostly done with tone, not lines */
-  --border: #bfe3e0;
-  --border-strong: #5eead4;
-  --border-dim: #e3efee;
+  /* Borders */
+  --border: #d5dbd8;
+  --border-strong: #9aa8a2;
+  --border-dim: #e8ecea;
 
   /* Primary / accent */
-  --primary: #0d9488;
-  --primary-hover: #0f766e;
-  --primary-strong: #0f766e;
+  --primary: #4f6f68;
+  --primary-hover: #405c56;
+  --primary-strong: #405c56;
   --on-primary: #ffffff;
 
-  --accent: #ea580c;
-  --accent-hover: #c2410c;
+  --accent: #a06a4f;
+  --accent-hover: #8a5740;
   --on-accent: #ffffff;
-  --accent-bg: #fff3e6;
-  --accent-text: #9a3412;
+  --accent-bg: #f3ece7;
+  --accent-text: #6e4632;
 
   /* Status */
-  --danger: #dc2626;
+  --danger: #b3524f;
   --on-danger: #ffffff;
-  --danger-bg: #fee2e2;
-  --danger-text: #991b1b;
+  --danger-bg: #f4e3e2;
+  --danger-text: #7c2f2c;
 
-  --success: #059669;
+  --success: #4f7a63;
   --on-success: #ffffff;
-  --success-bg: #d1fae5;
-  --success-text: #065f46;
+  --success-bg: #e4efe8;
+  --success-text: #2f5240;
 
-  --warning: #b45309;
-  --warning-bg: #fef3c7;
-  --warning-text: #92400e;
+  --warning: #96733a;
+  --warning-bg: #f5eedd;
+  --warning-text: #6d5122;
 
-  --info: #0d9488;
-  --info-bg: #ccfbf1;
-  --info-text: #115e59;
+  --info: #4f6f68;
+  --info-bg: #e7edeb;
+  --info-text: #35514b;
 
-  --ring: #0d9488;
+  --ring: #4f6f68;
   --radius-sm: 6px;
   --radius: 10px;
   --radius-lg: 14px;
 
-  /* Shadows — subtle elevation instead of border-heavy cards */
+  /* Shadows */
   --shadow: 0 1px 3px color-mix(in srgb, #000 6%), 0 0 1px color-mix(in srgb, #000 4%);
   --shadow-lg: 0 4px 12px color-mix(in srgb, #000 7%), 0 1px 3px color-mix(in srgb, #000 4%);
 
@@ -66,52 +66,51 @@
 }
 
 [data-theme="dark"] {
-  /* Deeper, less washed-out dark mode */
-  --bg: #051816;
-  --bg-elevated: #092623;
-  --surface: #0b2a27;
-  --surface-2: #0f3733;
-  --surface-3: #14423e;
+  --bg: #121614;
+  --bg-elevated: #191e1c;
+  --surface: #1d2321;
+  --surface-2: #242b28;
+  --surface-3: #2c3431;
 
-  --text: #dffcf9;
-  --text-strong: #f0fffd;
-  --muted: #9fd4cf;
-  --muted-2: #7fb8b1;
+  --text: #d7dedb;
+  --text-strong: #eef2f0;
+  --muted: #9aa6a1;
+  --muted-2: #7c8883;
 
-  --border: #1d4a46;
-  --border-strong: #2dd4bf;
-  --border-dim: #153330;
+  --border: #333d39;
+  --border-strong: #55635d;
+  --border-dim: #262e2b;
 
-  --primary: #2dd4bf;
-  --primary-hover: #5eead4;
-  --primary-strong: #2dd4bf;
-  --on-primary: #042f2e;
+  --primary: #8fb3a9;
+  --primary-hover: #a7c6bd;
+  --primary-strong: #8fb3a9;
+  --on-primary: #14201c;
 
-  --accent: #fb923c;
-  --accent-hover: #fdba74;
-  --on-accent: #2a1203;
-  --accent-bg: #2d1e12;
-  --accent-text: #fdba74;
+  --accent: #c99a7e;
+  --accent-hover: #dbb49c;
+  --on-accent: #221610;
+  --accent-bg: #2e2620;
+  --accent-text: #dbb49c;
 
-  --danger: #f87171;
-  --on-danger: #3a0a0a;
-  --danger-bg: #3b1214;
-  --danger-text: #fca5a5;
+  --danger: #d98a86;
+  --on-danger: #2a1110;
+  --danger-bg: #33201f;
+  --danger-text: #e8b2ae;
 
-  --success: #34d399;
-  --on-success: #022219;
-  --success-bg: #0b3a2e;
-  --success-text: #6ee7b7;
+  --success: #8fbfa4;
+  --on-success: #0e1f16;
+  --success-bg: #1d2c24;
+  --success-text: #a9d4bc;
 
-  --warning: #fbbf24;
-  --warning-bg: #3b2a0b;
-  --warning-text: #fde68a;
+  --warning: #cfae6e;
+  --warning-bg: #2c2618;
+  --warning-text: #e2c98f;
 
-  --info: #2dd4bf;
-  --info-bg: #0f3d39;
-  --info-text: #99f6e4;
+  --info: #8fb3a9;
+  --info-bg: #22302c;
+  --info-text: #b9d6ce;
 
-  --ring: #2dd4bf;
+  --ring: #8fb3a9;
 
   --shadow: 0 1px 3px color-mix(in srgb, #000 40%), 0 0 1px color-mix(in srgb, #000 30%);
   --shadow-lg: 0 8px 24px color-mix(in srgb, #000 45%), 0 2px 6px color-mix(in srgb, #000 35%);
