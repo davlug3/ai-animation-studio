@@ -1,0 +1,5 @@
+# Wave 3 development acceptance
+
+Required: immutable asset bundles; search, tags, provenance and dependencies; native catalog and individual asset/material reuse; approved assisted media intake; verified passive previews; local static conversion and generated thumbnail/interactive geometry; attribution export; green Python/frontend/native/browser CI. Runtime smoke exercises OBJ conversion, thumbnail, evaluated mesh, reuse render and assembly. Other listed importers need broader fixture coverage before production certification.
+
+Acceptance candidate pending new CI. Deferred: rig/animation conversion fidelity and advanced interactive viewport (Wave 7), hybrid ingestion orchestration (Wave 8), untrusted importer isolation and broader format certification (Wave 10). Local derivative requests currently synchronous and bounded, not queued. Rights metadata is declared and must be checked before distribution. Main unchanged.

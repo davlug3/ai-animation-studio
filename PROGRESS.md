@@ -120,3 +120,6 @@ Created dependent wave-3-assets from Wave 2 freeze 30b53e7. Added immutable cont
 
 ### Wave 3 integrated reuse and media pass
 Added pinned catalog entry insertion, per-instance procedural material replacement, conflict-safe IDs, file provenance and conservative license checks, verified assisted media intake, passive checksum-verified media previews and UI. Expanded unit, native reuse and browser catalog reuse tests; enabled runtime smoke for wave-3-assets. CI pending. Generated model thumbnails, arbitrary model conversion and legal clearance automation are not implemented.
+
+### Wave 3 derivative and attribution acceptance candidate
+Baseline 4b5a52f passed all five CI checks (48110486942, 48110487301). Added explicit local static model conversion (OBJ/FBX/glTF/GLB/STL to native collection catalog), Blender thumbnail and bounded interactive mesh derivatives, and dependency-closure attribution JSON export. Added unit guards and actual OBJ conversion/preview/reuse runtime smoke. New CI pending. Static conversion does not preserve rig animation or guarantee all format/material combinations; only trusted local files should be imported. No production freeze until acceptance passes.

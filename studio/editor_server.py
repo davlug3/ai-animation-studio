@@ -466,6 +466,9 @@ class Handler(SimpleHTTPRequestHandler):
                     spec=json.loads((bundle/'production.json').read_text())
                     catalog=json.loads(safe_path(bundle,spec['asset_catalog']).read_text())
                     return self.reply({'assets':[{'id':a['id'],'license':a['license']} for a in catalog['assets']],'materials':[m['id'] for m in catalog['materials']]})
+                if path.endswith('/attribution'):
+                    from studio.asset_derivatives import attribution
+                    return self.reply(attribution(OUTPUT,q['asset'][0],q['version'][0]))
                 if path.endswith('/closure'):
                     return self.reply({'assets':library.closure(q['asset'][0],q['version'][0])})
                 return self.reply({'error':'Unknown asset endpoint'},404)

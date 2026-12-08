@@ -8,7 +8,7 @@ from .asset_reuse import require_license
 MEDIA={"image":{".png",".jpg",".jpeg",".webp"},"video":{".mp4"},"audio":{".wav",".mp3",".m4a",".flac",".ogg"}}
 def preview(root,asset,version,path):
     bundle,row=AssetLibrary(root).resolve(asset,version)
-    if Path(path).suffix.lower() not in set().union(*MEDIA.values()):raise ValueError("Unsupported preview")
+    if Path(path).suffix.lower() not in set().union(*MEDIA.values()) and not (Path(path).name=="workspace-mesh.json" and row["kind"]=="image" and "preview" in row["document"]["tags"]):raise ValueError("Unsupported preview")
     expected=next((x for x in row["document"]["manifest"] if x["path"]==path),None)
     if not expected or artifact(bundle,path)!=expected:raise ValueError("Unverified asset")
     return bundle/path,expected

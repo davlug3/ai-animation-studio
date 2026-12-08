@@ -21,7 +21,22 @@ def main():
     from studio.asset_library_api import publish_native
     from studio.asset_reuse import reuse
     catalog=publish_native(runtime,"ci-native",revision,"ci-catalog","CI catalog")
+    from studio.asset_derivatives import convert,generate_preview,attribution
+    from studio.asset_library import AssetLibrary
+    from studio.asset_media import preview
+    model=root/"model-fixture";model.mkdir()
+    (model/"triangle.obj").write_text("v 0 0 0\\nv 1 0 0\\nv 0 1 0\\nf 1 2 3\\n")
+    library=AssetLibrary(root)
+    raw=library.publish(model,"ci-raw","model","Triangle",["triangle.obj"],{"source":"CI fixture","author":"CI","license":"CC0-1.0"})
+    converted=convert(root,raw["asset"],raw["version"],"triangle.obj","ci-converted")
+    rendered=generate_preview(root,converted["asset"],converted["version"],"ImportedModel","ci-thumbnail")
+    for name in ("thumbnail.png","workspace-mesh.json"):
+        path,_=preview(root,rendered["asset"],rendered["version"],name)
+        assert path.stat().st_size>0
+    report=attribution(root,rendered["asset"],rendered["version"])
+    assert len(report["assets"])==3
     revision=reuse(runtime,"ci-native",revision,catalog["asset"],catalog["version"],"bottle",spec["scenes"][0]["id"],"reused_bottle")
+    revision=reuse(runtime,"ci-native",revision,converted["asset"],converted["version"],"ImportedModel",spec["scenes"][0]["id"],"converted_triangle")
     ids = runtime.submit_native("ci-native", revision)
     job = runtime.run_native_once()
     evidence = Path("output/ci-evidence")

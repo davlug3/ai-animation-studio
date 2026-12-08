@@ -34,7 +34,7 @@ def dispatch_get(url, database):
         return {"error": str(exc)}, 400
 
 POST_ROUTES = {"/api/production/jobs/submit", "/api/production/jobs/cancel",
-               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted"}
+               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted", "/api/production/assets/convert", "/api/production/assets/generate-preview"}
 
 def dispatch_post(path, data, root, repository=None):
     if path not in POST_ROUTES:
@@ -45,6 +45,14 @@ def dispatch_post(path, data, root, repository=None):
         if not isinstance(data, dict):
             raise ValueError("Expected object")
         runtime = Runtime(root)
+        if path in ('/api/production/assets/convert','/api/production/assets/generate-preview'):
+            from .asset_derivatives import convert,generate_preview
+            import subprocess
+            try:
+                operation=convert if path.endswith('/convert') else generate_preview
+                return operation(root,data["asset"],data["version"],data["path"] if path.endswith('/convert') else data["entry"],data["derived"]),201
+            except (RuntimeError,subprocess.SubprocessError) as exc:
+                return {"error":"Local Blender derivative failed; check supported format and installed Blender"},422
         if path == '/api/production/assets/reuse':
             from .asset_reuse import reuse
             return {"revision":reuse(runtime,data["project"],data["revision"],data["asset"],data["version"],data["entry"],data["scene"],data["instance"],data.get("material_target"))},201

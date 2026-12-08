@@ -212,3 +212,6 @@ Wave 2 development scope accepted at a490d1d with all CI jobs green. Freeze base
 Use local content-addressed bundles and a separate SQLite index. Versions pin metadata, content hashes and dependencies; rights metadata is declarative, not clearance. Native catalog publication preserves the entire source closure and imports via existing validated snapshots. No automatic external downloads.
 
 Reuse native catalog entries by cloning into a new validated revision; never mutate source versions. External file reuse requires explicit supported license and matching provenance hash. Approved assisted outputs require reviewed rights/consent and matching bytes. Passive preview routes serve verified media only; no remote downloads. License allowlist is conservative policy, not legal clearance.
+
+## Wave 3 derivatives
+Model conversion and preview generation create new immutable derived versions with pinned source dependency. Use local Blender with autoexec disabled and bounded POSIX process execution. Support static mesh conversion for OBJ, FBX, glTF/GLB and STL; no universal format or rig fidelity claim. Attribution exports declared provenance, not legal clearance. Untrusted model sandboxing remains a release gate.
