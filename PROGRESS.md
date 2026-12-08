@@ -117,3 +117,6 @@ All five CI jobs passed at a490d1d: regression 48106831894 (Python 3.11/3.13 and
 
 ### Wave 3 initial implementation
 Created dependent wave-3-assets from Wave 2 freeze 30b53e7. Added immutable content-addressed bundles, version search/filter/pagination, provenance and dependency closure checks, local inbox publishing, native catalog reuse, workspace Assets UI and unit tests. CI pending. Individual asset insertion, thumbnails, license policy and media ingestion integration remain open.
+
+### Wave 3 integrated reuse and media pass
+Added pinned catalog entry insertion, per-instance procedural material replacement, conflict-safe IDs, file provenance and conservative license checks, verified assisted media intake, passive checksum-verified media previews and UI. Expanded unit, native reuse and browser catalog reuse tests; enabled runtime smoke for wave-3-assets. CI pending. Generated model thumbnails, arbitrary model conversion and legal clearance automation are not implemented.

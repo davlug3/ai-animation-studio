@@ -654,3 +654,5 @@ Wave 2 development acceptance is governed by WAVE2_ACCEPTANCE.md. Advanced edito
 Wave 2 development acceptance passed at a490d1d (all five CI jobs). Advanced capabilities remain deferred as documented. Wave 3 begins on a dependent branch.
 
 Wave 3 asset library: use Assets in the workspace, place files in output/asset-inbox/<bundle-name>, declare source/author/license, select files and publish. Versions are immutable; search, filter and verify pinned dependencies. Publish a native catalog from a selected revision and reuse it as a new project. CI pending; individual asset insertion and previews remain open.
+
+Assets supports inserting catalog models into a native scene, applying a catalog material to a procedural part, previewing verified local media, and importing approved assisted outputs. Reuse requires supported rights and creates a new revision. Model thumbnails and arbitrary file conversion remain pending. CI acceptance pending.

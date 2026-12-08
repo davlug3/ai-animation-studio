@@ -384,9 +384,21 @@ class Handler(SimpleHTTPRequestHandler):
         return None
 
     def do_HEAD(self):
+        if urlsplit(self.path).path == '/api/production/assets/preview':
+            return self.asset_preview(head=True)
         if urlsplit(self.path).path == '/api/production/jobs/artifact':
             return self.production_media(head=True)
         return super().do_HEAD()
+
+    def asset_preview(self, head=False):
+        from studio.asset_media import preview
+        from studio.review_stream import serve
+        try:
+            q=parse_qs(urlsplit(self.path).query)
+            media,record=preview(OUTPUT,q["asset"][0],q["version"][0],q["path"][0])
+            serve(self,media,head=head,expected=record)
+        except (ValueError,KeyError,OSError,TypeError):
+            self.send_error(404)
 
     def production_media(self, head=False):
         from studio.job_api import resolve_review_artifact
@@ -433,6 +445,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(workspace_api.document(runtime,q['project'][0],q.get('revision',[None])[0]))
             except (ValueError,KeyError,OSError,TypeError):
                 return self.reply({'error':'Project or revision unavailable'},404)
+        if path == '/api/production/assets/preview':
+            return self.asset_preview()
         if path.startswith('/api/production/assets/'):
             from studio.asset_library import AssetLibrary
             from studio.asset_library_api import sources,source_files
@@ -445,6 +459,13 @@ class Handler(SimpleHTTPRequestHandler):
                     return self.reply({'sources':sources(OUTPUT)})
                 if path.endswith('/files'):
                     return self.reply({'files':source_files(OUTPUT,q['source'][0])})
+                if path.endswith('/entries'):
+                    bundle,row=library.resolve(q['asset'][0],q['version'][0])
+                    if row['kind']!='catalog':raise ValueError('Catalog required')
+                    from studio.spec import safe_path
+                    spec=json.loads((bundle/'production.json').read_text())
+                    catalog=json.loads(safe_path(bundle,spec['asset_catalog']).read_text())
+                    return self.reply({'assets':[{'id':a['id'],'license':a['license']} for a in catalog['assets']],'materials':[m['id'] for m in catalog['materials']]})
                 if path.endswith('/closure'):
                     return self.reply({'assets':library.closure(q['asset'][0],q['version'][0])})
                 return self.reply({'error':'Unknown asset endpoint'},404)

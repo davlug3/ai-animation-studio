@@ -57,6 +57,17 @@ def main():
                 page.get_by_role("button",name="Review",exact=True).click()
                 page.get_by_text("No completed media yet.").wait_for()
                 page.screenshot(path=str(out / "workspace-desktop.png"))
+                page.get_by_role("button",name="Assets",exact=True).click()
+                page.get_by_label("Asset ID",exact=True).fill("ci-catalog")
+                page.get_by_label("Asset title",exact=True).fill("CI reusable catalog")
+                page.get_by_role("button",name="Publish selected native catalog").click()
+                page.get_by_text("Immutable version published.").wait_for()
+                page.get_by_role("button",name="Verify dependency closure").click()
+                page.get_by_text("Bundle and dependency hashes verified.").wait_for()
+                page.get_by_label("New native project ID",exact=True).fill("ci-reused")
+                page.get_by_role("button",name="Reuse catalog as project").click()
+                page.wait_for_function("document.querySelector('select[aria-label=Project]').value === 'ci-reused'")
+                page.screenshot(path=str(out / "asset-reuse.png"))
                 assert not errors, errors
                 browser.close()
         finally:

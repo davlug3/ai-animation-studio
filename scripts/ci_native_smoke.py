@@ -18,6 +18,10 @@ def main():
     (source / "production.json").write_text(json.dumps(spec))
     runtime = Runtime(root)
     revision = runtime.import_native("ci-native", source)
+    from studio.asset_library_api import publish_native
+    from studio.asset_reuse import reuse
+    catalog=publish_native(runtime,"ci-native",revision,"ci-catalog","CI catalog")
+    revision=reuse(runtime,"ci-native",revision,catalog["asset"],catalog["version"],"bottle",spec["scenes"][0]["id"],"reused_bottle")
     ids = runtime.submit_native("ci-native", revision)
     job = runtime.run_native_once()
     evidence = Path("output/ci-evidence")

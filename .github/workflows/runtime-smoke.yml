@@ -2,7 +2,7 @@ name: Runtime smoke
 on:
   workflow_dispatch:
   push:
-    branches: [wave-1-foundation, wave-2-workspace]
+    branches: [wave-1-foundation, wave-2-workspace, wave-3-assets]
 permissions:
   contents: read
 jobs:

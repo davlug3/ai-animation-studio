@@ -34,7 +34,7 @@ def dispatch_get(url, database):
         return {"error": str(exc)}, 400
 
 POST_ROUTES = {"/api/production/jobs/submit", "/api/production/jobs/cancel",
-               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native"}
+               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted"}
 
 def dispatch_post(path, data, root, repository=None):
     if path not in POST_ROUTES:
@@ -45,6 +45,12 @@ def dispatch_post(path, data, root, repository=None):
         if not isinstance(data, dict):
             raise ValueError("Expected object")
         runtime = Runtime(root)
+        if path == '/api/production/assets/reuse':
+            from .asset_reuse import reuse
+            return {"revision":reuse(runtime,data["project"],data["revision"],data["asset"],data["version"],data["entry"],data["scene"],data["instance"],data.get("material_target"))},201
+        if path == '/api/production/assets/import-assisted':
+            from .asset_media import import_assisted
+            return import_assisted(root,data),201
         if path == '/api/production/assets/publish':
             from .asset_library_api import publish_inbox
             return publish_inbox(root,data),201

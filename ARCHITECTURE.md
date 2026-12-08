@@ -94,3 +94,5 @@ Wave 2 exposes a unified workspace and explicit local execution; later waves dee
 Wave 2 is a frozen development baseline at a490d1d. Wave 3 adds an independent asset catalog and immutable provenance/asset records without replacing native source snapshots.
 
 Wave 3 adds AssetLibrary (output/asset-library/index.sqlite and bundles), controlled output/asset-inbox imports, immutable metadata and dependency closure verification, and Assets workspace API/UI. Native source snapshots remain authoritative for rendering. Catalog reuse imports a new native project. Individual asset insertion is future work.
+
+Asset reuse copies catalog materials and external files with conflict-safe IDs and records pinned bundle metadata in provenance evidence. Per-instance material changes clone the procedural definition. Asset media intake snapshots approved local assisted artifacts; preview uses bounded range streaming. Native and browser CI now exercise reusable catalog flow.

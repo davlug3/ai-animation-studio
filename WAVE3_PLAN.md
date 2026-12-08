@@ -10,3 +10,6 @@ Goal: reusable local asset library for native and assisted production with versi
 6. Acceptance: regression, native render with reused assets, browser publish/search/reuse, tamper/path rejection and dependency closure tests.
 
 Initial implementation: steps 1–3 added; acceptance pending. Steps 4–6 open. No automatic paid calls, no main merge. Wave 2 frozen at 30b53e7; deferred Wave 5/7/8/10 work unchanged.
+
+## Integrated reuse checkpoint
+Steps 4–6 initial implementation: catalog entry insertion and material application, version-pinned evidence, conservative license checks, assisted approved media import, passive media previews, native render and browser reuse acceptance coverage. Runtime workflow now triggers for Wave 3. Remaining: CI fixes/verification, generated model thumbnails, richer license/attribution export and arbitrary model conversion. Scope acceptance not yet frozen.

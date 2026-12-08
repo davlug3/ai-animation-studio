@@ -210,3 +210,5 @@ Wave 2 development scope accepted at a490d1d with all CI jobs green. Freeze base
 
 ## Wave 3 asset foundation
 Use local content-addressed bundles and a separate SQLite index. Versions pin metadata, content hashes and dependencies; rights metadata is declarative, not clearance. Native catalog publication preserves the entire source closure and imports via existing validated snapshots. No automatic external downloads.
+
+Reuse native catalog entries by cloning into a new validated revision; never mutate source versions. External file reuse requires explicit supported license and matching provenance hash. Approved assisted outputs require reviewed rights/consent and matching bytes. Passive preview routes serve verified media only; no remote downloads. License allowlist is conservative policy, not legal clearance.
