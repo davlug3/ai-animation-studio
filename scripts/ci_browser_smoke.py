@@ -122,10 +122,11 @@ def main():
                 page.reload()
                 page.get_by_role("button",name="Editorial",exact=True).click()
                 page.get_by_role("button",name="Add caption").click()
-                page.get_by_label("Caption text",exact=True).fill("CI caption")
+                page.get_by_role("textbox",name="Caption text",exact=True).fill("CI caption")
+                assert page.get_by_role("textbox",name="Caption text",exact=True).input_value()=="CI caption"
                 page.get_by_label("Transition type").select_option("wipeleft")
-                target=page.locator("fieldset").filter(has=page.get_by_text("video track 3",exact=True)).locator("div").first
-                source=page.locator('[draggable="true"]').first
+                target=page.get_by_test_id("editorial-track-2")
+                source=page.get_by_test_id("editorial-clip-drag-test")
                 source.drag_to(target,target_position={"x":10,"y":10})
                 page.wait_for_function("""() => JSON.parse(localStorage.getItem('reeler.editorial.draft.v1')).timeline.tracks[2].clips.some(c=>c.id==='drag-test')""")
                 page.screenshot(path=str(out/"editorial.png"))

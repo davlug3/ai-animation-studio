@@ -151,3 +151,5 @@ Wave 4 frozen at 9e5d814 after all five checks passed. Added editorial timelines
 Wave 5 advanced editorial candidate: frame-snapped HTML drag/drop across same-kind tracks, bounded source waveform analysis, six transition types, caption editor and SRT sidecar, resolution presets, saved-revision render-backed composite playback with native media scrubbing. Added regression and browser coverage. CI pending; live interactive compositing and caption burn-in not implemented.
 
 Advanced candidate e85d649 passed both Python jobs and native runtime; frontend and browser build failed due to omitted waveform/preview state declarations. Added typed state, revision-specific preview frame rate, bounded polling lifecycle and cleanup. Rerun pending; no freeze.
+
+At bb75659 both Python checks, frontend build and native runtime passed. Browser timed out locating caption text. Added explicit accessible name and stable drag/drop test identifiers; retained actual caption editing and cross-track drag assertions. CI rerun pending.
