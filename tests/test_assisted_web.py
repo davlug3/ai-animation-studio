@@ -24,24 +24,43 @@ class AssistedWebTests(unittest.TestCase):
                 for invalid in ("../x","x/y","","x.y","x y"):
                     with self.assertRaises(ValueError):assisted_path(invalid)
 
-    def test_ui_rights_controls_are_wired(self):
+    def test_frontend_source_and_built_assets_keep_workflow_contracts(self):
         root=Path(__file__).resolve().parents[1]
+        source=root/"frontend/src"
+        self.assertTrue((source/"App.tsx").is_file())
+        self.assertTrue((source/"main.tsx").is_file())
+        self.assertTrue((source/"styles.css").is_file())
         html=(root/"review/assisted.html").read_text()
+        css=(root/"review/assisted.css").read_text()
         js=(root/"review/assisted.js").read_text()
-        id_list=re.findall(r'\bid="([^"]+)"',html)
-        ids=set(id_list)
-        refs=set(re.findall(r'\$\("([^"]+)"\)',js))
-        self.assertEqual(len(id_list),len(ids))
-        self.assertEqual(sorted(refs-ids),[])
-        for field in ("rightsDisclosure","rightsDisclosureText","rightsVoiceConsent","rightsMusicLicense","rightsImageRights","rightsAttribution","rightsThirdParty","rightsSummary","saveRights"):
-            self.assertIn(field,ids)
+        self.assertIn('id="root"',html)
+        self.assertIn("/tools/assisted.js",html)
+        self.assertIn("/tools/assisted.css",html)
+        self.assertGreater(len(css),1000)
+        app=(source/"App.tsx").read_text()
+        api=(source/"lib/api.ts").read_text()
+        data=(source/"lib/data.ts").read_text()
+        rights=(source/"components/RightsPanel.tsx").read_text()
+        approvals=(source/"components/ApprovalsPanel.tsx").read_text()
+        package=(source/"components/PackagePanel.tsx").read_text()
         for anchor in ("step-project","step-workflow","step-prompt","step-chat","step-output","step-shots","step-package","step-rights","step-approvals","step-outputs"):
-            self.assertIn(anchor,ids)
-        for marker in ("data-example","data-style-choice","data-duration-choice","styleSuggestions"):
-            self.assertIn(marker,html)
-        self.assertIn("/api/assisted/rights",js)
-        self.assertIn("saveRights",js)
-        self.assertIn("applyExample",js)
+            self.assertIn(f'id="{anchor}"',app+"".join(p.read_text() for p in source.glob("components/*.tsx")))
+        for endpoint in ("/api/assisted/projects","/api/assisted/document","/api/assisted/questions","/api/assisted/prompt","/api/assisted/shots","/api/assisted/new","/api/assisted/answer","/api/assisted/chat","/api/assisted/revise","/api/assisted/output","/api/assisted/stage-output","/api/assisted/approve-output","/api/assisted/rights","/api/assisted/advance","/api/assisted/approve","/api/assisted/assemble","/api/assisted/package"):
+            self.assertIn(endpoint,api)
+        for marker in ("EXAMPLE_BRIEFS","STYLE_SUGGESTIONS","DURATION_PRESETS","APP_OPTIONS"):
+            self.assertIn(marker,data)
+        for field in ("aiDisclosure","disclosureText","voiceConsent","musicLicense","imageVideoRights","attribution","thirdParty"):
+            self.assertIn(field,rights)
+        self.assertIn("Human approvals",approvals)
+        self.assertIn("release gate",approvals.lower())
+        self.assertIn("Block packaging unless the release gate passes",package)
+        for marker in ("/api/assisted/rights","/api/assisted/questions","/api/assisted/output","Make a finished piece"):
+            self.assertIn(marker,js)
+        self.assertIn("function syncOutputStage",app)
+        self.assertIn('id="step-outputs"',app+"".join(p.read_text() for p in source.glob("components/*.tsx")))
+        self.assertIn('"step-outputs"',(source/"components/Rail.tsx").read_text())
+        self.assertIn("aria-required",(source/"components/ProjectPanel.tsx").read_text())
+        self.assertIn("frontend/node_modules/",Path(".gitignore").read_text())
 
     def test_http_interview_stage_output_and_package_routes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -79,6 +98,17 @@ class AssistedWebTests(unittest.TestCase):
                     self.assertEqual(status,200);self.assertEqual(shots[0]["shot"],"shot_01")
                     status,result=call("/api/assisted/package",{"id":name,"require_release":False})
                     self.assertEqual(status,200);self.assertTrue(result["url"].startswith("/assisted-packages/"))
+                    with urlopen(base+"/assisted",timeout=10) as response:
+                        page=response.read().decode()
+                    self.assertIn('id="root"',page);self.assertIn("/tools/assisted.css",page)
+                    with urlopen(base+"/tools/assisted.css",timeout=10) as response:
+                        self.assertEqual(response.status,200)
+                        self.assertTrue(response.headers.get_content_type()=="text/css")
+                        self.assertGreater(len(response.read()),1000)
+                    with urlopen(base+"/tools/assisted.html",timeout=10) as response:
+                        self.assertEqual(response.status,200)
+                        html_page=response.read().decode()
+                    self.assertIn('id="root"',html_page)
                 finally:
                     server.shutdown();server.server_close();thread.join(timeout=5)
 

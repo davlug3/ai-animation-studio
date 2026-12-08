@@ -8,6 +8,11 @@ build/
 dist/
 *.egg-info/
 
+# React frontend dependencies and caches. The built review assets stay tracked.
+frontend/node_modules/
+frontend/.vite/
+frontend/dist/
+
 # Downloaded third-party art and generated native collections (lockfiles are tracked).
 /benchmarks/outdoor-realism/sources/
 /benchmarks/outdoor-realism/prepared/

@@ -1,6 +1,17 @@
 # Session handoff — 2026-12-03
 
-## Latest checkpoint — 2026-12-07 (runtime audit, release gate, D6 greenhouse proof)
+## Latest checkpoint — 2026-12-08 (React assisted web frontend)
+
+- [x] Added a React 19 + TypeScript + Vite frontend for the guided `/assisted` workflow under `frontend/`; source, shared types, API wrappers, panels, and responsive styles are tracked.
+- [x] Build now emits `review/assisted.html`, `review/assisted.js`, and `review/assisted.css`; `studio/editor_server.py` serves them from `/tools/assisted.*`, and `/assisted` remains the canonical page.
+- [x] UI wiring fixes: the output form stage/shot follows a stage change when its content fields are empty; the Rail next-step target for `review_or_accept` maps to `step-outputs`; a successful refresh clears `docError`; required project fields are marked `aria-required`; the output stage filter resets when its stage disappears.
+- [x] `.gitignore` now excludes `frontend/node_modules/`, `frontend/.vite/`, and `frontend/dist/`, while the built `review/assisted.*` assets remain tracked.
+- [x] Updated `docs/assisted-agent.md`, this checkpoint, and `docs/PRODUCTION_PLAN.md` with the React/Vite build commands and browser evidence.
+- [x] Verification: `node node_modules/typescript/bin/tsc --noEmit`; `node node_modules/vite/bin/vite.js build`; **226 tests passed**; `git diff --check`; headless Chromium at 1440px and 390px with no horizontal overflow or console errors; stage/prompt/mode/answer/rights/theme interactions; output-form stage sync; Rail `review_or_accept` target mapping.
+- [ ] Still open: real external-app output, human visual/listening/factual/rights approval, richer editorial assembly, and commit/push (requires explicit authorization).
+
+
+## Prior checkpoint — 2026-12-07 (runtime audit, release gate, D6 greenhouse proof)
 
 - [x] Runtime audit on the actual host, not recorded evidence: Blender **4.0.2** (PRoot `ubuntu`), FFmpeg/FFprobe **9.1**, Python **3.14.6**, 8 CPU cores, **no GPU**, ~1.5 GiB free disk. Recorded in `output/runtime/runtime.json` by `python3 -m studio.probe --output output/runtime`. Prior docs claimed Blender 5.0.1 / FFmpeg 8.0.1; treat those as historical.
 - [x] Capability advertising reconciled: `physics.fluid` is `experimental` / `unverified` (fluid domain API present, fluid settings probe false); `render.cycles` advertises probed CPU only. `cycles_usable=true` even though the engine enum only lists EEVEE.

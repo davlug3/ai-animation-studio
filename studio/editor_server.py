@@ -446,7 +446,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path=="/api/media":return self.reply(legacy_media())
         if path.startswith("/tools/"):
             name=path.removeprefix("/tools/")
-            if name in {"editor.html","editor.js","timeline.html","timeline.js","timeline-model.js","timeline.css","viewport.html","viewport.js","theme.css","physics.html","index.html","review.js","review.json","studio.css","studio.js","studio.html","projects.html","projects.js","projects.css","pipeline.html","pipeline.js","render-status.js","scene-view.js","shot-sequence.js","assembly.html","assembly.js","assisted.js"}:
+            if name in {"editor.html","editor.js","timeline.html","timeline.js","timeline-model.js","timeline.css","viewport.html","viewport.js","theme.css","physics.html","index.html","review.js","review.json","studio.css","studio.js","studio.html","projects.html","projects.js","projects.css","pipeline.html","pipeline.js","render-status.js","scene-view.js","shot-sequence.js","assembly.html","assembly.js","assisted.html","assisted.js","assisted.css"}:
                 return self.ui_file(ROOT/"review"/name)
             return self.reply({"error":"Unknown tool"},404)
         if path.startswith("/parameters/"):

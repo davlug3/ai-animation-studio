@@ -1,0 +1,242 @@
+import {
+  Clipboard,
+  ExternalLink,
+  FileJson,
+  Info,
+  RefreshCw,
+  ScrollText,
+  Wand2,
+} from "lucide-react";
+import { APP_OPTIONS } from "../lib/data";
+import type { PromptPack, Shot, Stage } from "../lib/types";
+import {
+  Badge,
+  Button,
+  Card,
+  CopyButton,
+  Details,
+  EmptyState,
+  SectionHeader,
+  Spinner,
+} from "./ui";
+
+export function PromptPanel({
+  stages,
+  stage,
+  shots,
+  shot,
+  app,
+  prompt,
+  loading,
+  error,
+  onStageChange,
+  onShotChange,
+  onAppChange,
+  onRefresh,
+  onCopied,
+  onCopyFailed,
+}: {
+  stages: Stage[];
+  stage: string;
+  shots: Shot[];
+  shot: string;
+  app: string;
+  prompt: PromptPack | null;
+  loading: boolean;
+  error: string | null;
+  onStageChange: (id: string) => void;
+  onShotChange: (shot: string) => void;
+  onAppChange: (app: string) => void;
+  onRefresh: () => void;
+  onCopied: () => void;
+  onCopyFailed: () => void;
+}) {
+  const stageTitle = stages.find((item) => item.id === stage)?.title || stage;
+  const appName = prompt?.app_name || APP_OPTIONS.find((item) => item.value === app)?.label || app;
+  const shotIds = shots
+    .map((item) => item.shot)
+    .filter((value): value is string => Boolean(value));
+
+  return (
+    <section
+      className="section"
+      id="step-prompt"
+      aria-labelledby="step-prompt-title"
+    >
+      <SectionHeader
+        id="step-prompt"
+        step={3}
+        title="Copy the prompt for this stage"
+        description={`Use this in ${appName}, then bring the result back in step 5. The prompt includes the brief, stage contract, guardrails, and prior context.`}
+        aside={
+          prompt ? (
+            <Badge tone="info" icon={ScrollText}>
+              {prompt.title}
+            </Badge>
+          ) : null
+        }
+      />
+
+      <Card className="prompt-card">
+        <div className="prompt-controls">
+          <div className="field">
+            <label htmlFor="prompt-stage">Stage</label>
+            <select
+              id="prompt-stage"
+              value={stage}
+              onChange={(event) => onStageChange(event.target.value)}
+            >
+              {stages.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="prompt-shot">Shot (optional)</label>
+            <input
+              id="prompt-shot"
+              type="text"
+              value={shot}
+              onChange={(event) => onShotChange(event.target.value)}
+              placeholder="shot_01"
+              list="shot-id-options"
+            />
+            <datalist id="shot-id-options">
+              {shotIds.map((id) => (
+                <option key={id} value={id} />
+              ))}
+            </datalist>
+          </div>
+          <div className="field">
+            <label htmlFor="prompt-app">External app</label>
+            <select
+              id="prompt-app"
+              value={app}
+              onChange={(event) => onAppChange(event.target.value)}
+            >
+              {APP_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="prompt-controls__actions">
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              onClick={onRefresh}
+              loading={loading}
+            >
+              Refresh prompt
+            </Button>
+            <CopyButton
+              text={prompt?.prompt || ""}
+              label="Copy prompt"
+              copiedLabel="Prompt copied"
+              variant="primary"
+              onCopied={onCopied}
+              onFailed={onCopyFailed}
+            />
+          </div>
+        </div>
+
+        {error ? (
+          <EmptyState
+            icon={Info}
+            title="Prompt unavailable"
+            action={
+              <Button variant="secondary" icon={RefreshCw} onClick={onRefresh}>
+                Try again
+              </Button>
+            }
+          >
+            <p>{error}</p>
+          </EmptyState>
+        ) : loading && !prompt ? (
+          <div className="prompt-loading">
+            <Spinner label={`Building the ${stageTitle} prompt`} />
+          </div>
+        ) : prompt ? (
+          <>
+            <div className="prompt-meta">
+              <Badge tone="neutral" icon={Wand2}>
+                {prompt.app_name}
+              </Badge>
+              <Badge tone="neutral" icon={FileJson}>
+                Output: {prompt.output_contract || "Stage output"}
+              </Badge>
+              {prompt.shot ? (
+                <Badge tone="accent">Shot: {String(prompt.shot.id || shot)}</Badge>
+              ) : null}
+            </div>
+
+            <div className="prompt-summary">
+              <div>
+                <strong>Setup</strong>
+                <p>{prompt.setup}</p>
+              </div>
+              <div>
+                <strong>Handoff</strong>
+                <p>{prompt.handoff}</p>
+              </div>
+            </div>
+
+            {prompt.limitations ? (
+              <p className="inline-warning">
+                <Info size={15} aria-hidden="true" /> {prompt.limitations}
+              </p>
+            ) : null}
+
+            <div className="prompt-output">
+              <div className="prompt-output__head">
+                <span>
+                  <Clipboard size={16} aria-hidden="true" /> Copy-ready prompt
+                </span>
+                <CopyButton
+                  text={prompt.prompt}
+                  label="Copy"
+                  copiedLabel="Copied"
+                  size="sm"
+                  variant="ghost"
+                  onCopied={onCopied}
+                  onFailed={onCopyFailed}
+                />
+              </div>
+              <pre>{prompt.prompt}</pre>
+            </div>
+
+            <Details summary="Show output contract and schema">
+              <p className="muted-copy">{prompt.output_contract || "See the prompt."}</p>
+              {prompt.schema ? (
+                <pre className="code-block">
+                  {JSON.stringify(prompt.schema, null, 2)}
+                </pre>
+              ) : null}
+            </Details>
+
+            {prompt.limitations ? (
+              <p className="prompt-footnote">
+                <ExternalLink size={14} aria-hidden="true" /> Manual handoff: this page records what you return; it does not drive the external app.
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <EmptyState
+            icon={ScrollText}
+            title="Select a session and stage"
+            action={
+              <Button variant="secondary" icon={RefreshCw} onClick={onRefresh}>
+                Refresh prompt
+              </Button>
+            }
+          >
+            <p>A complete prompt will appear here after a session is open.</p>
+          </EmptyState>
+        )}
+      </Card>
+    </section>
+  );
+}

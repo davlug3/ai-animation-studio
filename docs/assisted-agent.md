@@ -26,6 +26,20 @@ Use when the human is copying prompts into external UIs.
 4. User returns text/file/URL; record with `add-output` or `stage-output`.
 5. Repeat per stage/shot; revise only named shots.
 
+## Web frontend (React + Vite)
+
+The `/assisted` browser page is a React 19 + TypeScript + Vite single-page app. Source lives in `frontend/`; the production shell and assets are built into `review/`.
+
+```sh
+cd frontend
+node node_modules/typescript/bin/tsc --noEmit
+node node_modules/vite/bin/vite.js build
+```
+
+The build emits `review/assisted.html`, `review/assisted.js`, and `review/assisted.css`. The server serves them at `/tools/assisted.html`, `/tools/assisted.js`, and `/tools/assisted.css`; `/assisted` remains the canonical page.
+
+Do not claim external-AI output from this page. It only exposes the same guided workflow, prompt packs, outputs, rights, review, and release gate. The outputs are still produced by the CLI/API, not by an AI app.
+
 ## Commands
 
 ```sh
@@ -61,6 +75,8 @@ python3 -m studio.pipeline assisted verify output/assisted-packages/demo --requi
 ```
 
 The `/assisted` browser page is organized as ten numbered steps with a sticky quick-start panel, jump links, a prominent next-action card, clickable stage chips and clear status feedback. It offers example briefs, style chips, duration presets, recommended aspect/output labels, and clickable suggestions for common interview answers. It also includes **Rights + disclosure** controls for AI disclosure, disclosure text, voice consent, music license, image/video rights, attribution, and third-party `Name | License | Source` entries. Saving rights records facts only; release approval remains a separate explicit human decision.
+
+Browser verification (headless Chromium) covered desktop 1440px and mobile 390px: no horizontal overflow, no console errors, stage/prompt/mode/answer/rights/theme interactions, output-form stage sync, and the Rail next-step target mapping. The React build/typecheck commands are documented above; this evidence does not establish factual, rights, visual, listening, or release approval.
 
 ## Output contracts
 
