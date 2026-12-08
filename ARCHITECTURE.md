@@ -36,3 +36,7 @@ JobStore uses a local SQLite file, schema version 1, transactional graph enqueue
 
 ## Batch 3 boundaries
 Artifact helpers retain assisted compatibility names. Job API exposes GET /api/production/jobs/status?id= and /api/production/jobs/events?after=&limit= against output/production-jobs.sqlite if present. Worker.run_once claims registered executors and maintains leases during trusted callbacks; no background daemon or actual Blender/provider handler is started. media_contracts defines immutable asset references, tracks and clips with rational FPS, dependency and range checks. Actual file confinement/checksum verification, source media duration, licensing approval, migrations and production adapters remain planned.
+
+
+## Batch 4 integration foundations
+ProjectStore persists immutable JSON revisions and heads in a dedicated SQLite database. ProductionService resolves explicit revisions and validates task graphs before durable enqueue; legacy_snapshot reads old native project documents without mutation. artifact_integrity fingerprints supplied inputs/runtime/settings and verifies confined file manifests. NativeAdapter invokes existing director using a trusted source resolver and attempt-specific output path; ExternalArtifactAdapter validates returned artifact hashes. Worker registration, source snapshot materialization, forced cancellation, provider submission, cache reuse and migrations remain pending. WorkspaceShell adds navigation to existing routes without merging state. Tests use fake native output, not Blender evidence.

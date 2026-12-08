@@ -30,3 +30,12 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 - Added trusted callback worker with lease heartbeats and cooperative cancellation; real engine handlers, process termination and verified artifact commit pending.
 - Added standalone asset and rational-FPS editorial contracts and worker/API/timeline tests; no legacy migration yet.
 - Local native/browser checks remain deferred. Batch 3 CI pending. Next: project persistence, real worker adapters, compatibility fixtures and frontend shell integration.
+
+### Batch 4 — project and execution integration foundations
+- Batch 3 CI passed: run 48078594574.
+- Added separate SQLite immutable project revisions, optimistic head checks, shared submission/query service and read-only legacy snapshot adapter. No legacy data migrated.
+- Added explicit-input fingerprint and confined artifact checksum verification; no cache reuse yet.
+- Added native director callback adapter and external returned-artifact verifier; native execution not run; provider API submission not wired. No worker daemon or forced subprocess cancellation.
+- Added React workspace navigation linking existing studio/native/assisted pages; not a unified editor. Generated frontend assets require a build; source only changed.
+- Added regression/integration fixtures, including concurrent revision saves and fake native execution. Batch 4 CI pending. Local/native/browser checks deferred.
+- Next: validated snapshot materialization, worker registration, job submission/control API, cache manifests and frontend integration.

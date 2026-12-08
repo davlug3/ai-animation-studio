@@ -145,3 +145,10 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 - Read-only durable API under /api/production/jobs hides attempt tokens.
 - Worker uses trusted callbacks, never commands from job payloads; real adapters must verify outputs before confirming success.
 - Editorial frames are zero-based half-open ranges with rational FPS; v1 forbids overlapping clips on one track. Source duration validation, transitions and legacy adapters remain planned.
+
+
+## Wave 1 batch 4
+- Separate project and job SQLite stores; revisions append-only with optimistic head checks and content hashes. Job submission references an existing immutable revision; no cross-database atomicity claim.
+- Fingerprint explicitly supplied inputs, runtime and settings. Cache reuse requires verified artifacts and pinned dependencies.
+- Native callback invokes existing director into attempt-specific outputs; external callback verifies returned artifacts only. No provider API calls or automatic approval.
+- Introduce navigation without replacing legacy UI routes. Keep workflows operational while shared services are integrated.

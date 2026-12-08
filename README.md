@@ -595,3 +595,6 @@ Multiple clips may be scheduled per character with `motions` entries. Overlappin
 
 ### Experimental Wave 1 services
 Developer-only modules now include a durable job callback runner, read-only job status/event API and versioned media contracts. Existing production flows do not yet enqueue these jobs automatically. See PROGRESS.md for verification and limitations.
+
+
+Wave 1 batch 4 adds experimental project revision storage, shared submission services, artifact verification, native callback and returned-media adapters, and React workspace navigation source. These developer foundations do not replace existing production workflows. See PROGRESS.md for integration and verification limits.
