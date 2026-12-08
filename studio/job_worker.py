@@ -1,5 +1,8 @@
 """Trusted callback adapter; never execute commands supplied in job data."""
 from threading import Event, Thread
+import logging
+
+LOGGER = logging.getLogger(__name__)
 from .production_contracts import Executor
 
 class Worker:
@@ -41,6 +44,10 @@ class Worker:
                 error = "Executor did not confirm success"
         except Exception as exc:
             error = type(exc).__name__
+            # Keep raw exception details out of API and persisted job results.
+            LOGGER.warning('Production job %s failed (%s)', job['id'], error)
+            if getattr(handler, 'safe_diagnostics', False):
+                LOGGER.exception('Native execution diagnostic for %s', job['id'])
         finally:
             stop.set()
             thread.join()

@@ -51,3 +51,15 @@ class ProjectStoreTests(unittest.TestCase):
                     artifact(root, path)
             self.assertNotEqual(fingerprint({}, {"version": 1}, {}),
                                 fingerprint({}, {"version": 2}, {}))
+
+    def test_access_time_change_is_not_content_change(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "asset.bin"
+            path.write_bytes(b"test")
+            # Force access time older than modification time on relatime mounts.
+            os.utime(path, ns=(1, path.stat().st_mtime_ns))
+            record = artifact(root, "asset.bin")
+            self.assertEqual(record["bytes"], 4)
+            self.assertTrue(verify(root, [record]))

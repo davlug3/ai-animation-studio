@@ -161,3 +161,7 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 
 ## Batch 6
 Use GitHub-hosted Actions as a secondary execution environment for bounded CPU rendering, FFmpeg and Chromium smoke. Upload evidence, limit run time and retention, avoid secrets in default jobs. Local GPU/runtime and live provider verification remain separate. Job results commit with the terminal state and retry requires explicit reconciliation. Cache publication is immutable and lookup verifies bytes; no automatic render reuse yet.
+
+
+## Batch 7
+Ignore access-time changes in artifact verification; retain file identity and mutation checks. Log native diagnostics locally without exposing errors in the job API. Provider execution defaults to zero authorized spend; explicit trusted estimate and approval required. Do not claim estimates as hard billing caps or post-download checks as hard storage limits.

@@ -616,3 +616,6 @@ The import returns a revision ID and submission returns job IDs. The run-once co
 
 ### Hosted runtime verification
 The Runtime smoke GitHub Actions workflow runs a small native CPU render and browser smoke on the foundation branch or manual dispatch. Download native-smoke-evidence and browser-smoke-evidence from the workflow run. This is not final-quality or GPU verification. The experimental job monitor and job-control API require the rebuilt frontend; workers still run explicitly. Cache manifests and result registration are developer foundations; no automatic reuse or paid provider calls occur.
+
+
+Hosted smoke evidence revealed a likely filesystem access-time false positive after successful native rendering; the verifier now ignores atime changes and awaits rerun confirmation. Experimental provider preflight and callback modules require explicit approval and a trusted cost estimate. They are not wired to the default runtime and do not enforce provider billing or hard process limits.

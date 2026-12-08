@@ -4,6 +4,7 @@ from .artifact_integrity import verify, artifact
 from .media_contracts import identifier
 
 class NativeAdapter:
+    safe_diagnostics = True
     def __init__(self, resolve_source, output_root, execute=None, register_result=False):
         self.resolve_source = resolve_source
         self.output_root = Path(output_root).resolve()
