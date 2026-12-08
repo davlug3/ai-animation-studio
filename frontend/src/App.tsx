@@ -3,6 +3,7 @@ import {
   Clapperboard,
   Moon,
   Plus,
+  Sliders,
   Sparkles,
   Sun,
 } from "lucide-react";
@@ -32,6 +33,10 @@ import {
   reviseShot,
   saveRights,
   sendMessage,
+  deleteSettingsKey,
+  getSettingsKeys,
+  setSettingsKey,
+  testSettingsKey,
 } from "./lib/api";
 import { scrollToStep } from "./lib/clipboard";
 import {
@@ -64,6 +69,7 @@ import { PromptPanel } from "./components/PromptPanel";
 import { QuestionsPanel } from "./components/QuestionsPanel";
 import { Rail } from "./components/Rail";
 import { RightsPanel } from "./components/RightsPanel";
+import { SettingsPanel } from "./components/SettingsPanel";
 import { ShotsPanel } from "./components/ShotsPanel";
 import { StatusBar, type StatusMessage } from "./components/StatusBar";
 import { WorkflowPanel } from "./components/WorkflowPanel";
@@ -204,6 +210,7 @@ export default function App() {
 
   const [reviewer, setReviewer] = useState("");
   const [approvalNote, setApprovalNote] = useState("");
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -1022,6 +1029,14 @@ export default function App() {
             >
               New session
             </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={Sliders}
+              onClick={() => setSettingsOpen(true)}
+            >
+              Settings
+            </Button>
           </div>
         </div>
       </header>
@@ -1306,6 +1321,15 @@ export default function App() {
           <span>Reeler Assisted</span>
           <span>Nothing here is visual, factual, rights, audio, or release approval.</span>
         </footer>
+
+        {settingsOpen && (
+          <SettingsPanel
+            open={settingsOpen}
+            onClose={() => setSettingsOpen(false)}
+            onAnnounce={(text, kind = "info") => announce(text, kind)}
+          />
+        )}
+
       </main>
     </div>
   );

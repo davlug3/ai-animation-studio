@@ -194,3 +194,45 @@ export function packageSession(
     require_release: requireRelease,
   });
 }
+
+export type ProviderStatus = {
+  name: string;
+  hasKey: boolean;
+  maskedKey: string;
+  baseUrl: string;
+  auth: string;
+  models: string[];
+  env: string[];
+};
+
+export type SettingsKeysResult = {
+  providers: Record<string, ProviderStatus>;
+  order: string[];
+};
+
+export function getSettingsKeys(): Promise<SettingsKeysResult> {
+  return request<SettingsKeysResult>("/api/settings/keys");
+}
+
+export function setSettingsKey(payload: {
+  provider: string;
+  key: string;
+  base_url?: string;
+}): Promise<SettingsKeysResult> {
+  return request<SettingsKeysResult>("/api/settings/keys", payload);
+}
+
+export function deleteSettingsKey(provider: string): Promise<SettingsKeysResult> {
+  return request<SettingsKeysResult>(`/api/settings/keys/${provider}/delete`, {});
+}
+
+export function testSettingsKey(payload: {
+  provider: string;
+  model?: string;
+  base_url?: string;
+}): Promise<Record<string, unknown>> {
+  return request<Record<string, unknown>>(
+    `/api/settings/keys/${payload.provider}/test`,
+    { model: payload.model, base_url: payload.base_url },
+  );
+}

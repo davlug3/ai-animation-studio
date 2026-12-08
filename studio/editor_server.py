@@ -470,6 +470,9 @@ class Handler(SimpleHTTPRequestHandler):
             from studio.provider_registry import load_provider_registry
             if name: return self.reply(load_provider_registry(pipeline_project_path(name)))
             return self.reply({k:{"provider":"manual"} for k in []})
+        if path=="/api/settings/keys":
+            from studio.secrets import list_status
+            return self.reply(list_status())
         if self.path=='/api/jobs':
             jobs=[]
             for p in sorted(RUNS.glob('*/status.json'),key=lambda p:p.stat().st_mtime,reverse=True):
@@ -492,7 +495,7 @@ class Handler(SimpleHTTPRequestHandler):
         b=path.read_bytes();self.send_response(200);self.send_header("Content-Type",mimetypes.guess_type(str(path))[0] or "application/octet-stream");self.send_header("Content-Length",str(len(b)));self.send_header("Cache-Control","no-cache");self.end_headers();self.wfile.write(b)
 
     def do_POST(self):
-        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export','/api/pipeline/chat','/api/pipeline/chat-apply','/api/pipeline/stage','/api/pipeline/mockups','/api/pipeline/approve','/api/providers','/api/assisted/new','/api/assisted/chat','/api/assisted/output','/api/assisted/stage-output','/api/assisted/answer','/api/assisted/rights','/api/assisted/advance','/api/assisted/approve-output','/api/assisted/assemble','/api/assisted/package','/api/assisted/revise','/api/assisted/approve','/api/assisted/revision'):return self.reply({'error':'Unknown endpoint'},404)
+        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export','/api/pipeline/chat','/api/pipeline/chat-apply','/api/pipeline/stage','/api/pipeline/mockups','/api/pipeline/approve','/api/providers','/api/assisted/new','/api/assisted/chat','/api/assisted/output','/api/assisted/stage-output','/api/assisted/answer','/api/assisted/rights','/api/assisted/advance','/api/assisted/approve-output','/api/assisted/assemble','/api/assisted/package','/api/assisted/revise','/api/assisted/approve','/api/assisted/revision','/api/settings/keys') and not self.path.startswith('/api/settings/keys/'):return self.reply({'error':'Unknown endpoint'},404)
         if self.headers.get('Origin') not in tuple(f'http://{host}:{self.server.server_port}' for host in ('localhost','127.0.0.1')) or self.headers.get('Content-Type')!='application/json':
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
@@ -621,6 +624,37 @@ class Handler(SimpleHTTPRequestHandler):
                 name=data["id"];project=pipeline_project_path(name);root=project.parent
                 from studio.provider_registry import load_provider_registry,save_provider_registry
                 registry=load_provider_registry(project);registry[data["stage"]].update({k:v for k,v in data.items() if k in ("provider","model","base_url","voice","command")});save_provider_registry(project,registry);return self.reply(registry)
+            if self.path=="/api/settings/keys" or self.path.startswith("/api/settings/keys/"):
+                from studio.secrets import set_key, delete_key, get_key, list_status, PROVIDERS
+                from studio.provider_registry import test_provider
+                path_rest=self.path.removeprefix("/api/settings/keys")
+                parts=path_rest.split("/")
+                provider=parts[1] if len(parts)>1 else None
+                # For POST /api/settings/keys (no provider in path), read from body
+                if not provider and isinstance(data, dict):
+                    provider=data.get("provider")
+                if provider and provider not in PROVIDERS:return self.reply({"error":"Unknown provider"},400)
+                if path_rest.endswith("/delete"):
+                    if not provider:return self.reply({"error":"Provider required"},400)
+                    delete_key(provider);return self.reply({"ok":True,"provider":provider})
+                if path_rest.endswith("/test"):
+                    if not provider:return self.reply({"error":"Provider required"},400)
+                    key=get_key(provider)
+                    base=data.get("base_url") or PROVIDERS[provider]["base_url"]
+                    model=data.get("model") or PROVIDERS[provider]["models"][0] if PROVIDERS[provider]["models"] else ""
+                    result=test_provider(provider,model=model,base_url=base)
+                    result["keyConfigured"]=bool(key)
+                    return self.reply(result)
+                if not provider:return self.reply({"error":"Provider required"},400)
+                key=data.get("key","")
+                base_url=data.get("base_url") or None
+                if key:
+                    set_key(provider,key,base_url)
+                elif base_url is not None:
+                    # base_url-only update
+                    from studio.secrets import _load,_save
+                    d=_load();e=d.get(provider,{});e["base_url"]=base_url;d[provider]=e;_save(d)
+                return self.reply(list_status())
             if self.path=='/api/jobs/cancel':
                 job_id=data.get('id')
                 if not isinstance(job_id,str) or not re.fullmatch(r'[a-f0-9]{32}',job_id):raise ValueError('Invalid job id')

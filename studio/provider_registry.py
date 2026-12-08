@@ -7,7 +7,7 @@ from pathlib import Path
 STAGES = ["classification","research","script","storyboard","shotlist","audio","mockups","production","render","review","revision","tts","video","improve"]
 PROVIDERS = [
     "command", "ollama", "openai-compatible", "chatgpt", "claude",
-    "google-flow", "runway", "runway-api", "google-veo", "manual",
+    "google-flow", "runway", "runway-api", "google-veo", "kilo", "manual",
 ]
 DEFAULT_REGISTRY = {stage: {"provider": "manual", "model": "", "base_url": "", "voice": ""} for stage in STAGES}
 
@@ -86,6 +86,14 @@ def test_provider(kind: str, model: str = "", base_url: str = "") -> dict:
     if kind in ("google-veo", "veo"):
         key = bool(os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY"))
         return {"ok": key, "provider": kind, "note": "GOOGLE_API_KEY or GEMINI_API_KEY check only; no live call performed; selected model availability is provider-specific"}
+    if kind == "kilo":
+        key = bool(os.getenv("KILO_API_KEY") or os.getenv("KILOCODE_API_KEY"))
+        try:
+            from .secrets import get_key
+            key = key or bool(get_key("kilo"))
+        except Exception:
+            pass
+        return {"ok": key, "provider": kind, "note": "KILO_API_KEY/KILOCODE_API_KEY check only; no live call performed"}
     if kind == "command":
         return {"ok": bool(model), "provider": kind, "note": "local trusted adapter; no external API test performed"}
     try:

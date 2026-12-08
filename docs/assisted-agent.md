@@ -40,6 +40,32 @@ The build emits `review/assisted.html`, `review/assisted.js`, and `review/assist
 
 Do not claim external-AI output from this page. It only exposes the same guided workflow, prompt packs, outputs, rights, review, and release gate. The outputs are still produced by the CLI/API, not by an AI app.
 
+## API Keys & Provider Settings
+
+The Settings panel (gear icon in the topbar) lets you paste API keys for AI providers. Keys are stored locally in a gitignored file (`output/secrets.json`), never committed, and never echoed back in full over HTTP. Only masked values (last 4 characters) are shown in the UI.
+
+Supported providers:
+
+| Provider | Env var fallback | Default base URL | Notes |
+|---|---|---|---|
+| Kilo Gateway | `KILO_API_KEY`, `KILOCODE_API_KEY` | `https://ai-gateway.kilo.ai/api/v1` | OpenAI-compatible gateway; access to hundreds of models including generous free tiers |
+| OpenAI / ChatGPT | `OPENAI_API_KEY` | `https://api.openai.com/v1` | |
+| Anthropic / Claude | `ANTHROPIC_API_KEY` | `https://api.anthropic.com/v1` | |
+| Google / Gemini / Veo | `GOOGLE_API_KEY`, `GEMINI_API_KEY` | `https://generativelanguage.googleapis.com/v1beta` | |
+| Runway | `RUNWAYML_API_SECRET`, `RUNWAY_API_KEY` | `https://api.dev.runwayml.com` | |
+| Ollama (local) | `OLLAMA_HOST` | `http://127.0.0.1:11434` | No key required |
+
+The Kilo Gateway provider is OpenAI-compatible and routes through `ai-gateway.kilo.ai/api/v1` with Bearer token auth. It supports models from Anthropic, OpenAI, Google, and many others, including free-tier models. Use the "Test connection" button to verify a key before saving.
+
+API endpoints:
+
+```sh
+GET  /api/settings/keys      # masked key status per provider (no raw keys)
+POST /api/settings/keys      # body: { provider, key, base_url? }
+POST /api/settings/keys/:id/delete
+POST /api/settings/keys/:id/test   # body: { model?, base_url? }
+```
+
 ## Commands
 
 ```sh

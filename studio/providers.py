@@ -92,6 +92,20 @@ class ChatGPTProvider(OpenAICompatibleProvider):
         super().__init__(model,(base_url or os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/"),api_key or os.getenv("OPENAI_API_KEY"),timeout)
 
 
+class KiloProvider(OpenAICompatibleProvider):
+    """Kilo AI Gateway provider. OpenAI-compatible chat completions at
+    ai-gateway.kilo.ai/api/v1 with Bearer token auth. Supports BYOK routing
+    through the gateway to hundreds of models."""
+
+    def __init__(self, model, base_url=None, api_key=None, timeout=300):
+        super().__init__(
+            model,
+            (base_url or os.getenv("KILO_BASE_URL") or "https://ai-gateway.kilo.ai/api/v1").rstrip("/"),
+            api_key or os.getenv("KILO_API_KEY") or os.getenv("KILOCODE_API_KEY"),
+            timeout,
+        )
+
+
 def create_provider(kind, model, base_url=None, timeout=300):
     if kind=="ollama":
         return OllamaProvider(model,base_url or os.getenv("OLLAMA_HOST") or "http://127.0.0.1:11434",timeout=timeout)
@@ -101,4 +115,6 @@ def create_provider(kind, model, base_url=None, timeout=300):
         return OpenAICompatibleProvider(model,base_url or os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",os.getenv("OPENAI_API_KEY"),timeout)
     if kind=="claude":
         return ClaudeProvider(model,base_url,os.getenv("ANTHROPIC_API_KEY"),timeout)
+    if kind in ("kilo","kilo-gateway","kilocode"):
+        return KiloProvider(model,base_url,os.getenv("KILO_API_KEY") or os.getenv("KILOCODE_API_KEY"),timeout)
     raise ValueError("Unsupported provider: "+kind)
