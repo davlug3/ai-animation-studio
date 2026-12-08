@@ -37,7 +37,19 @@ class ProviderWorker:
         if self.ledger is not None:
             self.ledger.reserve(job['project'], job['attempt'], request['estimate_microusd'])
         media = output / "clip.mp4"
-        response = provider.generate_clip(request["prompt"], media, request.get("settings", {}))
+        # Managed adapters may report the remote operation immediately and poll cooperatively.
+        managed = getattr(provider, "generate_managed", None)
+        if managed is not None:
+            def record_operation(operation):
+                if not isinstance(operation,str) or not operation or len(operation)>512:
+                    raise ValueError("Invalid remote operation identifier")
+                if self.ledger is not None:
+                    self.ledger.record_operation(job["attempt"], request["provider"], operation)
+            response = managed(request["prompt"], media, request.get("settings", {}),
+                               cancel=cancel, on_operation=record_operation,
+                               max_bytes=budget.max_bytes)
+        else:
+            response = provider.generate_clip(request["prompt"], media, request.get("settings", {}))
         if cancel.is_set() or response.get("mode") != "api":
             return False
         probe = self.probe(media)

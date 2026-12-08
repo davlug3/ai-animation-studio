@@ -173,3 +173,6 @@ Use a POSIX process group for bounded native execution; terminate descendants on
 
 ## Batch 9
 Native reuse is opt-in, keyed by inspected input hashes and explicit trusted runtime identity covering code, binaries, dependencies and hardware. Copy verified media rather than sharing mutable files; no reuse of prior approval or run manifests. Default execution remains fresh. Corrupt entries fail closed to a miss; automated repair and eviction are not implemented.
+
+## Batch 10
+Reconcile actual costs only with explicit evidence, preserving immutable reservations and settlements. Unsettled reservations retain estimated cost; actual overrun blocks new reservations. Managed providers persist operation identifiers and stop local polling on cancellation; do not assert provider-side cancellation. Resource limits are optional POSIX per-process/per-file controls, not aggregate quotas. Keep Wave 1 acceptance open until evidence supports it.

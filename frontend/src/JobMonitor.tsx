@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-type Job = { id: string; project: string; task: string; state: string };
+type Job = { id: string; project: string; task: string; state: string; result?: {approval?:string; cache_hit?:boolean; manifest?:{path:string; bytes:number}[]} };
 
 export function JobMonitor() {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -25,13 +25,14 @@ export function JobMonitor() {
     void refresh();
     return () => { active = false; clearTimeout(timer); };
   }, [open]);
-  async function cancel(id: string) {
+  async function control(id: string, action: 'cancel' | 'retry') {
     try {
-      const response = await fetch("/api/production/jobs/cancel", {
-        method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({id}),
+      if (action === "retry" && !window.confirm("Confirm the previous worker has stopped and all external charges and side effects have been reconciled.")) return;
+      const response = await fetch("/api/production/jobs/" + action, {
+        method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({id, reconciled: action === 'retry'}),
       });
       if (!response.ok) throw new Error("Cancellation request rejected.");
-      setJobs(old => old.map(job => job.id === id ? {...job, state: job.state === "queued" ? "canceled" : "canceling"} : job));
+      setJobs(old => old.map(job => job.id === id ? {...job, state: action === "retry" ? "queued" : job.state === "queued" ? "canceled" : "canceling"} : job));
     } catch (e) { setError(e instanceof Error ? e.message : "Cancellation failed."); }
   }
   return <section className="workspace-job-monitor">
@@ -42,7 +43,9 @@ export function JobMonitor() {
       {!error && !jobs.length && <p>No jobs yet.</p>}
       {jobs.map(job => <div key={job.id} style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}>
         <span>{job.project} / {job.task} — {job.state}</span>
-        {["queued","running"].includes(job.state) && <button type="button" onClick={() => void cancel(job.id)}>Cancel</button>}
+        {["queued","running"].includes(job.state) && <button type="button" onClick={() => void control(job.id, "cancel")}>Cancel</button>}
+        {["failed","canceled"].includes(job.state) && <button type="button" onClick={() => void control(job.id, "retry")}>Retry</button>}
+        {job.result && <details><summary>Verified artifacts · {job.result.approval || "pending"}</summary>{job.result.cache_hit && <p>Cached media</p>}<ul>{job.result.manifest?.map(item => <li key={item.path}>{item.path} ({Math.ceil(item.bytes/1024)} KB)</li>)}</ul></details>}
       </div>)}
     </div>}
   </section>;

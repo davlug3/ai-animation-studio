@@ -625,3 +625,5 @@ Hosted regression and runtime smoke passed for batch 7. Batch 8 introduces bound
 
 
 Experimental native media reuse: add `--cache-identity YOUR_PINNED_RUNTIME_ID` to `python -m studio.production_runtime run-native-once`. The identity must cover code, Blender, FFmpeg, dependencies, hardware and settings; change it whenever these change. Default execution is uncached. Cache hits copy verified media into a fresh attempt and retain pending approval; they do not generate fresh inspection/review pages. Do not use incomplete identities for production acceptance.
+
+Batch 10 adds operator billing reconciliation, managed provider operation tracking, bounded streaming downloads and optional native CLI flags `--max-memory-bytes` and `--max-file-bytes`. These are per-process/per-file limits, not aggregate quotas. Local polling cancellation does not cancel a remote paid task. The job monitor shows artifact manifests and explicit reconciled retry. See WAVE1_AUDIT.md; release acceptance remains open.

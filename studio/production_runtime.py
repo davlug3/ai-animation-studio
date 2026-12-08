@@ -107,11 +107,11 @@ class Runtime:
         self.jobs.recover_expired()
         return Worker(self.jobs, {Executor.EXTERNAL: adapter}).run_once(Executor.EXTERNAL)
 
-    def run_native_once(self, execute=None, cache_identity=None):
+    def run_native_once(self, execute=None, cache_identity=None, max_memory_bytes=None, max_file_bytes=None):
         self.jobs.recover_expired()
         from .native_cache import NativeCache
         cache = NativeCache(self.root / 'native-cache', cache_identity) if cache_identity else None
-        adapter = NativeAdapter(self.resolve_native, self.root / "production-attempts", execute, register_result=True, cache=cache)
+        adapter = NativeAdapter(self.resolve_native, self.root / "production-attempts", execute, register_result=True, cache=cache, max_memory_bytes=max_memory_bytes, max_file_bytes=max_file_bytes)
         return Worker(self.jobs, {Executor.BLENDER: adapter}).run_once(Executor.BLENDER)
 
 
@@ -127,6 +127,8 @@ def main():
     submit.add_argument("project")
     submit.add_argument("revision")
     native = sub.add_parser("run-native-once")
+    native.add_argument("--max-memory-bytes", type=int)
+    native.add_argument("--max-file-bytes", type=int)
     native.add_argument("--cache-identity", help="Trusted identity covering renderer, dependencies, hardware and code")
     sub.add_parser("projects")
     status = sub.add_parser("status")
@@ -142,7 +144,7 @@ def main():
     elif args.command == "submit-native":
         result = runtime.submit_native(args.project, args.revision)
     elif args.command == "run-native-once":
-        result = runtime.run_native_once(cache_identity=args.cache_identity)
+        result = runtime.run_native_once(cache_identity=args.cache_identity, max_memory_bytes=args.max_memory_bytes, max_file_bytes=args.max_file_bytes)
     elif args.command == "projects":
         result = runtime.projects.list_projects()
     elif args.command == "status":

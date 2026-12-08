@@ -4,7 +4,7 @@ import signal
 import subprocess
 import time
 
-def run_bounded(args, log, cancel, timeout):
+def run_bounded(args, log, cancel, timeout, max_memory_bytes=None, max_file_bytes=None):
     if type(timeout) is not int or not 1 <= timeout <= 86400:
         raise ValueError("Invalid execution deadline")
     if os.name != "posix":
@@ -12,6 +12,13 @@ def run_bounded(args, log, cancel, timeout):
     if cancel.is_set():
         raise RuntimeError("Canceled before launch")
     deadline = time.monotonic() + timeout
+    if max_memory_bytes is not None or max_file_bytes is not None:
+        import sys
+        for value in (max_memory_bytes, max_file_bytes):
+            if value is not None and (type(value) is not int or value <= 0):
+                raise ValueError("Invalid resource limit")
+        args = [sys.executable, "-m", "studio.resource_exec",
+                str(max_memory_bytes or 0), str(max_file_bytes or 0), *args]
     process = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT,
                                start_new_session=True)
     try:

@@ -37,7 +37,7 @@ class ManualVideoProvider:
     def __init__(self, name: str = "manual"):
         self.name = name
 
-    def generate_clip(self, prompt: str, output: Path, settings: dict | None = None) -> dict:
+    def generate_clip(self, prompt: str, output: Path, settings: dict | None = None, *, cancel=None, on_operation=None, max_bytes=None) -> dict:
         output = Path(output)
         output.parent.mkdir(parents=True, exist_ok=True)
         manifest = {
@@ -68,17 +68,23 @@ class RunwayProvider(ManualVideoProvider):
         super().__init__("runway")
 
 
-def _atomic_download(url: str, output: Path, headers: dict | None = None, timeout: int = 300) -> None:
+def _atomic_download(url: str, output: Path, headers: dict | None = None, timeout: int = 300, max_bytes=None, cancel=None) -> None:
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(output.name + ".tmp")
     request = urllib.request.Request(url, headers=headers or {}, method="GET")
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            data = response.read()
-        if not data:
-            raise ValueError("Provider returned an empty video")
-        temporary.write_bytes(data)
+            total = 0
+            with temporary.open("wb") as stream:
+                while True:
+                    if cancel is not None and cancel.is_set(): raise RuntimeError("Download canceled")
+                    chunk = response.read(65536)
+                    if not chunk: break
+                    total += len(chunk)
+                    if max_bytes is not None and total > max_bytes: raise ValueError("Download limit exceeded")
+                    stream.write(chunk)
+            if not total: raise ValueError("Provider returned an empty video")
         temporary.replace(output)
     except Exception:
         temporary.unlink(missing_ok=True)
@@ -137,9 +143,9 @@ class RunwayAPIProvider(ManualVideoProvider):
             raise RuntimeError("Runway API returned an invalid response")
         return result
 
-    def _download(self, url: str, output: Path) -> None:
+    def _download(self, url: str, output: Path, max_bytes=None, cancel=None) -> None:
         try:
-            _atomic_download(url, output, timeout=self.request_timeout)
+            _atomic_download(url, output, timeout=self.request_timeout, max_bytes=max_bytes, cancel=cancel)
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, OSError):
             raise RuntimeError("Runway output download failed") from None
 
@@ -157,7 +163,11 @@ class RunwayAPIProvider(ManualVideoProvider):
         encoded = base64.b64encode(path.read_bytes()).decode("ascii")
         return f"data:{mime};base64,{encoded}"
 
-    def generate_clip(self, prompt: str, output: Path, settings: dict | None = None) -> dict:
+    def generate_managed(self, prompt, output, settings, *, cancel, on_operation, max_bytes):
+        return self.generate_clip(prompt, output, settings, cancel=cancel,
+                                  on_operation=on_operation, max_bytes=max_bytes)
+
+    def generate_clip(self, prompt: str, output: Path, settings: dict | None = None, *, cancel=None, on_operation=None, max_bytes=None) -> dict:
         if not self.api_key:
             raise ValueError("Runway API mode requires RUNWAYML_API_SECRET or RUNWAY_API_KEY")
         if not prompt.strip():
@@ -182,14 +192,18 @@ class RunwayAPIProvider(ManualVideoProvider):
             payload = dict(common)
             endpoint = "/v1/text_to_video"
             provider_settings = _clean_settings(dict(settings))
+        if cancel is not None and cancel.is_set(): raise RuntimeError("Canceled before provider submission")
         created = self._request("POST", endpoint, payload)
         task_id = created.get("id") or created.get("taskId")
         if not task_id or not isinstance(task_id, str):
             raise RuntimeError("Runway API did not return a task id")
+        if on_operation is not None: on_operation(task_id)
         deadline = time.monotonic() + self.timeout
         status = str(created.get("status") or "PENDING").upper()
         result: dict = created
         while True:
+            if cancel is not None and cancel.is_set():
+                raise RuntimeError("Local polling canceled; remote task requires reconciliation")
             if status == "SUCCEEDED":
                 break
             if status in {"FAILED", "CANCELLED"}:
@@ -206,7 +220,10 @@ class RunwayAPIProvider(ManualVideoProvider):
         if not outputs or not isinstance(outputs, list) or not isinstance(outputs[0], str):
             raise RuntimeError("Runway task succeeded without an output URL")
         source_url = outputs[0]
-        self._download(source_url, output)
+        if max_bytes is None and cancel is None:
+            self._download(source_url, output)
+        else:
+            self._download(source_url, output, max_bytes=max_bytes, cancel=cancel)
         manifest = {
             "provider": self.name,
             "mode": "api",
@@ -276,13 +293,13 @@ class GoogleVeoProvider(ManualVideoProvider):
             raise RuntimeError("Google Veo API returned an invalid response")
         return result
 
-    def _download(self, url: str, output: Path) -> None:
+    def _download(self, url: str, output: Path, max_bytes=None, cancel=None) -> None:
         headers = {}
         host = urlsplit(url).netloc.lower()
         if urlsplit(url).scheme == "https" and (host == "googleapis.com" or host.endswith(".googleapis.com")):
             headers["x-goog-api-key"] = self.api_key
         try:
-            _atomic_download(url, output, headers=headers, timeout=self.request_timeout)
+            _atomic_download(url, output, headers=headers, timeout=self.request_timeout, max_bytes=max_bytes, cancel=cancel)
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, OSError):
             raise RuntimeError("Google Veo output download failed") from None
 
@@ -299,7 +316,11 @@ class GoogleVeoProvider(ManualVideoProvider):
             video = {}
         return video.get("uri") or video.get("url") or first.get("uri") or first.get("url")
 
-    def generate_clip(self, prompt: str, output: Path, settings: dict | None = None) -> dict:
+    def generate_managed(self, prompt, output, settings, *, cancel, on_operation, max_bytes):
+        return self.generate_clip(prompt, output, settings, cancel=cancel,
+                                  on_operation=on_operation, max_bytes=max_bytes)
+
+    def generate_clip(self, prompt: str, output: Path, settings: dict | None = None, *, cancel=None, on_operation=None, max_bytes=None) -> dict:
         if not self.api_key:
             raise ValueError("Google Veo API mode requires GOOGLE_API_KEY or GEMINI_API_KEY")
         if not prompt.strip():
@@ -317,15 +338,19 @@ class GoogleVeoProvider(ManualVideoProvider):
             parameters["personGeneration"] = settings["personGeneration"]
         payload = {"instances": [{"prompt": prompt}], "parameters": parameters}
         operation_url = self.base_url + "/models/" + quote(model, safe="") + ":predictLongRunning"
+        if cancel is not None and cancel.is_set(): raise RuntimeError("Canceled before provider submission")
         created = self._request("POST", operation_url, payload)
         operation_name = created.get("name") or created.get("id")
         if not operation_name or not isinstance(operation_name, str):
             raise RuntimeError("Google Veo API did not return an operation name")
+        if on_operation is not None: on_operation(operation_name)
         operation_name = operation_name.lstrip("/")
         poll_url = self.base_url + "/" + operation_name
         deadline = time.monotonic() + self.timeout
         operation = created
         while not operation.get("done"):
+            if cancel is not None and cancel.is_set():
+                raise RuntimeError("Local polling canceled; remote operation requires reconciliation")
             if operation.get("error"):
                 raise RuntimeError("Google Veo operation failed")
             if time.monotonic() >= deadline:
@@ -338,7 +363,10 @@ class GoogleVeoProvider(ManualVideoProvider):
         source_url = self._operation_video_uri(operation)
         if not source_url or not isinstance(source_url, str):
             raise RuntimeError("Google Veo operation completed without a video output")
-        self._download(source_url, output)
+        if max_bytes is None and cancel is None:
+            self._download(source_url, output)
+        else:
+            self._download(source_url, output, max_bytes=max_bytes, cancel=cancel)
         manifest = {
             "provider": self.name,
             "mode": "api",

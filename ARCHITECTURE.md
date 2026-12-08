@@ -60,3 +60,6 @@ NativeAdapter invokes studio.director in a supervised POSIX process group with d
 
 ## Batch 9 native cache
 NativeCache stores immutable media copies and checksum manifests in native-cache/<fingerprint>. Runtime enables it only with cache_identity; NativeAdapter verifies inputs, checks cache, copies and verifies media on a hit, otherwise runs the existing director and publishes validated artifacts. Cache-hit results identify reuse and retain pending approval, but do not reconstruct native inspection reports or review pages. Runtime identity completeness is the operator's responsibility; no provider cache or automatic eviction/repair.
+
+## Batch 10
+CostLedger adds settlements and remote operation tables. Managed provider callbacks report the operation ID before polling and stream downloads with byte ceilings and cooperative cancellation. Native process supervisor optionally applies inherited RLIMIT_AS and RLIMIT_FSIZE through a child launcher. React job monitor exposes reconciled retry and artifact manifests. Direct GET guard protects named private storage paths; broader static-serving audit remains required. See WAVE1_AUDIT.md for unresolved acceptance gates.

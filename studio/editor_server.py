@@ -381,6 +381,10 @@ class Handler(SimpleHTTPRequestHandler):
         b=json.dumps(data).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
     def do_GET(self):
         path=urlsplit(self.path).path
+        from urllib.parse import unquote
+        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-snapshots','production-attempts','native-cache'}
+        if any(part.split('-sqlite')[0] in private or any(part.startswith(name + '-') for name in private) for part in unquote(path).split('/')):
+            return self.reply({'error':'Private production storage'},404)
         from studio.job_api import dispatch_get
         durable = dispatch_get(self.path, OUTPUT / 'production-jobs.sqlite')
         if durable is not None:
