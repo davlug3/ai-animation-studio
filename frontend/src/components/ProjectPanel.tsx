@@ -83,7 +83,7 @@ export function ProjectPanel({
         id="step-project"
         step={1}
         title="Start or open a project"
-        description="Create a new assisted session, or reopen an existing one. Sessions keep prompts, outputs, rights, and approvals together."
+        description="Create a new assisted session, or reopen an existing one. Sessions keep JSON contracts, outputs, rights, and human approvals together."
         aside={
           <Badge tone={selectedId ? "info" : "neutral"} icon={FolderOpen}>
             {selectedId ? "Session open" : "No session"}

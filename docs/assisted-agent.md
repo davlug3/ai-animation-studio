@@ -10,20 +10,20 @@ Use when ChatGPT/Local Commander is the agent operating this repo.
 1. Create or open a session.
 2. Read `next` and `questions`.
 3. Ask/record missing interview answers.
-4. For each stage, produce the actual stage output in chat (`--mode in_chat`) as one JSON object matching `response.schema`, or use the prompt pack as the contract.
-5. Import returned outputs with `stage-output` / `add-output`.
-6. For manual-only apps (Google Flow, Runway, Veo), generate per-shot handoff prompts and wait for returned artifacts.
+4. For each stage, produce the actual stage output in chat (`--mode in_chat`) as one JSON object matching `response.schema`, or use the JSON input contract from `prompt`.
+5. Validate and import returned stage JSON with `stage-output`; attach returned files/URLs with `add-output`.
+6. For manual-only apps (Google Flow, Runway, Veo), copy the JSON contract, generate per-shot handoff prompts, and wait for returned artifacts.
 7. Assemble, review actual media, approve specific outputs/shots, then package with release gate.
 
 No model API key is required for the local guided flow. Do not paste secrets.
 
 ### Manual handoff
-Use when the human is copying prompts into external UIs.
+Use when the human is copying JSON contracts into external UIs.
 
 1. Create session and complete interview.
 2. Run `prompt` / `shots` with `--mode handoff`.
-3. User runs prompt in external app.
-4. User returns text/file/URL; record with `add-output` or `stage-output`.
+3. User pastes the JSON input contract into the external app.
+4. User returns the stage-output JSON with `stage-output`, and files/URLs with `add-output`.
 5. Repeat per stage/shot; revise only named shots.
 
 ## Web frontend (React + Vite)
@@ -38,7 +38,7 @@ node node_modules/vite/bin/vite.js build
 
 The build emits `review/assisted.html`, `review/assisted.js`, and `review/assisted.css`. The server serves them at `/tools/assisted.html`, `/tools/assisted.js`, and `/tools/assisted.css`; `/assisted` remains the canonical page.
 
-Do not claim external-AI output from this page. It only exposes the same guided workflow, prompt packs, outputs, rights, review, and release gate. The outputs are still produced by the CLI/API, not by an AI app.
+Do not claim external-AI output from this page. It only exposes the same guided workflow, JSON contracts, outputs, rights, review, and release gate. The outputs are still produced by the CLI/API, not by an AI app.
 
 ## API Keys & Provider Settings
 
@@ -103,9 +103,9 @@ python3 -m studio.pipeline assisted package output/assisted/demo output/assisted
 python3 -m studio.pipeline assisted verify output/assisted-packages/demo --require-release
 ```
 
-The `/assisted` browser page is organized as ten numbered steps with a sticky quick-start panel, jump links, a prominent next-action card, clickable stage chips and clear status feedback. It offers example briefs, style chips, duration presets, recommended aspect/output labels, and clickable suggestions for common interview answers. It also includes **Rights + disclosure** controls for AI disclosure, disclosure text, voice consent, music license, image/video rights, attribution, and third-party `Name | License | Source` entries. Saving rights records facts only; release approval remains a separate explicit human decision.
+The `/assisted` browser page is organized as ten numbered steps grouped into three collapsible sections: **Steps 2–4 plan**, **Steps 5–6 capture**, and **Steps 7–10 package/release**. Only one section opens at a time; jump links and next-action buttons open the target section automatically. Step 1 stays visible. The page offers example briefs, style chips, duration presets, recommended aspect/output labels, and clickable suggestions for common interview answers. It also includes **Rights + disclosure** controls for AI disclosure, disclosure text, voice consent, music license, image/video rights, attribution, and third-party `Name | License | Source` entries. Saving rights records facts only; release approval remains a separate explicit human decision.
 
-Browser verification (headless Chromium) covered desktop 1440px and mobile 390px: no horizontal overflow, no console errors, stage/prompt/mode/answer/rights/theme interactions, output-form stage sync, and the Rail next-step target mapping. The React build/typecheck commands are documented above; this evidence does not establish factual, rights, visual, listening, or release approval.
+Browser verification (headless Chromium) covered desktop 1440px and mobile 390px: three collapsible step groups opening one at a time, jump-to-step opening the target group, no horizontal overflow, no console errors, stage/prompt/mode/answer/rights/theme interactions, the visible JSON handoff/status guidance, output-form stage sync, and the Rail next-step target mapping. The React build/typecheck commands are documented above; this evidence does not establish factual, rights, visual, listening, or release approval.
 
 ## Output contracts
 
@@ -118,6 +118,26 @@ Every stage uses the versioned pure-JSON envelopes documented in [assisted-contr
 - Every output records source/provider/model/rights/consent/notes.
 
 Validation failures write nothing and return structured `errors` (`path`, `code`, `message`). Approval-like fields are rejected: AI output cannot grant acceptance or release.
+
+### Common failures and fixes
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `$.stage [const] must equal '…'` | The output belongs to a different stage than the one selected. | Select the matching stage or ask for the requested stage. |
+| `$.data… [required] is required` | The AI omitted a required key. | Ask it to return the full envelope; do not hand-edit only `data`. |
+| `[additional] is not allowed` | Extra/unknown keys were added. | Remove keys not in the stage schema. |
+| `[forbidden]` on `approved` / `release_gate` | The AI tried to grant approval. | Remove the field; a human approves in step 9. |
+| `[json]` parse error | Prose or multiple objects were returned. | Return one JSON object only; a single code fence is tolerated. |
+| Shotlist rejected | Missing stable `id` or `prompt`, duplicate IDs, or empty list. | Return at least one shot with a unique `id` and a `prompt`. |
+| Secret rejected | A key/password appeared in the payload. | Remove secrets; they are never stored or echoed. |
+
+### UI flow to explain to users
+
+1. **Step 3:** copy the stage's JSON input contract.
+2. External AI returns one `reeler.assisted.stage-output` object.
+3. **Step 5:** *Validate JSON* is a dry run; *Import stage output* saves it.
+4. Attach returned files/URLs with the artifact form (provenance, not approval).
+5. **Steps 6–10:** review shots, rights, real media, then record human approval; package only after that.
 
 ## Release gate
 

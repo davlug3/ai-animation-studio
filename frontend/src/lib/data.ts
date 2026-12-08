@@ -27,10 +27,10 @@ export const STEPS: StepDefinition[] = [
   {
     id: "step-prompt",
     number: 3,
-    title: "Copy the prompt for this stage",
-    shortTitle: "Prompt",
+    title: "Copy the JSON contract for this stage",
+    shortTitle: "Contract",
     description:
-      "Paste this into ChatGPT, Google Flow, Runway, Veo, or your chosen external app.",
+      "Send this JSON input contract to ChatGPT, Google Flow, Runway, Veo, or your chosen external app.",
   },
   {
     id: "step-chat",
@@ -38,15 +38,15 @@ export const STEPS: StepDefinition[] = [
     title: "Ask questions and request revisions",
     shortTitle: "Chat",
     description:
-      "Use this for clarifications or targeted fixes. Name the shot when a change is shot-specific.",
+      "Use this for clarifications or targeted fixes. Import the actual stage JSON in step 5. Name the shot when a change is shot-specific.",
   },
   {
     id: "step-output",
     number: 5,
-    title: "Save the result you got back",
-    shortTitle: "Add result",
+    title: "Bring the result back",
+    shortTitle: "Import",
     description:
-      "Paste text or JSON, or attach a downloaded file. Record where it came from and what rights apply.",
+      "Validate or import the stage-output JSON, then attach any downloaded file. Record where it came from and what rights apply.",
   },
   {
     id: "step-shots",
@@ -128,7 +128,7 @@ export const APP_OPTIONS: AppOption[] = [
     value: "other",
     label: "Other external AI",
     short: "Record any app",
-    description: "Record the app, model, exact prompt, inputs, rights, and limitations.",
+    description: "Record the app, model, exact contract/prompt, inputs, rights, and limitations.",
   },
 ];
 
@@ -349,8 +349,8 @@ export const APPROVAL_ITEMS: Array<{
 export const NEXT_ACTION_LABELS: Record<string, string> = {
   answer_questions: "Answer the interview",
   advance: "Advance the stage",
-  produce_stage_output: "Produce and save this stage",
-  review_or_accept: "Review the returned output",
+  produce_stage_output: "Copy the stage JSON, then import the result",
+  review_or_accept: "Review and accept the returned output",
   package: "Build the final package",
   complete: "No further stage",
 };

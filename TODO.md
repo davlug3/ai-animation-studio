@@ -1,6 +1,16 @@
 # Session handoff — 2026-12-03
 
-## Latest checkpoint — 2026-12-08 (React assisted web frontend)
+## Latest checkpoint — 2026-12-08 (assisted JSON contracts + grouped UX)
+
+- [x] Standardized every assisted stage on versioned pure-JSON input/output contracts (`studio/assisted_contracts.py`, shipped schemas, `contract_version: 1`, session schema v3). Import is strict; validate is a dry run; approval-like fields are rejected and legacy outputs are marked `contract_status: "legacy"`.
+- [x] Added `POST /api/assisted/stage-output/validate`, `GET /api/assisted/schema`, CLI `assisted schema`, structured `errors` (`path`, `code`, `message`), `contract_coverage` reporting, and `docs/assisted-contracts.md`.
+- [x] Grouped `/assisted` steps 2–10 into three collapsible sections (plan 2–4, bring results back 5–6, package/release 7–10); only one opens at a time and jump/next actions open the target group. Step 1 stays visible.
+- [x] Guidance pass: contract terminology across panels, a visible Validate/Import/artifact flow, output `status` meanings, contract error-to-fix hints, outputs legend, group notes, and explicit “valid import ≠ approved ≠ release-ready” wording.
+- [x] Verification: `tsc --noEmit`; Vite build; **236 tests passed**; headless Chromium 16/16 group/guidance checks plus 11/11 validate/import checks; 1440px and 390px with no horizontal overflow or console errors. No human visual approval claimed.
+- [x] Contracts change committed and pushed as `1d152f9` to `origin/main`.
+- [ ] Step-group + guidance changes remain uncommitted in the working tree; commit/push requires explicit authorization.
+
+## Prior checkpoint — 2026-12-08 (React assisted web frontend)
 
 - [x] Added a React 19 + TypeScript + Vite frontend for the guided `/assisted` workflow under `frontend/`; source, shared types, API wrappers, panels, and responsive styles are tracked.
 - [x] Build now emits `review/assisted.html`, `review/assisted.js`, and `review/assisted.css`; `studio/editor_server.py` serves them from `/tools/assisted.*`, and `/assisted` remains the canonical page.

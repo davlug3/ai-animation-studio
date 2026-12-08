@@ -118,7 +118,7 @@ export function OutputsPanel({
         id="step-outputs"
         step={10}
         title="Review saved outputs"
-        description="Everything returned by the external app appears here with source, rights, provenance, and approval status."
+        description="Everything returned by the external app appears here with contract status, source, rights, provenance, and human approval. Contract-valid is not the same as approved."
         aside={
           <Badge tone={outputs.length ? "info" : "neutral"} icon={Inbox}>
             {outputs.length} outputs
@@ -148,6 +148,12 @@ export function OutputsPanel({
         </div>
       </div>
 
+      <p className="muted-copy outputs-legend">
+        <strong>Contract valid</strong> = imported against the stage schema.{" "}
+        <strong>Legacy</strong> = saved before contracts. <strong>Artifact</strong> = a file or
+        URL with no stage JSON. None of these are approvals.
+      </p>
+
       {loading && !outputs.length ? (
         <Card>
           <div className="section-loading">
@@ -174,9 +180,16 @@ export function OutputsPanel({
                       </p>
                     </div>
                   </div>
-                  <Badge tone={accepted ? "success" : "warning"} icon={accepted ? CheckCircle2 : undefined}>
-                    {accepted ? "Accepted" : "Pending acceptance"}
-                  </Badge>
+                  <div className="output-card__badges">
+                    {output.contract_status === "valid" ? (
+                      <Badge tone="info">Contract valid</Badge>
+                    ) : output.contract_status === "legacy" ? (
+                      <Badge tone="neutral">Legacy</Badge>
+                    ) : null}
+                    <Badge tone={accepted ? "success" : "warning"} icon={accepted ? CheckCircle2 : undefined}>
+                      {accepted ? "Accepted" : "Pending acceptance"}
+                    </Badge>
+                  </div>
                 </div>
 
                 <OutputMedia output={output} />

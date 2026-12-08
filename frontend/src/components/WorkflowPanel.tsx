@@ -63,7 +63,7 @@ export function WorkflowPanel({
         id="step-workflow"
         step={2}
         title="Follow the guided workflow"
-        description="The app tells you what is missing next. Complete the interview, then work stage by stage."
+        description="The app tells you what is missing next. Complete the interview, then work stage by stage. Each stage uses a JSON input contract and expects a validated JSON output envelope."
         aside={
           <Badge tone="info" icon={PanelRight}>
             {progress}% of stages
@@ -85,7 +85,7 @@ export function WorkflowPanel({
             </span>
             <span>
               <strong>Manual / handoff</strong>
-              <span>Copy prompts into another app. Recommended for step-by-step control.</span>
+              <span>Copy a JSON input contract into another app. Recommended for step-by-step control.</span>
             </span>
             {mode === "handoff" ? <Check size={16} aria-hidden="true" /> : null}
           </button>
@@ -101,7 +101,7 @@ export function WorkflowPanel({
             </span>
             <span>
               <strong>ChatGPT in-chat</strong>
-              <span>Use when the assistant can run shell steps directly.</span>
+              <span>Use when the assistant can work in chat, but still return the same JSON output envelope.</span>
             </span>
             {mode === "in_chat" ? <Check size={16} aria-hidden="true" /> : null}
           </button>
@@ -137,7 +137,7 @@ export function WorkflowPanel({
           <div>
             <h3>Production stages</h3>
             <p className="muted-copy">
-              Click a stage to open its prompt. The current stage drives the next action.
+              Click a stage to open its JSON contract. The current stage drives the next action.
             </p>
           </div>
           <Badge tone="neutral" icon={Circle}>

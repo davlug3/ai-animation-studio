@@ -68,7 +68,7 @@ export function ShotsPanel({
         id="step-shots"
         step={6}
         title="Review the shotlist"
-        description="Keep stable shot IDs, copy per-shot prompts, and revise only the shots that need work. Accepted shots should not be silently changed."
+        description="Keep stable shot IDs, copy per-shot prompts, and revise only the shots that need work. Import the shotlist as validated stage JSON in step 5 before generating shots. Accepted shots should not be silently changed."
         aside={
           <Badge tone={approvedCount ? "success" : "neutral"} icon={ClipboardList}>
             {approvedCount} of {Math.max(0, shots.length)} shots accepted
@@ -194,7 +194,7 @@ export function ShotsPanel({
                   <div className="shot-card__actions">
                     <CopyButton
                       text={shot.prompt || ""}
-                      label="Copy prompt"
+                      label="Copy shot prompt"
                       copiedLabel="Copied"
                       size="sm"
                       onCopied={onCopied}

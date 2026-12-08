@@ -106,7 +106,7 @@ export function NextAction({
 
       {next.prompt ? (
         <p className="next-action__meta">
-          A copy-ready prompt is available in step 3.
+          A JSON input contract is available in step 3. The external AI should return the matching output envelope for import in step 5.
         </p>
       ) : null}
 

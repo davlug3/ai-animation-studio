@@ -165,6 +165,7 @@ export default function App() {
   const [dataNonce, setDataNonce] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshingNext, setRefreshingNext] = useState(false);
+  const [openGroup, setOpenGroup] = useState<"plan" | "capture" | "release" | null>("plan");
   const syncStageRef = useRef(true);
 
   const [nextStep, setNextStep] = useState<NextStep | null>(null);
@@ -501,8 +502,8 @@ export default function App() {
     setMode(value);
     announce(
       value === "in_chat"
-        ? "In-chat mode selected. Use this when the assistant can execute shell steps."
-        : "Manual handoff selected. Copy prompts into the external app.",
+        ? "In-chat mode selected. The assistant still returns the same JSON output envelope."
+        : "Manual handoff selected. Copy the stage JSON input contract into the external app.",
       "info",
     );
   }
@@ -581,7 +582,7 @@ export default function App() {
     try {
       await answerQuestion(selectedId, question.id, value);
       setQuestionErrors((current) => ({ ...current, [question.id]: undefined }));
-      announce("Answer saved. Later prompts will reuse it.", "success");
+      announce("Answer saved. Later contracts will reuse it.", "success");
       setDataNonce((value) => value + 1);
     } catch (error) {
       announce(`Could not save the answer: ${errorText(error)}`, "error");
@@ -965,7 +966,7 @@ export default function App() {
         setStage(next.stage);
         syncOutputStage(next.stage, "");
       }
-      announce("Copy the stage prompt, then return the result in step 5.", "info");
+      announce("Copy the stage JSON contract, then import the returned output in step 5.", "info");
       scrollToStep("step-prompt");
       return;
     }
@@ -1002,7 +1003,7 @@ export default function App() {
     setStage("revision");
     syncOutputStage("revision", shotId);
     setChatDraft(
-      `Revise ${shotId} only. Keep accepted shots and stable shot ids unchanged. Explain exactly what to change, then provide a fresh prompt and preserve the baseline.`,
+      `Revise ${shotId} only. Keep accepted shots and stable shot ids unchanged. Explain exactly what to change, then return a fresh reeler.assisted.stage-output envelope and preserve the baseline.`,
     );
     scrollToStep("step-chat");
     window.setTimeout(() => messageRef.current?.focus(), 250);
@@ -1012,7 +1013,7 @@ export default function App() {
     setStage("shotlist");
     syncOutputStage("shotlist", "");
     setChatDraft(
-      "Invent a complete original shotlist with stable shot ids, shot numbers, duration, camera, framing, motion, location, subjects, action, audio, negative constraints, and per-shot production prompts. Return only valid JSON matching the supplied schema.",
+      "Invent a complete original shotlist with stable shot ids, shot numbers, duration, camera, framing, motion, location, subjects, action, audio, negative constraints, and per-shot production prompts. Return exactly one reeler.assisted.stage-output envelope with stage=shotlist and data.shots matching the supplied schema. No prose outside the JSON.",
     );
     announce("Shotlist request ready in step 4.", "info");
     scrollToStep("step-chat");
@@ -1095,7 +1096,7 @@ export default function App() {
             <h1>Make a finished piece with the AI tools you already use.</h1>
             <p className="hero__lede">
               A guided bridge between your brief and ChatGPT, Flow, Runway, or Veo.
-              Keep every prompt, returned output, right, revision, and human approval in one local session.
+              Keep every JSON contract, returned output, right, revision, and human approval in one local session.
             </p>
             <div className="hero__actions">
               <Button
@@ -1164,159 +1165,222 @@ export default function App() {
               </Card>
             ) : doc ? (
               <>
-                <WorkflowPanel
-                  stages={stages}
-                  currentStage={doc.session.current_stage}
-                  activeStage={stage}
-                  mode={mode}
-                  onModeChange={handleModeChange}
-                  onStageSelect={(id) => handleStageSelect(id)}
-                  onAdvance={() => void handleAdvance()}
-                  advancing={advancing}
-                  onRefresh={() => void handleRefreshAll("Workflow refreshed.")}
-                  refreshing={refreshing}
+                <details
+                  className="step-group"
+                  open={openGroup === "plan"}
+                  onToggle={(event) => {
+                    const isOpen = (event.currentTarget as HTMLDetailsElement).open;
+                    setOpenGroup((current) => (isOpen ? "plan" : current === "plan" ? null : current));
+                  }}
                 >
-                  <NextAction
-                    next={nextStep}
-                    stageTitle={currentStageTitle}
-                    nextStageTitle={nextStageTitle}
-                    onAction={handleNextAction}
-                    onRefresh={() => void handleRefreshNext()}
-                    refreshing={refreshingNext}
-                    actionBusy={advancing}
-                  />
+                  <summary className="step-group__summary">
+                    <span className="step-group__eyebrow">Steps 2–4</span>
+                    <span className="step-group__title">Plan the stage</span>
+                    <span className="step-group__meta">Workflow, JSON contract, chat guide</span>
+                  </summary>
+                  <div className="step-group__body">
+                    <p className="step-group__note">
+                      Start with the next action, copy that stage’s JSON contract,
+                      and use the chat only for clarifications or revisions.
+                    </p>
+                    <WorkflowPanel
+                      stages={stages}
+                      currentStage={doc.session.current_stage}
+                      activeStage={stage}
+                      mode={mode}
+                      onModeChange={handleModeChange}
+                      onStageSelect={(id) => handleStageSelect(id)}
+                      onAdvance={() => void handleAdvance()}
+                      advancing={advancing}
+                      onRefresh={() => void handleRefreshAll("Workflow refreshed.")}
+                      refreshing={refreshing}
+                    >
+                      <NextAction
+                        next={nextStep}
+                        stageTitle={currentStageTitle}
+                        nextStageTitle={nextStageTitle}
+                        onAction={handleNextAction}
+                        onRefresh={() => void handleRefreshNext()}
+                        refreshing={refreshingNext}
+                        actionBusy={advancing}
+                      />
 
-                  <QuestionsPanel
-                    stageTitle={stageTitle}
-                    result={questions}
-                    loading={questionsLoading}
-                    error={questionsError}
-                    drafts={questionDrafts}
-                    errors={questionErrors}
-                    savingId={savingQuestionId}
-                    onDraftChange={handleQuestionDraft}
-                    onSave={(question, value) => void handleSaveAnswer(question, value)}
-                  />
-                </WorkflowPanel>
+                      <QuestionsPanel
+                        stageTitle={stageTitle}
+                        result={questions}
+                        loading={questionsLoading}
+                        error={questionsError}
+                        drafts={questionDrafts}
+                        errors={questionErrors}
+                        savingId={savingQuestionId}
+                        onDraftChange={handleQuestionDraft}
+                        onSave={(question, value) => void handleSaveAnswer(question, value)}
+                      />
+                    </WorkflowPanel>
 
-                <PromptPanel
-                  stages={stages}
-                  stage={stage}
-                  shots={shots}
-                  shot={shot}
-                  app={app}
-                  prompt={promptPack}
-                  loading={promptLoading}
-                  error={promptError}
-                  onStageChange={(id) => {
-                    setStage(id);
-                    setShot("");
-                    syncOutputStage(id, "");
+                    <PromptPanel
+                      stages={stages}
+                      stage={stage}
+                      shots={shots}
+                      shot={shot}
+                      app={app}
+                      prompt={promptPack}
+                      loading={promptLoading}
+                      error={promptError}
+                      onStageChange={(id) => {
+                        setStage(id);
+                        setShot("");
+                        syncOutputStage(id, "");
+                      }}
+                      onShotChange={handleShotChange}
+                      onAppChange={handleAppChange}
+                      onRefresh={() => setPromptNonce((value) => value + 1)}
+                      onCopied={() => announce("Prompt copied to the clipboard.", "success")}
+                      onCopyFailed={() =>
+                        announce("Copy failed. Select the contract text and copy it manually.", "error")
+                      }
+                    />
+
+                    <ChatPanel
+                      messages={doc.session.conversation}
+                      stageTitle={stageTitle}
+                      shot={shot}
+                      mode={mode}
+                      draft={chatDraft}
+                      onDraftChange={setChatDraft}
+                      onSend={handleChat}
+                      onRevise={() => void handleRevise()}
+                      sending={sending}
+                      revising={revising}
+                      messageRef={messageRef}
+                    />
+                  </div>
+                </details>
+
+                <details
+                  className="step-group"
+                  open={openGroup === "capture"}
+                  onToggle={(event) => {
+                    const isOpen = (event.currentTarget as HTMLDetailsElement).open;
+                    setOpenGroup((current) => (isOpen ? "capture" : current === "capture" ? null : current));
                   }}
-                  onShotChange={handleShotChange}
-                  onAppChange={handleAppChange}
-                  onRefresh={() => setPromptNonce((value) => value + 1)}
-                  onCopied={() => announce("Prompt copied to the clipboard.", "success")}
-                  onCopyFailed={() =>
-                    announce("Copy failed. Select the prompt text and copy it manually.", "error")
-                  }
-                />
+                >
+                  <summary className="step-group__summary">
+                    <span className="step-group__eyebrow">Steps 5–6</span>
+                    <span className="step-group__title">Bring results back</span>
+                    <span className="step-group__meta">Import JSON, attach artifacts, review shots</span>
+                  </summary>
+                  <div className="step-group__body">
+                    <p className="step-group__note">
+                      Validate the stage JSON first, then attach any downloaded
+                      files or URLs separately. Nothing here is approved yet.
+                    </p>
+                    <OutputFormPanel
+                      stages={stages}
+                      form={outputForm}
+                      onChange={(patch) => {
+                        setOutputForm((current) => ({ ...current, ...patch }));
+                        setOutputError(null);
+                        setContractErrorItems([]);
+                        setStageValidation(null);
+                      }}
+                      onSubmit={handleSaveOutput}
+                      onStageImport={() => void handleStageImport()}
+                      onValidate={() => void handleValidateStageImport()}
+                      saving={outputSaving}
+                      importing={stageImporting}
+                      validating={stageValidating}
+                      error={outputError}
+                      contractErrors={contractErrorItems}
+                      validation={stageValidation}
+                    />
 
-                <ChatPanel
-                  messages={doc.session.conversation}
-                  stageTitle={stageTitle}
-                  shot={shot}
-                  mode={mode}
-                  draft={chatDraft}
-                  onDraftChange={setChatDraft}
-                  onSend={handleChat}
-                  onRevise={() => void handleRevise()}
-                  sending={sending}
-                  revising={revising}
-                  messageRef={messageRef}
-                />
+                    <ShotsPanel
+                      shots={shots}
+                      loading={shotsLoading}
+                      appName={appLabel}
+                      shotApprovals={doc.session.shot_approvals || {}}
+                      onOpenPrompt={handleOpenShotPrompt}
+                      onReviseShot={handleReviseShot}
+                      onRequestShotlist={handleRequestShotlist}
+                      onCopied={() => announce("Shot prompt copied.", "success")}
+                      onCopyFailed={() =>
+                        announce("Copy failed. Select the prompt text and copy it manually.", "error")
+                      }
+                    />
+                  </div>
+                </details>
 
-                <OutputFormPanel
-                  stages={stages}
-                  form={outputForm}
-                  onChange={(patch) => {
-                    setOutputForm((current) => ({ ...current, ...patch }));
-                    setOutputError(null);
-                    setContractErrorItems([]);
-                    setStageValidation(null);
+                <details
+                  className="step-group"
+                  open={openGroup === "release"}
+                  onToggle={(event) => {
+                    const isOpen = (event.currentTarget as HTMLDetailsElement).open;
+                    setOpenGroup((current) => (isOpen ? "release" : current === "release" ? null : current));
                   }}
-                  onSubmit={handleSaveOutput}
-                  onStageImport={() => void handleStageImport()}
-                  onValidate={() => void handleValidateStageImport()}
-                  saving={outputSaving}
-                  importing={stageImporting}
-                  validating={stageValidating}
-                  error={outputError}
-                  contractErrors={contractErrorItems}
-                  validation={stageValidation}
-                />
+                >
+                  <summary className="step-group__summary">
+                    <span className="step-group__eyebrow">Steps 7–10</span>
+                    <span className="step-group__title">Package and release</span>
+                    <span className="step-group__meta">
+                      Package, rights, approvals, saved outputs
+                      {blockerCount ? ` · ${blockerCount} blocker${blockerCount === 1 ? "" : "s"}` : ""}
+                    </span>
+                  </summary>
+                  <div className="step-group__body">
+                    <p className="step-group__note">
+                      Review the real output and rights first, then record human
+                      approval before packaging or release.
+                    </p>
+                    <PackagePanel
+                      reviewUrl={doc.review_url}
+                      onAssemble={() => void handleAssemble()}
+                      onPackage={() => void handlePackage()}
+                      assembling={assembling}
+                      packaging={packaging}
+                      requireRelease={requireRelease}
+                      onRequireRelease={setRequireRelease}
+                      packageResult={packageResult}
+                      error={packageError}
+                    />
 
-                <ShotsPanel
-                  shots={shots}
-                  loading={shotsLoading}
-                  appName={appLabel}
-                  shotApprovals={doc.session.shot_approvals || {}}
-                  onOpenPrompt={handleOpenShotPrompt}
-                  onReviseShot={handleReviseShot}
-                  onRequestShotlist={handleRequestShotlist}
-                  onCopied={() => announce("Shot prompt copied.", "success")}
-                  onCopyFailed={() =>
-                    announce("Copy failed. Select the prompt text and copy it manually.", "error")
-                  }
-                />
+                    <RightsPanel
+                      key={doc.id}
+                      rights={doc.session.rights || {}}
+                      saving={rightsSaving}
+                      onSave={(payload) => void handleSaveRights(payload)}
+                    />
 
-                <PackagePanel
-                  reviewUrl={doc.review_url}
-                  onAssemble={() => void handleAssemble()}
-                  onPackage={() => void handlePackage()}
-                  assembling={assembling}
-                  packaging={packaging}
-                  requireRelease={requireRelease}
-                  onRequireRelease={setRequireRelease}
-                  packageResult={packageResult}
-                  error={packageError}
-                />
+                    <ApprovalsPanel
+                      key={doc.id}
+                      approvals={doc.session.approvals || {}}
+                      evaluation={doc.evaluation}
+                      reviewer={reviewer}
+                      note={approvalNote}
+                      onReviewerChange={setReviewer}
+                      onNoteChange={setApprovalNote}
+                      onSave={(values) => void handleSaveApprovals(values)}
+                      saving={approvalsSaving}
+                      onRefresh={() => void handleRefreshAll("Release checks refreshed.")}
+                      refreshing={refreshing}
+                    />
 
-                <RightsPanel
-                  key={doc.id}
-                  rights={doc.session.rights || {}}
-                  saving={rightsSaving}
-                  onSave={(payload) => void handleSaveRights(payload)}
-                />
-
-                <ApprovalsPanel
-                  key={doc.id}
-                  approvals={doc.session.approvals || {}}
-                  evaluation={doc.evaluation}
-                  reviewer={reviewer}
-                  note={approvalNote}
-                  onReviewerChange={setReviewer}
-                  onNoteChange={setApprovalNote}
-                  onSave={(values) => void handleSaveApprovals(values)}
-                  saving={approvalsSaving}
-                  onRefresh={() => void handleRefreshAll("Release checks refreshed.")}
-                  refreshing={refreshing}
-                />
-
-                <OutputsPanel
-                  outputs={doc.session.outputs as Output[]}
-                  stages={stages}
-                  loading={docLoading}
-                  reviewer={reviewer}
-                  busyId={outputBusyId}
-                  onApprove={(outputId, reject) => void handleApproveOutput(outputId, reject)}
-                  onRefresh={() => void handleRefreshAll("Outputs refreshed.")}
-                  refreshing={refreshing}
-                  onCopied={() => announce("Output text copied.", "success")}
-                  onCopyFailed={() =>
-                    announce("Copy failed. Select the output text and copy it manually.", "error")
-                  }
-                />
+                    <OutputsPanel
+                      outputs={doc.session.outputs as Output[]}
+                      stages={stages}
+                      loading={docLoading}
+                      reviewer={reviewer}
+                      busyId={outputBusyId}
+                      onApprove={(outputId, reject) => void handleApproveOutput(outputId, reject)}
+                      onRefresh={() => void handleRefreshAll("Outputs refreshed.")}
+                      refreshing={refreshing}
+                      onCopied={() => announce("Output text copied.", "success")}
+                      onCopyFailed={() =>
+                        announce("Copy failed. Select the output text and copy it manually.", "error")
+                      }
+                    />
+                  </div>
+                </details>
               </>
             ) : (
               <Card className="waiting-card">
@@ -1354,7 +1418,7 @@ export default function App() {
                     </p>
                   ) : (
                     <p>
-                      The ten numbered steps, prompt handoff, output intake, rights record, approvals, and package tools appear after a session is open.
+                      The ten numbered steps, JSON contract handoff, output intake, rights record, approvals, and package tools appear after a session is open.
                     </p>
                   )}
                 </EmptyState>

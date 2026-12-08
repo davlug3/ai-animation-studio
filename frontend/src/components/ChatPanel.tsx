@@ -25,7 +25,7 @@ const QUICK_MESSAGES = [
     label: "Shotlist JSON",
     icon: ClipboardList,
     message:
-      "Invent a complete original shotlist with stable shot ids, pacing, camera, references, per-shot prompts, audio, rights, and negative constraints. Return only valid JSON matching the supplied schema.",
+      "Invent a complete original shotlist with stable shot ids, pacing, camera, references, per-shot prompts, audio, rights, and negative constraints. Return exactly one reeler.assisted.stage-output envelope with stage=shotlist and data.shots matching the supplied schema. No prose outside the JSON.",
   },
   {
     id: "fact-check",
@@ -81,7 +81,7 @@ export function ChatPanel({
         id="step-chat"
         step={4}
         title="Ask questions and request revisions"
-        description="Use this for clarifications or targeted fixes. Name the shot when a change is shot-specific; accepted shots should stay unchanged."
+        description="Use this for clarifications or targeted fixes. Chat replies are guidance; import the actual stage output JSON in step 5. Name the shot when a change is shot-specific; accepted shots should stay unchanged."
         aside={
           <Badge tone={mode === "in_chat" ? "accent" : "neutral"} icon={MessageSquare}>
             {mode === "in_chat" ? "In-chat mode" : "Handoff mode"}
@@ -172,7 +172,9 @@ export function ChatPanel({
               }}
             />
             <p className="field__hint">
-              Press Ctrl/⌘ + Enter to send. Revisions snapshot the session before changing approvals.
+              Press Ctrl/⌘ + Enter to send. Revisions snapshot the session before
+              changing approvals. A chat reply does not enter the session until
+              you validate and import its stage JSON in step 5.
             </p>
           </div>
           <div className="chat-form__actions">

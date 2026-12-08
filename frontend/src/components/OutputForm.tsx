@@ -22,9 +22,50 @@ import {
   Badge,
   Button,
   Card,
+  Details,
   Field,
   SectionHeader,
 } from "./ui";
+
+function contractHint(item: ContractErrorItem): string {
+  if (item.code === "forbidden") {
+    return "Remove approval/release fields; humans record approvals in step 9.";
+  }
+  if (item.code === "json") {
+    return "Return one JSON object only. A single wrapping Markdown fence is tolerated, prose is not.";
+  }
+  if (item.code === "const" && item.path === "$.stage") {
+    return "This JSON belongs to a different stage. Pick the matching stage above or ask the AI for the requested stage.";
+  }
+  if (item.code === "required") {
+    return "The AI response is missing this key. Ask it to return the full output envelope.";
+  }
+  if (item.code === "additional") {
+    return "Remove unknown keys; only fields in the output schema are accepted.";
+  }
+  if (item.code === "minItems") {
+    return "Add at least one item here.";
+  }
+  if (item.code === "type") {
+    return "Use the type shown in the output schema for this field.";
+  }
+  if (item.code === "enum") {
+    return "Use one of the allowed values listed in the output schema.";
+  }
+  if (item.code === "oneOf" || item.code === "anyOf") {
+    return "This value does not match the shape the stage schema expects.";
+  }
+  if (item.code === "minLength") {
+    return "Add more detail to this field.";
+  }
+  if (item.code === "maxLength") {
+    return "Shorten this field to fit the schema limit.";
+  }
+  if (item.code === "minimum" || item.code === "maximum") {
+    return "Use a value inside the allowed range.";
+  }
+  return "";
+}
 
 export function OutputFormPanel({
   stages,
@@ -63,7 +104,7 @@ export function OutputFormPanel({
         id="step-output"
         step={5}
         title="Bring the result back"
-        description="Import the external AI's standard JSON envelope, or attach a returned file. Every output records its source and what still needs checking."
+        description="Validate or import the external AI's stage-output JSON envelope, then attach any returned files or URLs separately. A valid import is not an approval."
         aside={
           <Badge tone="warning" icon={Inbox}>
             Approval separate
@@ -71,13 +112,32 @@ export function OutputFormPanel({
         }
       />
 
+      <Details summary="How the JSON handoff works">
+        <ol className="contract-steps">
+          <li>Copy the stage’s JSON input contract in step 3.</li>
+          <li>Ask the external AI to return one <code>reeler.assisted.stage-output</code> object.</li>
+          <li>Paste it below and select <strong>Validate JSON</strong> to check it without saving.</li>
+          <li>Select <strong>Import stage output</strong> to validate and save it.</li>
+          <li>Attach returned files/URLs with the second form.</li>
+          <li>Record human approval in step 9 — importing never approves or publishes.</li>
+        </ol>
+      </Details>
+
+      <p className="muted-copy contract-status-legend">
+        Output <code>status</code> values: <code>complete</code> (ready for review),{" "}
+        <code>partial</code> (usable with gaps), <code>needs_clarification</code>{" "}
+        (answer the questions), <code>blocked</code> (cannot proceed without a
+        decision).
+      </p>
+
       <div className="output-form">
         <Card>
           <h3>Import stage JSON</h3>
           <p className="muted-copy">
             Paste the <code>reeler.assisted.stage-output</code> envelope the
-            external AI returned. It is validated against the stage schema
-            before anything is saved.
+            external AI returned. <strong>Validate</strong> is a dry run: it
+            checks the JSON without writing anything. <strong>Import</strong>{" "}
+            validates and saves it to the session.
           </p>
 
           <form
@@ -166,6 +226,11 @@ export function OutputFormPanel({
                   : ""}
                 . {validation.summary}
               </p>
+              <p className="muted-copy">
+                Validation is a dry run — nothing has been saved or approved.
+                Use <strong>Import stage output</strong> to store it, then review
+                it in steps 6–10.
+              </p>
             </div>
           ) : null}
 
@@ -176,6 +241,9 @@ export function OutputFormPanel({
                 {contractErrors.map((item, index) => (
                   <li key={`${item.path}-${index}`}>
                     <code>{item.path}</code> [{item.code}] {item.message}
+                    {contractHint(item) ? (
+                      <span className="contract-hint"> — {contractHint(item)}</span>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -192,8 +260,10 @@ export function OutputFormPanel({
         <Card>
           <h3>Attach a returned artifact</h3>
           <p className="muted-copy">
-            Local files are copied into the session and checksummed. URLs are
-            recorded as unverified. This is provenance, not approval.
+            Use this for generated video, image, or audio files, or for a
+            provider URL. Local files are copied into the session and
+            checksummed; URLs are recorded as unverified. This records
+            provenance and does not satisfy a stage JSON contract.
           </p>
 
           <form onSubmit={onSubmit} noValidate>

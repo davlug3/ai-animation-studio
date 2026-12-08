@@ -144,6 +144,17 @@ POST /api/assisted/stage-output/validate  # validate only, never writes
 GET  /api/assisted/schema?stage=shotlist&kind=input|output|data
 ```
 
+## UI behavior
+
+The `/assisted` page groups steps 2–10 into three collapsible sections: plan (2–4), bring results back (5–6), and package/release (7–10). Only one section opens at a time; jump links and next actions open the matching section.
+
+In step 5:
+
+- **Validate JSON** is a dry run. It never writes.
+- **Import stage output** validates and saves to the session.
+- Contract errors show the JSON path, error code, message, and a short fix hint. Imported output is never an approval; approve outputs and record the release gate in steps 9–10.
+- Attached files and URLs record provenance only and do not satisfy a stage JSON contract.
+
 ## Compatibility
 
 Sessions written before contract v1 remain readable. Their outputs are marked `contract_status: "legacy"`, and `evaluate()` reports `contract_coverage` without adding release blockers.

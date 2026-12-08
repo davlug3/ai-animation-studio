@@ -130,7 +130,7 @@ export function PromptPanel({
               onClick={onRefresh}
               loading={loading}
             >
-              Refresh prompt
+              Refresh contract
             </Button>
             <CopyButton
               text={prompt?.prompt || ""}
@@ -146,7 +146,7 @@ export function PromptPanel({
         {error ? (
           <EmptyState
             icon={Info}
-            title="Prompt unavailable"
+            title="Contract unavailable"
             action={
               <Button variant="secondary" icon={RefreshCw} onClick={onRefresh}>
                 Try again
@@ -157,7 +157,7 @@ export function PromptPanel({
           </EmptyState>
         ) : loading && !prompt ? (
           <div className="prompt-loading">
-            <Spinner label={`Building the ${stageTitle} prompt`} />
+            <Spinner label={`Building the ${stageTitle} contract`} />
           </div>
         ) : prompt ? (
           <>
@@ -211,8 +211,16 @@ export function PromptPanel({
               <pre>{prompt.prompt}</pre>
             </div>
 
-            <Details summary="Show the required output schema">
-              <p className="muted-copy">{prompt.output_contract || "See the prompt."}</p>
+            <Details summary="What the external AI must return">
+              <p className="muted-copy">
+                Return exactly one <code>reeler.assisted.stage-output</code> JSON object.
+                Required keys: <code>contract</code>, <code>contract_version</code>,{" "}
+                <code>stage</code>, <code>status</code>, <code>summary</code>,{" "}
+                <code>data</code>. Use <code>status</code> = <code>complete</code>,{" "}
+                <code>partial</code>, <code>needs_clarification</code>, or{" "}
+                <code>blocked</code>. Do not include approval or release fields.
+              </p>
+              <p className="muted-copy">{prompt.output_contract || "See the contract."}</p>
               {prompt.response_schema ? (
                 <pre className="code-block">
                   {JSON.stringify(prompt.response_schema, null, 2)}
@@ -232,11 +240,11 @@ export function PromptPanel({
             title="Select a session and stage"
             action={
               <Button variant="secondary" icon={RefreshCw} onClick={onRefresh}>
-                Refresh prompt
+                Refresh contract
               </Button>
             }
           >
-            <p>A complete prompt will appear here after a session is open.</p>
+            <p>A complete JSON input contract will appear here after a session is open.</p>
           </EmptyState>
         )}
       </Card>

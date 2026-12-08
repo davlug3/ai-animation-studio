@@ -71,9 +71,9 @@ export function QuestionsPanel({
       <EmptyState
         icon={ListChecks}
         title="This stage has no extra interview questions"
-        action={<span className="muted-copy">You can continue with the prompt for this stage.</span>}
+        action={<span className="muted-copy">You can continue with the JSON contract for this stage.</span>}
       >
-        <p>Answering earlier stages is still useful because later prompts reuse that context.</p>
+        <p>Answering earlier stages is still useful because later contracts reuse that context.</p>
       </EmptyState>
     );
   }
@@ -88,7 +88,7 @@ export function QuestionsPanel({
         <div>
           <h3>Interview for {stageTitle}</h3>
           <p className="muted-copy">
-            Answers are saved into the production brief and reused by later prompts.
+            Answers are saved into the production brief and reused by later contracts.
           </p>
         </div>
         <Badge
@@ -210,7 +210,7 @@ export function QuestionsPanel({
                 <p className="field__hint" id={hintId}>
                   {question.required
                     ? "Required before this stage can advance."
-                    : "Optional. Add it if it helps later prompts."}
+                    : "Optional. Add it if it helps later contracts."}
                 </p>
               )}
 

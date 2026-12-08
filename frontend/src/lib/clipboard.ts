@@ -30,6 +30,8 @@ export function prefersReducedMotion(): boolean {
 export function scrollToStep(id: string): void {
   const node = document.getElementById(id);
   if (!node) return;
+  const group = node.closest("details.step-group");
+  if (group instanceof HTMLDetailsElement) group.open = true;
   node.scrollIntoView({
     behavior: prefersReducedMotion() ? "auto" : "smooth",
     block: "start",

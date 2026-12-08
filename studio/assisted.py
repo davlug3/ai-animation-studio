@@ -491,7 +491,7 @@ def next_step(session_path: Path) -> dict:
             "prompt": pack["prompt"],
             "output_contract": pack["output_contract"],
             "schema": pack.get("response_schema"),
-            "message": "Produce or generate this stage, then return its output with provenance.",
+            "message": "Copy this stage's JSON input contract, then import one reeler.assisted.stage-output envelope in step 5. Attach files or URLs separately.",
         }
     accepted = [output for output in outputs if output.get("approved")]
     if not accepted:
@@ -499,7 +499,7 @@ def next_step(session_path: Path) -> dict:
             "action": "review_or_accept",
             "stage": stage_id,
             "outputs": [{"id": o.get("id"), "shot": o.get("shot"), "kind": o.get("kind"), "stage": o.get("stage")} for o in outputs],
-            "message": "This stage has output but no accepted item yet. Accept the verified output or request a targeted revision.",
+            "message": "This stage has output but no accepted item yet. A valid import is not an approval: accept the verified output or request a targeted revision.",
         }
     next_stage = _next_guided_stage(session, stage_id)
     return {"action": "advance", "stage": stage_id, "next_stage": next_stage, "message": "Stage accepted. Move to the next production stage."}
@@ -677,7 +677,7 @@ def prompt_pack(session: dict, stage_id: str, shot_id: str = "", app: str | None
 def shot_prompts(session: dict, app: str | None = None) -> list:
     app=app or session.get("app","google-flow");shots=_shots(session);output=[]
     if not shots:
-        return [{"status":"needs_shotlist","message":"No shotlist yet. First run shotlist; agent can invent shots once concept/duration/style are known.","prompt":prompt_pack(session,"shotlist",app=app)["prompt"]}]
+        return [{"status":"needs_shotlist","message":"No shotlist yet. Produce a shotlist JSON contract, then import its validated stage-output envelope in step 5. The agent can invent shots once concept, duration, and style are known.","prompt":prompt_pack(session,"shotlist",app=app)["prompt"]}]
     for index,shot in enumerate(shots,1):
         shot_id=str(shot.get("id") or shot.get("shot_id") or f"shot-{index:02d}")
         pack=prompt_pack(session,"production",shot_id,app=app)
@@ -710,7 +710,7 @@ def handle_message(session_path: Path, message: str, provider=None, stage: str |
             "prompt_pack": pack,
             "output_schema": {
                 "message": "string",
-                "prompt": "optional copy-ready prompt",
+                "prompt": "optional JSON input contract string",
                 "next_stage": "optional stage id",
                 "stage_output": "optional reeler.assisted.stage-output envelope to record as this stage output",
                 "revision_requests": "optional list",

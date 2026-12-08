@@ -83,7 +83,8 @@ export function ApprovalsPanel({
             <p className="muted-copy">
               {ready
                 ? "The gate passes on recorded outputs and human approvals. It does not independently verify the media."
-                : "Resolve the blockers below, then record the checks you actually completed."}
+                : "Resolve the blockers below, then record the checks you actually completed."}{" "}
+              A contract-valid import is recorded evidence, not an approval.
             </p>
           </div>
           <Badge tone={ready ? "success" : "danger"} icon={ready ? CheckCircle2 : LockKeyhole}>
