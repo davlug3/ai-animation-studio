@@ -640,3 +640,5 @@ Start the existing editor server after building the React frontend, then open ht
 Wave 2 workspace extensions add position-proxy scene interaction, server-defined render fields, shot reorder/duration editing, pinned media comparisons, recorded visual decisions and linked assisted/hybrid projects. These are not a live Blender mesh viewport, full nonlinear editor or hybrid executor. Existing assisted and native tools remain available; CI pending.
 
 Workspace review now displays recorded visual decisions. Render settings are validated against server-defined field constraints and the native engine. Browser acceptance rerun remains pending.
+
+Scene controls include location, rotation and scale; use the linked legacy evaluated mesh viewer for supported existing geometry builds. Full workspace mesh integration remains pending.

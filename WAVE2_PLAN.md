@@ -27,3 +27,6 @@ First implementations added in all five workstreams: projected scene proxies wit
 
 ## Verification correction
 Native and frontend passed at 04e4dc5; browser failed exact Source selector. Corrected accessible labels and expanded tests; added review history and server field validation. Rerun required. Full evaluated geometry and nonlinear/hybrid editing remain open.
+
+## Acceptance follow-up
+Regression passed at 3f8bc93. Browser failed ambiguous Project ID locator; correction and transform controls added, legacy mesh/module tools linked, standalone camera retime helper added. Rerun required. Native evaluated geometry integration, retime UI and comprehensive animation support, generic parameter integration, hybrid execution and final browser acceptance remain open. Do not freeze Wave 2 yet.

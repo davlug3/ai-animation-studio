@@ -194,3 +194,5 @@ Use a lightweight projected position proxy without adding a 3D dependency; do no
 
 ## Workspace verification correction
 Explicitly label project/source/revision selectors, propagate failed revision loads to action error handling, clear media selection on project change, validate server-defined fields on revision save and expose persisted visual review history.
+
+Use explicit distinct input labels. Expose existing evaluated mesh and legacy module tools without claiming native workspace geometry parity. Camera-only retime helper rejects known unsupported channels; integration and comprehensive channel coverage remain pending.

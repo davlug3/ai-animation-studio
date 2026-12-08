@@ -96,3 +96,6 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 
 ### Wave 2 verification correction
 - Runtime smoke 48092241484: native passed, browser failed locating exact Source label; frontend build passed in regression 48092241686, Python jobs pending at check. Added explicit accessible labels, stronger browser assertions, visible persisted review history, parameter validation and project-change cleanup. New CI pending.
+
+### Wave 2 acceptance follow-up
+- Regression 48092958098 passed. Browser 147571276421 failed ambiguous Project ID selector (matched linked project too). Added explicit labels and exact test selector. Added rotation/scale native spec controls, links to existing evaluated geometry and module parameter tools, and a conservative camera-only retime helper with tests. Helper not yet wired into UI. New CI pending; full acceptance remains open.

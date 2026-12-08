@@ -37,7 +37,7 @@ def main():
                 page.get_by_role("button",name="Projects",exact=True).click()
                 page.get_by_role("heading",name="Import native project").wait_for()
                 page.get_by_label("Source",exact=True).select_option("d1-two-shot")
-                page.get_by_label("Project ID").fill("ci-workspace")
+                page.get_by_label("Project ID",exact=True).fill("ci-workspace")
                 page.get_by_role("button",name="Import project").click()
                 page.get_by_text("Native project imported.").wait_for()
                 page.get_by_role("button",name="Scenes",exact=True).click()
