@@ -52,3 +52,6 @@ Use the phased 60-second cinematic benchmark and unrelated second brief to prove
 
 ## Wave 1 tracking (2026-12-08)
 Maintain PROGRESS.md (status/evidence/blockers), DECISIONS.md (rationale), ARCHITECTURE.md (current versus target), and README.md (supported user workflows) after each substantive batch. Do not mark planned architecture as implemented. Preserve historical production plan and TODO evidence. Commit/push and merge only within authorized scope; record actual verification and blockers.
+
+## Wave 2 transition
+Read WAVE2_PLAN.md for the active dependent workspace scope. Do not expand Wave 1 indefinitely. Preserve legacy workflows and keep release-hardening gates in WAVE1_AUDIT.md. Do not merge unverified changes to main.

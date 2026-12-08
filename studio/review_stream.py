@@ -2,6 +2,7 @@
 import re
 import mimetypes
 import os
+import hashlib
 
 def byte_range(header, size):
     if not header:
@@ -20,9 +21,17 @@ def byte_range(header, size):
         raise ValueError("Unsatisfiable range")
     return start,end
 
-def serve(handler, path, head=False):
+def serve(handler, path, head=False, expected=None):
     with path.open("rb") as stream:
-        size=os.fstat(stream.fileno()).st_size
+        before=os.fstat(stream.fileno())
+        size=before.st_size
+        if expected is not None:
+            digest=hashlib.file_digest(stream,"sha256").hexdigest()
+            after=os.fstat(stream.fileno())
+            if size != expected["bytes"] or digest != expected["sha256"] or (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):
+                handler.send_error(404)
+                return
+            stream.seek(0)
         header=handler.headers.get("Range")
         try:
             start,end=byte_range(header,size)

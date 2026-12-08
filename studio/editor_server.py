@@ -392,12 +392,12 @@ class Handler(SimpleHTTPRequestHandler):
         from studio.job_api import resolve_review_artifact
         from studio.review_stream import serve
         try:
-            media = resolve_review_artifact(self.path, OUTPUT)
+            media, record = resolve_review_artifact(self.path, OUTPUT, with_record=True)
         except (ValueError, KeyError, OSError, TypeError):
             self.send_error(404)
             return
         try:
-            serve(self, media, head=head)
+            serve(self, media, head=head, expected=record)
         except (BrokenPipeError, ConnectionResetError):
             pass
 

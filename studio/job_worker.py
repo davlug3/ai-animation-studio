@@ -22,7 +22,7 @@ class Worker:
             return None
         stop, cancel = Event(), Event()
         def monitor():
-            while not stop.wait(self.lease_seconds / 3):
+            while not stop.wait(min(1.0, self.lease_seconds / 3)):
                 try:
                     if not self.store.heartbeat(job["id"], job["attempt"], self.lease_seconds):
                         cancel.set()

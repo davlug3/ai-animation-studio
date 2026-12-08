@@ -631,3 +631,5 @@ Batch 10 adds operator billing reconciliation, managed provider operation tracki
 Completed production jobs now expose registered image/video/audio review links in the job monitor. The server verifies the artifact checksum before serving it and blocks generic GET/HEAD access to named private storage. Full media streaming and security acceptance remain pending.
 
 The production monitor can queue imported native projects and review registered media using single-range streaming. Optional native flags `--aggregate-memory-bytes` and `--aggregate-output-bytes` enable sampled watchdogs, not hard aggregate quotas. Remote cancellation service requires an adapter implementing cancellation; current built-in provider remote endpoints are not wired. No paid calls occur by default.
+
+Wave 1 hosted baseline (ee9d42e) passed regression and runtime smoke. Wave 2 will unify the production workspace; existing native and assisted workflows remain supported. This is not a production security certification; paid provider, GPU/Windows and hard aggregate isolation gates remain deferred. See WAVE2_PLAN.md.

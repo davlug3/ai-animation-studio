@@ -182,3 +182,6 @@ Keep private production storage out of generic static serving for GET and HEAD. 
 
 ## Batch 12
 Use streaming single byte ranges for passive media and reject directory listing. Aggregate watchdogs are sampled safeguards, not hard quotas. Cancellation of recorded remote operations requires an explicit trusted adapter capability and never implies terminal state or refunded cost. Native project queue submission does not start an implicit worker.
+
+## Wave 1 checkpoint
+Freeze foundation feature expansion at the verified hosted baseline. Treat production hardening as explicit deferred gates, not completed capabilities. Start Wave 2 in a dependent branch without merging main. Improve cancellation polling to at most one second between checks; verify the same opened media descriptor before serving ranges. Mutable files can still change during transfer; loopback and trusted local filesystem remain assumptions.

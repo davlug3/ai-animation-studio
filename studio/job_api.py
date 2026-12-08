@@ -60,7 +60,7 @@ def dispatch_post(path, data, root):
     except OSError:
         return {"error": "Production storage unavailable"}, 503
 
-def resolve_review_artifact(url, root):
+def resolve_review_artifact(url, root, with_record=False):
     """Only serve a completed job's registered, hash-verified passive media."""
     from pathlib import Path
     from .artifact_integrity import artifact
@@ -85,4 +85,4 @@ def resolve_review_artifact(url, root):
     expected = next((item for item in result["manifest"] if item["path"] == relative),None)
     if expected is None or artifact(base,relative) != expected:
         raise ValueError("Unverified artifact")
-    return base / relative
+    return (base / relative, expected) if with_record else base / relative

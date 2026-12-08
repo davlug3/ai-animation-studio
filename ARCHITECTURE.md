@@ -69,3 +69,6 @@ Static send_head resolves paths before excluding private production roots, inclu
 
 ## Batch 12
 Review streaming supports GET/HEAD, single ranges, 416 and bounded chunks. Native project list feeds a queue control in JobMonitor. POSIX supervisor optionally samples Linux group RSS and output directory bytes. Provider reconciliation service dispatches recorded operation cancellation to a trusted adapter capability, with no automatic release of reserves. Built-in provider cancellation and hard aggregate quota enforcement remain open.
+
+## Wave 1 checkpoint
+Batch 12 hosted regression/native/browser evidence passed. Batch 13 adds opened-descriptor verification and faster cancellation polling; verification pending. Current foundation is an opt-in local execution layer, not a public multi-tenant service. Wave 2 builds a unified React workspace on the existing API/runtime while preserving legacy entry points. See WAVE2_PLAN.md and WAVE1_AUDIT.md.

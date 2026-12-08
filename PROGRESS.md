@@ -80,3 +80,8 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 - Added optional Linux process-group RSS and output-directory size watchdogs with runtime CLI flags. Sampling can overshoot; hard aggregate quotas still require cgroups/filesystem quotas. Added directory accounting test.
 - Added explicit recorded-operation cancellation service using trusted adapter capability, retaining cost reservations until reconciliation. Built-in provider cancel endpoints are not implemented or verified; mock test only. Live paid testing deferred.
 - Batch 11 workflow status at check: Runtime smoke in_progress/pending; Regression in_progress/pending. Batch 12 CI pending. Full project editing and final acceptance remain open.
+
+### Wave 1 baseline checkpoint (batch 13)
+- Verified batch 12 commit ee9d42e: regression 48087278260 passed Python 3.11 (275 tests), Python 3.13 and frontend; runtime smoke 48087278160 passed native and browser jobs.
+- Final targeted audit improved cancellation polling and verifies the opened review media descriptor before streaming. Batch 13 requires CI. Freeze additional foundation features; Wave 2 can proceed on a dependent branch, not a release certification or merge.
+- Deferred release gates: built-in provider remote cancellation/live billing, hard aggregate OS isolation, GPU/Windows, full visual acceptance, comprehensive security testing. See WAVE1_AUDIT.md and WAVE2_PLAN.md.

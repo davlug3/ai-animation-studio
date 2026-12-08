@@ -1,0 +1,20 @@
+# Wave 2 — Unified production workspace
+
+Goal: one React workspace for native, assisted and hybrid production, from project selection to review. Preserve existing legacy tools until parity is verified. No mandatory paid API.
+
+## Implementation sequence
+1. Shared navigation, responsive layout, workspace status and accessible loading/error/empty states.
+2. Project library and immutable revision selection; import native sources via controlled local workflow; assisted/hybrid session links.
+3. Production overview and explicit queue/cancel/retry controls with real job events and progress; no automatic paid submissions.
+4. Scene/shot inspector and reusable runtime parameter controls; edits create validated revisions; preserve source files.
+5. Media review gallery, video controls, checksums and separate approval; comparison views and clear stale/cached labels.
+6. Integrate existing timeline and legacy tools incrementally; document supported boundaries.
+7. Browser acceptance: desktop/mobile, keyboard, missing project, stale revision, queue, cancel, failed retry, completed review; regression and native CPU smoke must pass.
+
+## Gates
+- Existing routes remain functional; no rewrite of Blender engine.
+- No mock-only claim of production execution. No external paid requests by default.
+- Wave 1 release-hardening limitations remain in WAVE1_AUDIT.md.
+- Start on dependent branch; do not merge main without explicit approval and green checks.
+
+Status: initialized plan; workspace feature implementation pending.
