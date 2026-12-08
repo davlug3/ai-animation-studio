@@ -12,5 +12,5 @@ class ResourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryFile() as log:
             target = os.path.join(tmp,"large")
             with self.assertRaises(subprocess.CalledProcessError):
-                run_bounded([sys.executable,"-c","import sys; open(sys.argv[1],'wb').write(b'x'*8192)",target],log,Event(),5,max_file_bytes=4096)
+                run_bounded([sys.executable,"-c","import sys; f=open(sys.argv[1],'wb'); f.write(b'x'*8192); f.flush(); f.close()",target],log,Event(),5,max_file_bytes=4096)
             self.assertLessEqual(os.path.getsize(target),4096)

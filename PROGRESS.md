@@ -70,3 +70,7 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 ### Batch 10 — billing, managed providers and resource controls
 - Batch 9 regression passed (48085161102); runtime smoke pending at initial check. Added immutable operator-entered actual billing settlements, persistent remote operation identifiers, managed Runway/Veo polling cancellation and streaming download caps. Remote operation cancellation itself is not implemented; reconcile provider-side before retry. No paid calls made.
 - Added optional POSIX per-process address-space and per-file size limits, CLI flags, retry and artifact manifest UI, direct GET private storage guard, tests and WAVE1_AUDIT.md. Aggregate quotas, full visual review, HEAD/static-route hardening and live provider verification remain open. Batch 10 CI pending; no merge.
+
+### Batch 11 — resource regression and media review
+- Batch 10 regression 48086027626 failed one of 271 tests (buffered file write did not explicitly flush); frontend passed, Python 3.13 canceled by matrix. Corrected test to explicitly flush. Rerun required.
+- Added GET/HEAD static fallback guard using resolved filesystem path, registered checksum-verified passive media route and frontend artifact links; added tests for incomplete, tampered and unregistered artifacts. Browser media playback and full security audit still pending. No remote paid calls. Batch 11 CI pending.

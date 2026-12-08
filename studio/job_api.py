@@ -59,3 +59,30 @@ def dispatch_post(path, data, root):
         return {"error": "Job already exists for this revision"}, 409
     except OSError:
         return {"error": "Production storage unavailable"}, 503
+
+def resolve_review_artifact(url, root):
+    """Only serve a completed job's registered, hash-verified passive media."""
+    from pathlib import Path
+    from .artifact_integrity import artifact
+    query = parse_qs(urlsplit(url).query)
+    job_id = query["id"][0]
+    relative = query["path"][0]
+    if not re.fullmatch("[a-f0-9]{32}", job_id):
+        raise ValueError("Invalid job")
+    root = Path(root).resolve()
+    database = root / "production-jobs.sqlite"
+    if not database.is_file():
+        raise ValueError("No jobs")
+    job = JobStore(database).get(job_id)
+    if not job or job["state"] != "complete" or not job["result"]:
+        raise ValueError("Job not complete")
+    result = job["result"]
+    base = (root / "production-attempts" / result["output"]).resolve()
+    if not base.is_relative_to(root / "production-attempts"):
+        raise ValueError("Unconfined result")
+    if Path(relative).suffix.lower() not in (".png",".jpg",".jpeg",".webp",".mp4",".wav"):
+        raise ValueError("Unsupported review type")
+    expected = next((item for item in result["manifest"] if item["path"] == relative),None)
+    if expected is None or artifact(base,relative) != expected:
+        raise ValueError("Unverified artifact")
+    return base / relative

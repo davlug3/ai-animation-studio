@@ -176,3 +176,6 @@ Native reuse is opt-in, keyed by inspected input hashes and explicit trusted run
 
 ## Batch 10
 Reconcile actual costs only with explicit evidence, preserving immutable reservations and settlements. Unsettled reservations retain estimated cost; actual overrun blocks new reservations. Managed providers persist operation identifiers and stop local polling on cancellation; do not assert provider-side cancellation. Resource limits are optional POSIX per-process/per-file controls, not aggregate quotas. Keep Wave 1 acceptance open until evidence supports it.
+
+## Batch 11
+Keep private production storage out of generic static serving for GET and HEAD. Expose only registered, verified passive media from completed jobs via an explicit review endpoint. Do not serve run HTML, provider metadata or database files through that endpoint.

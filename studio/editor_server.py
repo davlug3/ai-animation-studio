@@ -379,13 +379,29 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kw):super().__init__(*args,directory=str(OUTPUT),**kw)
     def reply(self,data,code=200):
         b=json.dumps(data).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
+    def send_head(self):
+        # Protect both GET and HEAD, including decoded paths and symlink aliases.
+        target = Path(self.translate_path(self.path)).resolve()
+        root = OUTPUT.resolve()
+        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-snapshots','production-attempts','native-cache'}
+        if not target.is_relative_to(root) or any(part == name or part.startswith(name+'-') for part in target.relative_to(root).parts for name in private):
+            self.send_error(404)
+            return None
+        return super().send_head()
+
     def do_GET(self):
         path=urlsplit(self.path).path
         from urllib.parse import unquote
         private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-snapshots','production-attempts','native-cache'}
         if any(part.split('-sqlite')[0] in private or any(part.startswith(name + '-') for name in private) for part in unquote(path).split('/')):
             return self.reply({'error':'Private production storage'},404)
-        from studio.job_api import dispatch_get
+        from studio.job_api import dispatch_get, resolve_review_artifact
+        if path == '/api/production/jobs/artifact':
+            try:
+                media = resolve_review_artifact(self.path, OUTPUT)
+            except (ValueError, KeyError, OSError, TypeError):
+                return self.reply({'error':'Artifact unavailable'},404)
+            return self.ui_file(media)
         durable = dispatch_get(self.path, OUTPUT / 'production-jobs.sqlite')
         if durable is not None:
             return self.reply(*durable)

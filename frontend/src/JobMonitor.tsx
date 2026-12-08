@@ -31,9 +31,9 @@ export function JobMonitor() {
       const response = await fetch("/api/production/jobs/" + action, {
         method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({id, reconciled: action === 'retry'}),
       });
-      if (!response.ok) throw new Error("Cancellation request rejected.");
+      if (!response.ok) throw new Error("Job control request rejected.");
       setJobs(old => old.map(job => job.id === id ? {...job, state: action === "retry" ? "queued" : job.state === "queued" ? "canceled" : "canceling"} : job));
-    } catch (e) { setError(e instanceof Error ? e.message : "Cancellation failed."); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Job control failed."); }
   }
   return <section className="workspace-job-monitor">
     <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>Production jobs</button>
@@ -45,7 +45,7 @@ export function JobMonitor() {
         <span>{job.project} / {job.task} — {job.state}</span>
         {["queued","running"].includes(job.state) && <button type="button" onClick={() => void control(job.id, "cancel")}>Cancel</button>}
         {["failed","canceled"].includes(job.state) && <button type="button" onClick={() => void control(job.id, "retry")}>Retry</button>}
-        {job.result && <details><summary>Verified artifacts · {job.result.approval || "pending"}</summary>{job.result.cache_hit && <p>Cached media</p>}<ul>{job.result.manifest?.map(item => <li key={item.path}>{item.path} ({Math.ceil(item.bytes/1024)} KB)</li>)}</ul></details>}
+        {job.result && <details><summary>Verified artifacts · {job.result.approval || "pending"}</summary>{job.result.cache_hit && <p>Cached media</p>}<ul>{job.result.manifest?.map(item => <li key={item.path}>{/\.(png|jpe?g|webp|mp4|wav)$/i.test(item.path) ? <a href={"/api/production/jobs/artifact?id="+encodeURIComponent(job.id)+"&path="+encodeURIComponent(item.path)} target="_blank" rel="noopener noreferrer">{item.path}</a> : item.path} ({Math.ceil(item.bytes/1024)} KB)</li>)}</ul></details>}
       </div>)}
     </div>}
   </section>;

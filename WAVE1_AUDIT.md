@@ -15,3 +15,6 @@ Status: implementation review, not release certification. Main is unchanged.
 | Acceptance | Open: batch 10 CI, actual provider billing and cancellation verification, aggregate resource quotas, browser workflow beyond smoke, GPU/Windows validation, full compatibility and security audit. |
 
 Do not merge or claim Wave 1 accepted on this document alone.
+
+## Batch 11 update
+Batch 10 failed one resource test; explicit buffered flush correction pending CI. Added resolved-path static fallback GET/HEAD guard and checksum-verified passive review endpoint. Remaining: static directory listings, file serving race resistance, media range streaming, full frontend project workflow, aggregate quotas, actual provider cancellation and billing evidence, final hosted acceptance.

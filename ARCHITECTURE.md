@@ -63,3 +63,6 @@ NativeCache stores immutable media copies and checksum manifests in native-cache
 
 ## Batch 10
 CostLedger adds settlements and remote operation tables. Managed provider callbacks report the operation ID before polling and stream downloads with byte ceilings and cooperative cancellation. Native process supervisor optionally applies inherited RLIMIT_AS and RLIMIT_FSIZE through a child launcher. React job monitor exposes reconciled retry and artifact manifests. Direct GET guard protects named private storage paths; broader static-serving audit remains required. See WAVE1_AUDIT.md for unresolved acceptance gates.
+
+## Batch 11
+Static send_head resolves paths before excluding private production roots, including symlink aliases. Job review endpoint validates completed job, manifest membership and checksum, then serves allowlisted image/video/audio files. JobMonitor links these artifacts. This is basic review, not full editor integration; range streaming and race-resistant file serving remain open.
