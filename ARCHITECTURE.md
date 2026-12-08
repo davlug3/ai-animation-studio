@@ -112,3 +112,6 @@ Wave 4 adds director_planning.py and DirectorPlanning.tsx. Plans carry structure
 Director handoff integrates existing providers, planner.validate_response, native Runtime, AssetLibrary and assisted session creation. Native source includes hash-pinned director-plan.json via provenance; staged asset reuse validates closure before publication. Hybrid link checks native component references same approved plan. Director UI offers revision history, explicit provider generation, authoring contract, compile and assisted handoff.
 
 Director revision switching clears handoff draft state explicitly. Contract generation reports success and uses an accessible textbox label; browser smoke verifies both API payload and UI rendering.
+
+## Wave 4 development freeze
+Accepted at aea363ed660c3943a3f501a4ecd12f513dad909f: regression 48177826501 and runtime 48177826584 passed all five checks. Freeze development scope only; real provider compatibility and creative quality remain uncertified. Wave 5 starts on dependent branch; main unchanged.

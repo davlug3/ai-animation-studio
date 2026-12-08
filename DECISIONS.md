@@ -230,3 +230,6 @@ Creative plans are immutable reviewed data in director-plans.sqlite, separate fr
 Wave 4 provider calls require explicit authorization, use operator-configured provider/model/endpoint and allow at most two requests per generation. Native compiler checks exact approved shot IDs/order/scenes/frames/lenses/fps/aspect and explicit asset bindings; stage library reuse in temporary runtime before final snapshot. Assisted/hybrid handoff preserves approved shot instructions in session sidecar and retains manual stage gates. No automatic paid execution.
 
 Director handoff UI resets authoring state on explicit revision-open, not asynchronously on saved state effect. Browser acceptance checks actual HTTP status and contract content before asserting rendered textbox. Bound director save/compile requests at 4/16 MiB respectively.
+
+## Wave 4 development freeze
+Accepted at aea363ed660c3943a3f501a4ecd12f513dad909f: regression 48177826501 and runtime 48177826584 passed all five checks. Freeze development scope only; real provider compatibility and creative quality remain uncertified. Wave 5 starts on dependent branch; main unchanged.

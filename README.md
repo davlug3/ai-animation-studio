@@ -672,3 +672,6 @@ Wave 4 begins with the Director workspace: enter a brief, generate a provider-ne
 Director generation uses REELER_DIRECTOR_PROVIDER (default ollama), REELER_DIRECTOR_MODEL, and optional REELER_DIRECTOR_BASE_URL configured on the server; remote calls may cost money and require explicit confirmation. One validation repair attempt is permitted. Approved plans can produce native authoring contracts and compile agent JSON with explicit catalog bindings; assisted/hybrid handoffs create a linked session with a director-handoff.json sidecar for manual stage review. New CI pending.
 
 Wave 4 browser acceptance correction pushed after native and regression passed. Rerun pending.
+
+## Wave 4 development freeze
+Accepted at aea363ed660c3943a3f501a4ecd12f513dad909f: regression 48177826501 and runtime 48177826584 passed all five checks. Freeze development scope only; real provider compatibility and creative quality remain uncertified. Wave 5 starts on dependent branch; main unchanged.

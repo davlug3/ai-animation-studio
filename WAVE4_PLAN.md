@@ -14,3 +14,6 @@ Initial implementation covers foundational contracts, validation, revision/appro
 
 ## Integrated candidate
 Initial baseline 4ab4c62 passed both workflows. Added explicit provider calls, one repair, ranked asset suggestions, revision-aware regeneration/history, approved native compilation, assisted/hybrid handoff and feasibility warnings; browser and native smoke expanded. New CI pending. Manual native authoring response, assisted stage review, human factual verification, actual provider endpoint smoke and broader visual fidelity remain boundaries. No freeze until acceptance passes.
+
+## Wave 4 development freeze
+Accepted at aea363ed660c3943a3f501a4ecd12f513dad909f: regression 48177826501 and runtime 48177826584 passed all five checks. Freeze development scope only; real provider compatibility and creative quality remain uncertified. Wave 5 starts on dependent branch; main unchanged.
