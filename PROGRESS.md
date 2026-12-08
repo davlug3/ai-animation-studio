@@ -61,3 +61,8 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 - Added POSIX process-group supervisor with deadline and cancellation; native adapter uses it by default, preserving injected test executor. Windows bounded execution remains unsupported; legacy path unchanged.
 - Added transactional per-project estimated-cost reservation ledger and explicit external Runtime submission/worker methods using trusted provider registry and authorization callback. Reservations persist after failure, retries or restart. Tests cover concurrent authorization, deadline and mocked external execution.
 - Batch 8 CI pending. No live provider calls made. Actual billing reconciliation, remote provider cancellation, hard disk/memory limits and automatic cache reuse remain pending. Local/GPU validation deferred.
+
+### Batch 9 — verified native cache integration
+- Added opt-in native cache with trusted runtime identity and inspected input hashes; restores independent copies of verified media into fresh attempt directories. Corrupted entries miss; cached results remain pending approval. No provider output or old approval/run manifest is reused.
+- Added cache restore/invalidation/corruption unit tests. Runtime CLI exposes --cache-identity. Default remains uncached; operators must provide a complete runtime identity. Cache-hit results contain media only, not fresh inspection or review pages; full cache acceptance is pending.
+- Batch 8 workflows at last check: Regression in_progress/pending (48084685578); Runtime smoke completed/success (48084685635). Batch 9 CI pending. Provider billing reconciliation, remote cancellation, hard storage/memory limits and full frontend integration remain pending.

@@ -622,3 +622,6 @@ Hosted smoke evidence revealed a likely filesystem access-time false positive af
 
 
 Hosted regression and runtime smoke passed for batch 7. Batch 8 introduces bounded POSIX native execution and an experimental external worker API with trusted provider registry, explicit authorization and cumulative estimated-cost reservations. Windows bounded runtime and live provider verification remain pending; existing legacy director can still be used. Estimated cost caps are not guarantees of actual provider billing.
+
+
+Experimental native media reuse: add `--cache-identity YOUR_PINNED_RUNTIME_ID` to `python -m studio.production_runtime run-native-once`. The identity must cover code, Blender, FFmpeg, dependencies, hardware and settings; change it whenever these change. Default execution is uncached. Cache hits copy verified media into a fresh attempt and retain pending approval; they do not generate fresh inspection/review pages. Do not use incomplete identities for production acceptance.

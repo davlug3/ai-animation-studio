@@ -9,11 +9,12 @@ from .media_contracts import identifier
 
 class NativeAdapter:
     safe_diagnostics = True
-    def __init__(self, resolve_source, output_root, execute=None, register_result=False, timeout=1800):
+    def __init__(self, resolve_source, output_root, execute=None, register_result=False, timeout=1800, cache=None):
         self.resolve_source = resolve_source
         self.output_root = Path(output_root).resolve()
         self.execute = execute
         self.timeout = timeout
+        self.cache = cache
         self.register_result = register_result
 
     def __call__(self, job, cancel):
@@ -26,6 +27,14 @@ class NativeAdapter:
         output.parent.mkdir(parents=True, exist_ok=True)
         if output.exists():
             raise ValueError("Attempt output already exists")
+        key = None
+        if self.cache is not None:
+            from .director import inspect_plan
+            key = self.cache.key(inspect_plan(source)['inputs'])
+            cached = self.cache.restore(key, output)
+            if cached is not None:
+                return {'kind':'native','output':output.relative_to(self.output_root).as_posix(),
+                        'manifest':cached,'approval':'pending','cache_hit':True} if not cancel.is_set() else False
         if self.execute is not None:
             result = self.execute(source, output)
         elif os.name == 'posix':
@@ -46,6 +55,8 @@ class NativeAdapter:
             manifest[record["path"]] = record
         if cancel.is_set():
             return False
+        if self.cache is not None and key is not None:
+            self.cache.publish(key, output, list(manifest.values()))
         if self.register_result:
             return {"kind": "native", "output": output.relative_to(self.output_root).as_posix(),
                     "manifest": list(manifest.values()), "approval": "pending"}

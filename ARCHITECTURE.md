@@ -56,3 +56,7 @@ Artifact integrity compares descriptor and path identity, size, mtime and ctime,
 
 ## Batch 8 execution controls
 NativeAdapter invokes studio.director in a supervised POSIX process group with deadline and attempt log; worker lease cancellation signals the supervisor. Injected callbacks are not process-supervised. CostLedger stores project estimated-cost caps and attempt reservations in separate SQLite storage. Runtime.submit_external and run_external_once accept external-request revisions and require an independently authorized callback and registered provider; reservation is made before provider execution. This does not enforce actual provider billing, remote operation termination, or hard disk/memory limits. No provider credentials persisted by these services. Automatic cache reuse remains pending.
+
+
+## Batch 9 native cache
+NativeCache stores immutable media copies and checksum manifests in native-cache/<fingerprint>. Runtime enables it only with cache_identity; NativeAdapter verifies inputs, checks cache, copies and verifies media on a hit, otherwise runs the existing director and publishes validated artifacts. Cache-hit results identify reuse and retain pending approval, but do not reconstruct native inspection reports or review pages. Runtime identity completeness is the operator's responsibility; no provider cache or automatic eviction/repair.

@@ -169,3 +169,7 @@ Ignore access-time changes in artifact verification; retain file identity and mu
 
 ## Batch 8
 Use a POSIX process group for bounded native execution; terminate descendants on cancellation/deadline. Unsupported Windows bounded mode fails explicitly rather than silently losing safeguards. Reserve estimated provider cost transactionally before calls, never automatically refund uncertain attempts. Trusted authorization is separate from stored request data; paid calls remain opt-in and no default UI/CLI triggers them.
+
+
+## Batch 9
+Native reuse is opt-in, keyed by inspected input hashes and explicit trusted runtime identity covering code, binaries, dependencies and hardware. Copy verified media rather than sharing mutable files; no reuse of prior approval or run manifests. Default execution remains fresh. Corrupt entries fail closed to a miss; automated repair and eviction are not implemented.
