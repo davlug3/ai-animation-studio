@@ -46,8 +46,8 @@ def dispatch_post(path, data, root, repository=None):
             raise ValueError("Expected object")
         runtime = Runtime(root)
         if path == '/api/production/retime':
-            from .shot_edit import retime_camera_shot
-            return {"shot":retime_camera_shot(data["shot"],data["frames"])},200
+            from .shot_edit import retime_keyed_shot
+            return {"shot":retime_keyed_shot(data["shot"],data["frames"])},200
         if path == '/api/production/hybrid/native':
             from .workspace_api import queue_linked_native
             return {"jobs":queue_linked_native(runtime,data["project"],data["revision"])},202

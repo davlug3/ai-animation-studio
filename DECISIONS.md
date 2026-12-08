@@ -198,3 +198,5 @@ Explicitly label project/source/revision selectors, propagate failed revision lo
 Use explicit distinct input labels. Expose existing evaluated mesh and legacy module tools without claiming native workspace geometry parity. Camera-only retime helper rejects known unsupported channels; integration and comprehensive channel coverage remain pending.
 
 Hybrid workspace queue explicitly submits the pinned native component to the existing native runtime, rather than pretending a linked legacy session is an executable hybrid graph. Camera retiming uses the existing conservative backend helper; no silent retiming of unsupported channels.
+
+Explicit keyed tracks may be retimed proportionally with strictly ordered frame indices. Reject unsupported implicit timing sources rather than silently modifying them.

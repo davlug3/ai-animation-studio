@@ -19,3 +19,27 @@ def retime_camera_shot(shot, frames):
         previous=key["frame"]
     result["frames"]=frames
     return result
+
+def retime_keyed_shot(shot, frames):
+    """Retime explicit camera and object keyframes; reject implicit time sources."""
+    if type(frames) is not int or not 1<=frames<=100000:
+        raise ValueError("Invalid duration")
+    result=deepcopy(shot)
+    old=shot["frames"]
+    if old==frames:return result
+    if any(shot.get(key) for key in ("motions","physics","audio","motion","simulation")):
+        raise ValueError("Implicit motion, physics and audio require separate retiming")
+    def remap(keys):
+        if len(keys)>frames:raise ValueError("Insufficient distinct frames")
+        previous=0
+        for i,key in enumerate(keys):
+            target=1 if old==1 else 1+round((key["frame"]-1)*(frames-1)/(old-1))
+            key["frame"]=min(frames-len(keys)+i+1,max(previous+1,target))
+            previous=key["frame"]
+    remap(result["camera"]["keys"])
+    for track in result.get("animation",[]):
+        if set(track)-{"target","keys","object","instance","id","interpolation"}:
+            raise ValueError("Unsupported animation channel")
+        remap(track["keys"])
+    result["frames"]=frames
+    return result

@@ -33,3 +33,5 @@ Regression passed at 3f8bc93. Browser failed ambiguous Project ID locator; corre
 
 ## Retiming and hybrid component queue
 Previous regression and native smoke passed. Added camera-only retiming UI/API and explicit pinned-native component queue for hybrid links; tests extended. Full evaluated mesh integration, comprehensive parameter registry, channel-aware trim/retiming and integrated hybrid assembly remain open; latest CI pending.
+
+Previous baseline 14998a6 passed all CI. Keyed retiming extended; new CI pending. Evaluated mesh integration, generic runtime parameters and hybrid assembly remain open.

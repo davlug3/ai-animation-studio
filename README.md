@@ -644,3 +644,5 @@ Workspace review now displays recorded visual decisions. Render settings are val
 Scene controls include location, rotation and scale; use the linked legacy evaluated mesh viewer for supported existing geometry builds. Full workspace mesh integration remains pending.
 
 Timeline camera-only retiming is available in the workspace; unsupported animated channels require separate editing. Hybrid links can queue the pinned native component without any paid request. Assisted stages and final hybrid assembly remain manual.
+
+The timeline supports proportional retiming of explicit camera and object animation keys, subject to supported-channel checks and native revision validation.

@@ -102,3 +102,6 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 
 ### Wave 2 retiming and hybrid component queue
 - Regression 48093750311 passed all jobs; native job 147574127365 passed; browser still running at check. Added camera-only retiming API and timeline control, explicit pinned-native queue from hybrid projects and related job filtering/test. No automatic external generation or billing. New CI pending. Full evaluated mesh integration and channel-aware nonlinear editing remain open.
+
+### Wave 2 keyed retiming
+- All regression and runtime smoke checks passed at 14998a6 (including desktop/mobile browser). Extended retiming to explicit object and camera keyframes; implicit time sources remain unsupported. Added tests; new CI pending.
