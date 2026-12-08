@@ -20,7 +20,10 @@ if mode=="convert":
         if hasattr(bpy.ops.wm,"stl_import"):bpy.ops.wm.stl_import(filepath=str(source))
         else:bpy.ops.import_mesh.stl(filepath=str(source))
     else:raise ValueError("Unsupported model format")
+    bpy.context.view_layer.update()
     meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
+    print("Imported meshes:",[(o.name,len(o.data.vertices),len(o.data.polygons)) for o in meshes],flush=True)
+    if not any(o.data.polygons for o in meshes):raise ValueError("Imported source has no polygon geometry")
     if not meshes:raise ValueError("No mesh geometry")
     # Static geometry only: bake evaluated transforms/modifiers, no rig preservation.
     deps=bpy.context.evaluated_depsgraph_get()

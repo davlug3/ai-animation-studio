@@ -25,7 +25,8 @@ def main():
     from studio.asset_library import AssetLibrary
     from studio.asset_media import preview
     model=root/"model-fixture";model.mkdir()
-    (model/"triangle.obj").write_text("v 0 0 0\\nv 1 0 0\\nv 0 1 0\\nf 1 2 3\\n")
+    (model/"triangle.obj").write_text("\n".join(["v 0 0 0","v 1 0 0","v 0 1 0","f 1 2 3",""]))
+    assert (model/"triangle.obj").read_text().splitlines()==["v 0 0 0","v 1 0 0","v 0 1 0","f 1 2 3"]
     library=AssetLibrary(root)
     raw=library.publish(model,"ci-raw","model","Triangle",["triangle.obj"],{"source":"CI fixture","author":"CI","license":"CC0-1.0"})
     converted=convert(root,raw["asset"],raw["version"],"triangle.obj","ci-converted")

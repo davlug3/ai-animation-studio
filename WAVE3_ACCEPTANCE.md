@@ -7,3 +7,5 @@ Acceptance candidate pending new CI. Deferred: rig/animation conversion fidelity
 At 9b89971, regression and browser passed; native preview failed. Candidate correction includes evaluated collection instances and improved bounded local diagnostic logging. Rerun required before freeze.
 
 At e2bb3c2, four checks passed; native failed with no geometry within preview budget. Added explicit collection realization and polygon checks. Acceptance remains pending.
+
+At 984c2f2 four checks passed, native conversion failed polygon validation. Found literal escaped newline sequences in generated OBJ fixture; corrected and added pre-import line assertion and importer diagnostics. No freeze until rerun passes.

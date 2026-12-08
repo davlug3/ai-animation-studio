@@ -128,3 +128,5 @@ Baseline 4b5a52f passed all five CI checks (48110486942, 48110487301). Added exp
 At 9b89971, regression 48112069562 and browser passed, native runtime 48112069559 failed during preview subprocess. Corrected evaluated geometry traversal to include Blender collection instances in both asset and workspace exporters; added bounded local subprocess diagnostics and exact triangle assertion for the converted OBJ. Cause is inferred from scene construction; rerun required. No freeze yet.
 
 At e2bb3c2, regression and browser passed but native preview reported no geometry. Added conversion polygon validation and explicit realization of collection meshes in isolated preview scenes, with collection/scene diagnostics. Rerun required.
+
+At 984c2f2 native failed conversion polygon validation. Inspection found the CI OBJ fixture encoded literal backslash-n sequences instead of line breaks. Corrected fixture and assert four valid OBJ records before import; added importer mesh-count diagnostics. Prior geometry safeguards retained. Rerun required.

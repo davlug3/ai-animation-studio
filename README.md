@@ -662,3 +662,5 @@ In Assets, select a model bundle and convert a supported static model (OBJ, FBX,
 Wave 3 native preview acceptance rerun pending after evaluated collection-instance export correction. Previous regression/browser passed.
 
 Native preview correction: validate converted polygons and realize collection meshes in temporary preview scenes. CI pending.
+
+Wave 3 acceptance follow-up: corrected malformed OBJ smoke fixture; native rerun pending.

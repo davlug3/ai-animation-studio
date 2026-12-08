@@ -219,3 +219,5 @@ Model conversion and preview generation create new immutable derived versions wi
 Mesh snapshot exporters must traverse evaluated dependency-graph object instances rather than just scene.objects, so native linked collection meshes are included. Preserve local bounded derivative error diagnostics for failed CI runs.
 
 For isolated asset previews, realize collection instance meshes into temporary ordinary scene objects with world transforms and collection offsets; never save mutations to the source scene. Validate nonempty converted polygons before publication.
+
+Native conversion fixtures must assert real file records before invoking Blender; distinguish malformed test data from importer defects.

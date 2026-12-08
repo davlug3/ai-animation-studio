@@ -102,3 +102,5 @@ Asset derivative service invokes trusted Blender scripts to convert static model
 Asset and workspace mesh exporters traverse evaluated dependency-graph instances and use the instance world transform, including linked collections. New native CI asserts converted triangle geometry.
 
 Preview-only collection realization supplements dependency graph extraction; logs identify converted collection and preview scene mesh contents. Original immutable bundles remain unchanged.
+
+Conversion validates source mesh polygons immediately after import and again after baking the collection. CI checks source OBJ line records explicitly.
