@@ -41,3 +41,6 @@ Added bounded evaluated mesh snapshots, schema-driven native settings and generi
 
 ## Approved scope boundary
 Use WAVE2_ACCEPTANCE.md as the current acceptance gate, superseding broader historical checkpoints. Advanced nonlinear/audio editing → Wave 5; live mesh/gizmos/rig/physics → Wave 7; assisted ingestion/full hybrid orchestration → Wave 8. Regression mock correction and native+shared assembly smoke assertions added. Freeze only after green checks; no merge to main.
+
+## Frozen development baseline
+Accepted at a490d1d: regression 48106831894 and runtime 48106831831 both passed. Essential scope frozen; deferred features tracked in WAVE2_ACCEPTANCE.md. Main unchanged.

@@ -650,3 +650,5 @@ The timeline supports proportional retiming of explicit camera and object animat
 Workspace now includes evaluated first-frame geometry for newly rendered native jobs, runtime module definitions with explicit build submission, and hybrid clip assembly. Run `python -m studio.production_runtime run-shared-once` to process a queued assembly. Assembly currently outputs silent 720p/24fps MP4 from verified job clips. Legacy assisted file import, audio and full retiming remain pending.
 
 Wave 2 development acceptance is governed by WAVE2_ACCEPTANCE.md. Advanced editorial, 3D and hybrid capabilities remain assigned to Waves 5, 7 and 8. Latest acceptance rerun pending.
+
+Wave 2 development acceptance passed at a490d1d (all five CI jobs). Advanced capabilities remain deferred as documented. Wave 3 begins on a dependent branch.

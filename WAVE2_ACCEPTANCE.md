@@ -22,3 +22,6 @@ Preset persistence, keyboard enhancements and draft recovery should follow the r
 
 ## Evidence
 At 4449865, frontend and browser passed; Python regression failed because existing mocked subprocess tests did not account for the added geometry export. Native smoke was running at check. This candidate updates those mocks and adds actual mesh/FFmpeg shared-assembly assertions. No freeze until new checks pass. Main remains unchanged. Scope freeze does not imply release certification.
+
+## Final development acceptance
+Accepted commit a490d1d1ae062ae65ca1d2dbb92cbaeade73322e. Regression 48106831894 passed Python 3.11/3.13 and frontend. Runtime 48106831831 passed native (including mesh and shared assembly) and browser. Scope frozen; production certification remains pending. No main merge.

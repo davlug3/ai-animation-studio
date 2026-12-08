@@ -205,3 +205,5 @@ Export bounded first-frame evaluated mesh snapshots as verified artifacts; do no
 
 ## Wave 2 scope boundary
 Freeze the development workspace only after essential acceptance checks pass. Advanced editorial, live geometry/physics and external/hybrid orchestration belong to Waves 5, 7 and 8 respectively. Deferral does not waive requirements. No merge to main or release certification implied.
+
+Wave 2 development scope accepted at a490d1d with all CI jobs green. Freeze baseline, not production certification. Preserve deferred work and Wave 1 release gates.

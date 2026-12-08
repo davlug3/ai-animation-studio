@@ -111,3 +111,6 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 
 ### Wave 2 scope freeze candidate
 User-approved scope boundary: essential workspace stays in Wave 2; advanced nonlinear/audio work moves to Wave 5, live geometry/rig/physics to Wave 7, assisted ingestion and full hybrid orchestration to Wave 8. See WAVE2_ACCEPTANCE.md. At 4449865 frontend/browser passed; regression failed on stale subprocess mocks for mesh export. Updated mocks and extended actual CPU runtime smoke to verify evaluated mesh and execute shared FFmpeg assembly. CI pending; not frozen yet.
+
+### Wave 2 frozen development baseline
+All five CI jobs passed at a490d1d: regression 48106831894 (Python 3.11/3.13 and frontend), runtime 48106831831 (native mesh and shared assembly, browser). Freeze agreed essential scope; advanced work remains assigned per WAVE2_ACCEPTANCE.md. Start Wave 3 on a dependent branch. Main unchanged.
