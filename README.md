@@ -612,3 +612,7 @@ python -m studio.production_runtime events
 ```
 
 The import returns a revision ID and submission returns job IDs. The run-once command explicitly executes a queued native job using the configured local Blender installation and existing director defaults. Input snapshots are checksum-verified; output remains subject to human review. This experimental path has not been native-runtime verified yet. The existing CLI and web workflows are unchanged.
+
+
+### Hosted runtime verification
+The Runtime smoke GitHub Actions workflow runs a small native CPU render and browser smoke on the foundation branch or manual dispatch. Download native-smoke-evidence and browser-smoke-evidence from the workflow run. This is not final-quality or GPU verification. The experimental job monitor and job-control API require the rebuilt frontend; workers still run explicitly. Cache manifests and result registration are developer foundations; no automatic reuse or paid provider calls occur.

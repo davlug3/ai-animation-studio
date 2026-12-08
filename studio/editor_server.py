@@ -508,7 +508,8 @@ class Handler(SimpleHTTPRequestHandler):
         b=path.read_bytes();self.send_response(200);self.send_header("Content-Type",mimetypes.guess_type(str(path))[0] or "application/octet-stream");self.send_header("Content-Length",str(len(b)));self.send_header("Cache-Control","no-cache");self.end_headers();self.wfile.write(b)
 
     def do_POST(self):
-        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export','/api/pipeline/chat','/api/pipeline/chat-apply','/api/pipeline/stage','/api/pipeline/mockups','/api/pipeline/approve','/api/providers','/api/assisted/new','/api/assisted/chat','/api/assisted/output','/api/assisted/stage-output','/api/assisted/stage-output/validate','/api/assisted/suggestions','/api/assisted/answer','/api/assisted/rights','/api/assisted/advance','/api/assisted/approve-output','/api/assisted/assemble','/api/assisted/package','/api/assisted/revise','/api/assisted/approve','/api/assisted/revision','/api/settings/keys') and not self.path.startswith('/api/settings/keys/'):return self.reply({'error':'Unknown endpoint'},404)
+        from studio.job_api import POST_ROUTES, dispatch_post
+        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export','/api/pipeline/chat','/api/pipeline/chat-apply','/api/pipeline/stage','/api/pipeline/mockups','/api/pipeline/approve','/api/providers','/api/assisted/new','/api/assisted/chat','/api/assisted/output','/api/assisted/stage-output','/api/assisted/stage-output/validate','/api/assisted/suggestions','/api/assisted/answer','/api/assisted/rights','/api/assisted/advance','/api/assisted/approve-output','/api/assisted/assemble','/api/assisted/package','/api/assisted/revise','/api/assisted/approve','/api/assisted/revision','/api/settings/keys') and not self.path.startswith('/api/settings/keys/') and self.path not in POST_ROUTES:return self.reply({'error':'Unknown endpoint'},404)
         if self.headers.get('Origin') not in tuple(f'http://{host}:{self.server.server_port}' for host in ('localhost','127.0.0.1')) or self.headers.get('Content-Type')!='application/json':
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
@@ -520,6 +521,8 @@ class Handler(SimpleHTTPRequestHandler):
             else:limit=16384
             if not 0<n<=limit:raise ValueError('Invalid request size')
             data=json.loads(self.rfile.read(n))
+            if self.path in POST_ROUTES:
+                return self.reply(*dispatch_post(self.path, data, OUTPUT))
             if self.path=="/api/assisted/suggestions":
                 from studio.assisted_suggestions import suggest
                 try:

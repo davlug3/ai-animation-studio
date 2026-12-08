@@ -157,3 +157,7 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 ## Wave 1 batch 5
 - Native import pins only inspected dependencies into a content-addressed snapshot. Verify before and after copy and before execution; fail closed on corruption.
 - Start with an explicit run-once CLI instead of an automatic daemon. This limits unexpected resource usage and preserves user control. No claim of subprocess termination or cache reuse.
+
+
+## Batch 6
+Use GitHub-hosted Actions as a secondary execution environment for bounded CPU rendering, FFmpeg and Chromium smoke. Upload evidence, limit run time and retention, avoid secrets in default jobs. Local GPU/runtime and live provider verification remain separate. Job results commit with the terminal state and retry requires explicit reconciliation. Cache publication is immutable and lookup verifies bytes; no automatic render reuse yet.

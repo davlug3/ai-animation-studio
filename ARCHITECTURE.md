@@ -44,3 +44,7 @@ ProjectStore persists immutable JSON revisions and heads in a dedicated SQLite d
 
 ## Batch 5 explicit runtime
 Runtime connects ProjectStore, JobStore, ProductionService, Worker and NativeAdapter. Native import inspects a legacy native project directory, copies and validates its dependencies into production-snapshots/<fingerprint>, and records a revision referencing the manifest. Explicit submit-native and run-native-once commands validate the pinned snapshot and execute into attempt-specific directories. This is a native-only integration path; existing interfaces remain unchanged. No background daemon, durable output registration, automatic retries, external provider calls or release approval. Tests use mocked inspection/execution; native validation remains deferred.
+
+
+## Batch 6 durable results and hosted verification
+Job schema v2 adds result JSON, atomically committed only on a valid successful attempt. Native runtime records relative attempt output and checksummed manifest; approval stays pending. CacheManifest supports immutable publish and verified lookup under caller-supplied fingerprints, not automatic cache reuse. New job list/status/events and submit/cancel/retry routes share the existing loopback server and POST origin checks. React monitor polls on demand and requests cancellation. Hosted runtime smoke uses a small two-shot Blender CPU fixture and headless Chromium; evidence artifacts are retained seven days. Existing local workflows remain intact. External provider execution, enforced budgets and process termination are still pending.

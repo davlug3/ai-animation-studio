@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from pathlib import Path
 import math
+import json
 import sqlite3
 import time
 import uuid
@@ -15,7 +16,7 @@ class JobStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._transaction() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version > 1:
+            if version > 2:
                 raise ValueError("unsupported job database version")
             if version == 0:
                 db.execute("""CREATE TABLE jobs (
@@ -38,6 +39,9 @@ class JobStore:
                 )""")
                 db.execute("CREATE INDEX jobs_state ON jobs(state, lease_until)")
                 db.execute("PRAGMA user_version = 1")
+            if version < 2:
+                db.execute("ALTER TABLE jobs ADD COLUMN result TEXT")
+                db.execute("PRAGMA user_version = 2")
 
     @contextmanager
     def _transaction(self):
@@ -105,7 +109,7 @@ class JobStore:
                 (self._lease(lease_seconds), job, attempt, time.time()))
             return result.rowcount == 1
 
-    def finish(self, job, attempt, success, error=None):
+    def finish(self, job, attempt, success, error=None, result=None):
         """Only the current unexpired attempt may finish; cancel wins."""
         with self._transaction() as db:
             row = db.execute("""SELECT state FROM jobs WHERE id=? AND attempt=?
@@ -115,8 +119,9 @@ class JobStore:
                 return False
             state = ("canceled" if row["state"] == "canceling"
                      else "complete" if success else "failed")
-            db.execute("UPDATE jobs SET state=?,lease_until=NULL,error=? WHERE id=?",
-                       (state, error if state == "failed" else None, job))
+            body = json.dumps(result, allow_nan=False) if state == "complete" and result is not None else None
+            db.execute("UPDATE jobs SET state=?,lease_until=NULL,error=?,result=? WHERE id=?",
+                       (state, error if state == "failed" else None, body, job))
             self._event(db, job, state, attempt)
             return True
 
@@ -147,7 +152,7 @@ class JobStore:
     def get(self, job):
         with self._transaction() as db:
             row = db.execute("SELECT * FROM jobs WHERE id=?", (job,)).fetchone()
-            return dict(row) if row else None
+            return self._public_result(row) if row else None
 
     def events(self, after=0, limit=100):
         if not 1 <= limit <= 1000:
@@ -155,3 +160,30 @@ class JobStore:
         with self._transaction() as db:
             return [dict(row) for row in db.execute(
                 "SELECT * FROM events WHERE seq>? ORDER BY seq LIMIT ?", (after, limit))]
+
+    @staticmethod
+    def _public_result(row):
+        result = dict(row)
+        if result["result"] is not None:
+            result["result"] = json.loads(result["result"])
+        return result
+
+    def list_jobs(self, limit=100):
+        if type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError("Invalid job limit")
+        with self._transaction() as db:
+            return [self._public_result(row) for row in db.execute(
+                "SELECT * FROM jobs ORDER BY rowid DESC LIMIT ?", (limit,))]
+
+    def retry(self, job, reconciled=False):
+        """Explicit operator reconciliation required; never auto-retry side effects."""
+        if reconciled is not True:
+            raise ValueError("Confirm prior worker stopped and side effects reconciled")
+        with self._transaction() as db:
+            row = db.execute("SELECT state FROM jobs WHERE id=?", (job,)).fetchone()
+            if row is None or row["state"] not in ("failed", "canceled"):
+                return False
+            db.execute("""UPDATE jobs SET state='queued',attempt=NULL,lease_until=NULL,
+                        error=NULL,result=NULL WHERE id=?""", (job,))
+            self._event(db, job, "queued")
+            return True

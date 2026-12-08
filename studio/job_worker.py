@@ -31,9 +31,12 @@ class Worker:
                     return
         thread = Thread(target=monitor, daemon=True)
         thread.start()
-        success, error = False, None
+        success, error, result = False, None, None
         try:
-            success = handler(dict(job), cancel) is True and not cancel.is_set()
+            outcome = handler(dict(job), cancel)
+            success = (outcome is True or isinstance(outcome, dict)) and not cancel.is_set()
+            if isinstance(outcome, dict):
+                result = outcome
             if not success:
                 error = "Executor did not confirm success"
         except Exception as exc:
@@ -41,5 +44,5 @@ class Worker:
         finally:
             stop.set()
             thread.join()
-            self.store.finish(job["id"], job["attempt"], success, error)
+            self.store.finish(job["id"], job["attempt"], success, error, result)
         return self.store.get(job["id"])

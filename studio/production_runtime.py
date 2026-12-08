@@ -80,7 +80,7 @@ class Runtime:
 
     def run_native_once(self, execute=None):
         self.jobs.recover_expired()
-        adapter = NativeAdapter(self.resolve_native, self.root / "production-attempts", execute)
+        adapter = NativeAdapter(self.resolve_native, self.root / "production-attempts", execute, register_result=True)
         return Worker(self.jobs, {Executor.BLENDER: adapter}).run_once(Executor.BLENDER)
 
 

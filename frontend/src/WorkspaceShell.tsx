@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { JobMonitor } from "./JobMonitor";
 
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   return (
@@ -9,6 +10,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         <a href="/pipeline">Native pipeline</a>
         <a href="/assisted" aria-current="page">Assisted production</a>
       </nav>
+      <JobMonitor />
       {children}
     </>
   );

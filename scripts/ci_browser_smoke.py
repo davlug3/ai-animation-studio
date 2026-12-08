@@ -1,0 +1,46 @@
+"""Real browser smoke of the existing assisted UI and durable job monitor."""
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+def main():
+    out = Path("output/ci-browser")
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "server.log").open("w") as log:
+        server = subprocess.Popen([sys.executable, "-m", "studio.editor_server", "--port", "8088"], stdout=log, stderr=log)
+        try:
+            for _ in range(60):
+                try:
+                    with urllib.request.urlopen("http://127.0.0.1:8088/assisted", timeout=1):
+                        break
+                except OSError:
+                    time.sleep(0.5)
+            else:
+                raise RuntimeError("Server did not become ready")
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                page = browser.new_page(viewport={"width": 1440, "height": 900})
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.goto("http://127.0.0.1:8088/assisted")
+                page.get_by_role("navigation", name="Production workspaces").wait_for()
+                page.get_by_role("button", name="Production jobs").click()
+                page.get_by_text("Durable native jobs.").wait_for()
+                page.screenshot(path=str(out / "desktop.png"))
+                page.set_viewport_size({"width": 390, "height": 844})
+                page.screenshot(path=str(out / "mobile.png"))
+                assert not errors, errors
+                browser.close()
+        finally:
+            server.terminate()
+            try:
+                server.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                server.kill()
+                server.wait()
+
+if __name__ == "__main__":
+    main()

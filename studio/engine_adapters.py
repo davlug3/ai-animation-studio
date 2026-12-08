@@ -4,12 +4,13 @@ from .artifact_integrity import verify, artifact
 from .media_contracts import identifier
 
 class NativeAdapter:
-    def __init__(self, resolve_source, output_root, execute=None):
+    def __init__(self, resolve_source, output_root, execute=None, register_result=False):
         self.resolve_source = resolve_source
         self.output_root = Path(output_root).resolve()
         if execute is None:
             from .director import execute
         self.execute = execute
+        self.register_result = register_result
 
     def __call__(self, job, cancel):
         if cancel.is_set():
@@ -25,9 +26,18 @@ class NativeAdapter:
         if cancel.is_set() or result.get("status") != "ready_for_review":
             return False
         verify(output, result.get("render_checkpoint", []))
+        manifest = {item["path"]: item for item in result["render_checkpoint"]}
         for item in result.get("artifacts", []):
-            artifact(output, item["path"])
-        return not cancel.is_set()
+            record = artifact(output, item["path"])
+            if record["path"] in manifest and manifest[record["path"]] != record:
+                raise ValueError("Artifact changed after checkpoint")
+            manifest[record["path"]] = record
+        if cancel.is_set():
+            return False
+        if self.register_result:
+            return {"kind": "native", "output": output.relative_to(self.output_root).as_posix(),
+                    "manifest": list(manifest.values()), "approval": "pending"}
+        return True
 
 class ExternalArtifactAdapter:
     """Validate returned artifacts; does not submit external provider requests."""

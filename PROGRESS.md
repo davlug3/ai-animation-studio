@@ -45,3 +45,8 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 - Connected project revisions, job submission and trusted native worker through an explicit local CLI (studio.production_runtime); no daemon or implicit execution. External provider submission, durable artifact publication and cache reuse remain pending.
 - Added mocked end-to-end test covering import, source modification, submission, worker completion and snapshot corruption rejection. Batch 4 CI was in progress at last check; batch 5 CI pending. Native/browser verification deferred.
 - Next: durable result manifests, job control UI/API and provider execution with explicit approval, budgets and verified output contracts.
+
+### Batch 6 — durable results and hosted execution
+- Batch 5 regression CI passed (48079950969). Added additive job schema v2 with attempt-fenced result registration, explicit reconciled retry, job listing, verified cache manifest helper, native result registration, job control routes and React polling/cancel panel source.
+- Added GitHub-hosted CPU Blender/FFmpeg runtime smoke and Chromium browser smoke with uploaded evidence. Both are pending actual execution; no GPU, visual acceptance or live provider claim. Local Commander remains deferred only for host-specific verification.
+- Cache helper is not automatically used for render reuse; provider submission and hard resource/cost budgets remain pending. Cancellation is cooperative, not process termination. Next: inspect CI failures, integrate provider execution and budgets, validate real artifact evidence.
