@@ -6,16 +6,19 @@ Status vocabulary: planned, implemented, verified, accepted, blocked. Implementa
 
 | Work item | Status | Evidence / next action |
 |---|---|---|
-| CORE-01 inventory | implemented | Existing README, production plan, source tree and TODO reviewed. Historical 244 tests reported; fresh baseline not run. |
+| CORE-01 inventory | implemented | Existing README, production plan, source tree and TODO reviewed. Historical 244 tests reported; initial Wave 1 regression CI passed (run 48075484490). |
 | CORE-02 shared contracts | implemented | studio/production_contracts.py; tests/test_production_contracts.py. Standalone contract, not wired into existing engines. |
 | CORE-03/04 service/API extraction | planned | Preserve assisted and editor APIs; extract behind compatibility adapters after baseline. |
-| CORE-05 SQLite persistence | planned | Architecture specifies transactional storage; migration not implemented. |
-| CORE-06 durable jobs | planned | Job contract defined; scheduler, recovery and cancellation pending. |
-| CORE-07/08 dependency and progress | planned | Validate task DAG first; cache fingerprints and event delivery pending. |
+| CORE-05 SQLite persistence | partial | Standalone SQLite job repository implemented with schema v1; project migration pending. |
+| CORE-06 durable jobs | partial | Transactional claim, attempt leases, cancellation state, expiry recovery and dependency gating implemented; worker/engine wiring pending. |
+| CORE-07/08 dependency and progress | planned | Transactional job event log implemented; event streaming and cache fingerprints pending. |
 | CORE-09/10/11 CLI, diagnostics, secrets | planned | Retain existing entry points and settings until tested. |
-| CORE-12 CI | implemented | Regression workflow proposed; actual GitHub execution pending. |
+| CORE-12 CI | implemented | Initial Python and frontend regression workflow passed (run 48075484490). |
 | CORE-13 schema evolution | partial | Versioned production contract; migration and compatibility tests pending. |
 | UI shell, asset registry, editorial integration | planned | See ARCHITECTURE.md; existing interfaces untouched. |
-| Native benchmark and browser verification | blocked | All paired Local Commander devices offline at audit; no native render or browser test performed. |
+| Native benchmark and browser verification | blocked | User explicitly deferred native/local/browser verification until Local Commander becomes available. |
 
-Next: obtain fresh CI and native baseline, fix failures, implement transactional repository and durable jobs, then extract services with parity tests. No visual or provider acceptance claimed.
+Next: verify new CI, extract services with parity tests and wire worker adapters. Native/local gates deferred, not waived. No visual or provider acceptance claimed.
+
+### Batch 2 — durable state
+Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart, dependency gating, concurrent claims, atomic rollback, expiry and cancellation. Fresh CI for this batch pending; initial batch CI succeeded. Expiry fails closed rather than re-running potentially active workers. No actual subprocess cancellation, artifact verification, retry or production integration claimed.

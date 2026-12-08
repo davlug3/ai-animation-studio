@@ -1,6 +1,6 @@
 # Reeler
 
-Development tracking: [PROGRESS.md](PROGRESS.md) · [DECISIONS.md](DECISIONS.md) · [ARCHITECTURE.md](ARCHITECTURE.md). Wave 1 introduces standalone foundation contracts; existing user workflows remain unchanged. See progress for verification status.
+Development tracking: [PROGRESS.md](PROGRESS.md) · [DECISIONS.md](DECISIONS.md) · [ARCHITECTURE.md](ARCHITECTURE.md). Wave 1 introduces standalone foundation contracts and a SQLite durable job-state repository (not yet wired into production execution); existing user workflows remain unchanged. See progress for verification status.
 
 Local-first, provider-independent AI-assisted Blender production framework for viral reels, motion graphics and 3D animation.
 

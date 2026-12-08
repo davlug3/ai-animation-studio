@@ -28,3 +28,7 @@ Assets: stable ID, immutable version, checksum, kind, source, license, consent, 
 6. Native/browser/provider benchmark gates.
 
 See PROGRESS.md for evidence, DECISIONS.md for rationale, README.md for supported usage, and docs/PRODUCTION_PLAN.md for historical production workstreams.
+
+
+## Implemented job persistence foundation (batch 2)
+JobStore uses a local SQLite file, schema version 1, transactional graph enqueue, dependency-aware claim by executor, attempt tokens, bounded leases, heartbeat, finish, cancellation request, conservative expiry recovery and cursor-based event polling. State and events commit together. This is a standalone repository, not a running scheduler: worker supervision, retries, artifact staging/fencing, blocked-dependency propagation, API/CLI integration and existing project migration remain planned. A failed predecessor leaves dependent jobs queued until explicit intervention; no automatic retry or external side effect is performed.

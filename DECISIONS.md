@@ -131,3 +131,10 @@ I am not claiming a finished 60-second film or visual approval. The deliverable 
 - Define native, assisted and explicit hybrid modes in a standalone task graph. Hybrid execution itself remains planned; native and external output provenance must remain distinct.
 - Use a separate integration branch until regression and native gates are met. CI is an additional gate, not proof of visual quality.
 - Track actual progress in PROGRESS.md, architecture in ARCHITECTURE.md, decisions here, user-facing supported features in README.md. Preserve historical TODO and production plan evidence.
+
+
+## Wave 1 batch 2 — durable job state
+- Use standard-library SQLite, BEGIN IMMEDIATE for atomic claims and state/event writes, foreign keys and schema user_version. No new runtime dependency.
+- Lease/attempt token fences stale completion; expired jobs fail closed because a worker might still be alive. Explicit reconciliation and retry are future work.
+- Cancellation is a state request until a worker acknowledges completion; it is not a process kill. Dependencies require complete predecessors.
+- User deferred native/local/browser verification until Local Commander returns; CI continues. No production gate is waived.
