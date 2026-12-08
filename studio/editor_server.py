@@ -639,7 +639,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
             n=int(self.headers.get('Content-Length','0'))
-            if self.path in ("/api/projects/save","/api/production/revise"):limit=16*1024*1024
+            if self.path in ("/api/projects/save","/api/production/revise","/api/production/director/compile"):limit=16*1024*1024
+            elif self.path=="/api/production/director/save":limit=4*1024*1024
             elif self.path in ('/api/assisted/output','/api/assisted/stage-output','/api/assisted/stage-output/validate'):limit=4*1024*1024
             elif self.path in ('/api/assisted/chat','/api/assisted/revise','/api/assisted/revision'):limit=256*1024
             elif self.path=='/api/assisted/suggestions':limit=64*1024

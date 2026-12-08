@@ -110,3 +110,5 @@ Wave 3 asset library is a verified development baseline at 2ec3f7b. Wave 4 consu
 Wave 4 adds director_planning.py and DirectorPlanning.tsx. Plans carry structured briefs, story, characters, camera/shot instructions, narration, continuity, asset versions, claims and limitations. ProjectStore persists revision history with optimistic head checks. AssetLibrary resolves verified dependency closures. Existing native planner/compiler remains unchanged pending reviewed-plan handoff.
 
 Director handoff integrates existing providers, planner.validate_response, native Runtime, AssetLibrary and assisted session creation. Native source includes hash-pinned director-plan.json via provenance; staged asset reuse validates closure before publication. Hybrid link checks native component references same approved plan. Director UI offers revision history, explicit provider generation, authoring contract, compile and assisted handoff.
+
+Director revision switching clears handoff draft state explicitly. Contract generation reports success and uses an accessible textbox label; browser smoke verifies both API payload and UI rendering.

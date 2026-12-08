@@ -37,6 +37,10 @@ class HandoffTests(unittest.TestCase):
             rev=planning.save(tmp,"director",b,p)
             with self.assertRaises(ValueError):compile_native(runtime,"director",rev,"demo",native)
             rev=planning.approve(tmp,"director",rev,"Reviewed")
+            from studio.job_api import dispatch_post
+            contract,status=dispatch_post("/api/production/director/native-request",{"name":"director","revision":rev},runtime.root)
+            self.assertEqual(status,200)
+            self.assertEqual(contract["approved_director_plan"]["revision"],rev)
             result=compile_native(runtime,"director",rev,"demo",native)
             source=runtime.resolve_native({"project":"demo","revision":result})
             self.assertEqual(json.loads((source/"director-plan.json").read_text())["revision"],rev)

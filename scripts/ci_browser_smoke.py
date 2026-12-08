@@ -81,8 +81,16 @@ def main():
                 page.get_by_label("Review note",exact=True).fill("Reviewed fixture")
                 page.get_by_role("button",name="Approve plan revision").click()
                 page.get_by_text("Plan approved. Rendering still requires explicit production authoring.").wait_for()
-                page.get_by_role("button",name="Generate native authoring contract").click()
-                page.get_by_label("Native authoring contract",exact=True).wait_for()
+                with page.expect_response(lambda r:r.url.endswith("/api/production/director/native-request")) as pending:
+                    page.get_by_role("button",name="Generate native authoring contract").click()
+                result=pending.value
+                assert result.ok, (result.status,result.text())
+                contract=result.json()
+                assert contract["approved_director_plan"]["shots"][0]["id"]=="shot1"
+                page.get_by_text("Native authoring contract generated.").wait_for()
+                field=page.get_by_role("textbox",name="Native authoring contract",exact=True)
+                field.wait_for()
+                assert json.loads(field.input_value())["approved_director_plan"]["shots"][0]["frames"]==720
                 page.screenshot(path=str(out/"director.png"))
                 assert not errors, errors
                 browser.close()
