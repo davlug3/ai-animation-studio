@@ -1047,11 +1047,13 @@ export default function App() {
         <section className="hero">
           <div className="hero__copy">
             <p className="eyebrow">
-              <Sparkles size={14} aria-hidden="true" /> External-AI production
+              <span className="film-leader" aria-hidden="true" />
+              External-AI production
             </p>
             <h1>Make a finished piece with the AI tools you already use.</h1>
             <p className="hero__lede">
-              A guided bridge between your brief and ChatGPT, Flow, Runway, or Veo. Keep every prompt, returned output, right, revision, and human approval in one local session.
+              A guided bridge between your brief and ChatGPT, Flow, Runway, or Veo.
+              Keep every prompt, returned output, right, revision, and human approval in one local session.
             </p>
             <div className="hero__actions">
               <Button
