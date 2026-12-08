@@ -34,7 +34,7 @@ def dispatch_get(url, database):
         return {"error": str(exc)}, 400
 
 POST_ROUTES = {"/api/production/jobs/submit", "/api/production/jobs/cancel",
-               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble"}
+               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native"}
 
 def dispatch_post(path, data, root, repository=None):
     if path not in POST_ROUTES:
@@ -45,6 +45,17 @@ def dispatch_post(path, data, root, repository=None):
         if not isinstance(data, dict):
             raise ValueError("Expected object")
         runtime = Runtime(root)
+        if path == '/api/production/assets/publish':
+            from .asset_library_api import publish_inbox
+            return publish_inbox(root,data),201
+        if path == '/api/production/assets/publish-native':
+            from .asset_library_api import publish_native
+            return publish_native(runtime,data["project"],data["revision"],data["asset"],data["title"]),201
+        if path == '/api/production/assets/import-native':
+            from .asset_library import AssetLibrary
+            bundle,row=AssetLibrary(root).resolve(data["asset"],data["version"])
+            if row["kind"]!="catalog":raise ValueError("Native catalog required")
+            return {"revision":runtime.import_native(data["project"],bundle)},201
         if path == '/api/production/retime':
             from .shot_edit import retime_keyed_shot
             return {"shot":retime_keyed_shot(data["shot"],data["frames"])},200

@@ -114,3 +114,6 @@ User-approved scope boundary: essential workspace stays in Wave 2; advanced nonl
 
 ### Wave 2 frozen development baseline
 All five CI jobs passed at a490d1d: regression 48106831894 (Python 3.11/3.13 and frontend), runtime 48106831831 (native mesh and shared assembly, browser). Freeze agreed essential scope; advanced work remains assigned per WAVE2_ACCEPTANCE.md. Start Wave 3 on a dependent branch. Main unchanged.
+
+### Wave 3 initial implementation
+Created dependent wave-3-assets from Wave 2 freeze 30b53e7. Added immutable content-addressed bundles, version search/filter/pagination, provenance and dependency closure checks, local inbox publishing, native catalog reuse, workspace Assets UI and unit tests. CI pending. Individual asset insertion, thumbnails, license policy and media ingestion integration remain open.

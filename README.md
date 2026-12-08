@@ -652,3 +652,5 @@ Workspace now includes evaluated first-frame geometry for newly rendered native 
 Wave 2 development acceptance is governed by WAVE2_ACCEPTANCE.md. Advanced editorial, 3D and hybrid capabilities remain assigned to Waves 5, 7 and 8. Latest acceptance rerun pending.
 
 Wave 2 development acceptance passed at a490d1d (all five CI jobs). Advanced capabilities remain deferred as documented. Wave 3 begins on a dependent branch.
+
+Wave 3 asset library: use Assets in the workspace, place files in output/asset-inbox/<bundle-name>, declare source/author/license, select files and publish. Versions are immutable; search, filter and verify pinned dependencies. Publish a native catalog from a selected revision and reuse it as a new project. CI pending; individual asset insertion and previews remain open.

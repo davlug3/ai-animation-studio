@@ -1,0 +1,12 @@
+# Wave 3 — Asset management
+
+Goal: reusable local asset library for native and assisted production with versioned content, discovery, provenance, licensing and dependency tracking.
+
+1. Immutable content-addressed bundles, SQLite index, explicit import and integrity tests.
+2. Search/filter, provenance metadata, dependency closure and workspace publishing UI.
+3. Reuse native catalogs through existing validated source snapshots.
+4. Individual native asset/material insertion with ID conflict handling and dependency copying.
+5. Verified media ingestion, previews/thumbnails, license policy and provenance export.
+6. Acceptance: regression, native render with reused assets, browser publish/search/reuse, tamper/path rejection and dependency closure tests.
+
+Initial implementation: steps 1–3 added; acceptance pending. Steps 4–6 open. No automatic paid calls, no main merge. Wave 2 frozen at 30b53e7; deferred Wave 5/7/8/10 work unchanged.

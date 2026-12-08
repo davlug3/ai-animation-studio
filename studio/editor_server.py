@@ -405,7 +405,7 @@ class Handler(SimpleHTTPRequestHandler):
         # Protect both GET and HEAD, including decoded paths and symlink aliases.
         target = Path(self.translate_path(self.path)).resolve()
         root = OUTPUT.resolve()
-        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache'}
+        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache','asset-library','asset-inbox'}
         if not target.is_relative_to(root) or any(part == name or part.startswith(name+'-') for part in target.relative_to(root).parts for name in private):
             self.send_error(404)
             return None
@@ -414,7 +414,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         from urllib.parse import unquote
-        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache'}
+        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache','asset-library','asset-inbox'}
         if any(part.split('-sqlite')[0] in private or any(part.startswith(name + '-') for name in private) for part in unquote(path).split('/')):
             return self.reply({'error':'Private production storage'},404)
         from studio.job_api import dispatch_get, resolve_review_artifact
@@ -433,6 +433,23 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(workspace_api.document(runtime,q['project'][0],q.get('revision',[None])[0]))
             except (ValueError,KeyError,OSError,TypeError):
                 return self.reply({'error':'Project or revision unavailable'},404)
+        if path.startswith('/api/production/assets/'):
+            from studio.asset_library import AssetLibrary
+            from studio.asset_library_api import sources,source_files
+            try:
+                q=parse_qs(urlsplit(self.path).query)
+                library=AssetLibrary(OUTPUT)
+                if path.endswith('/list'):
+                    return self.reply({'assets':library.list(q.get('q',[''])[0],q.get('kind',[''])[0],int(q.get('limit',['100'])[0]),int(q.get('offset',['0'])[0]))})
+                if path.endswith('/sources'):
+                    return self.reply({'sources':sources(OUTPUT)})
+                if path.endswith('/files'):
+                    return self.reply({'files':source_files(OUTPUT,q['source'][0])})
+                if path.endswith('/closure'):
+                    return self.reply({'assets':library.closure(q['asset'][0],q['version'][0])})
+                return self.reply({'error':'Unknown asset endpoint'},404)
+            except (ValueError,KeyError,OSError,TypeError):
+                return self.reply({'error':'Asset request invalid or integrity check failed'},400)
         if path == '/api/production/modules':
             from studio.workspace_parameters import module_registry
             return self.reply({'modules':module_registry(REGISTRY)})

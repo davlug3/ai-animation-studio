@@ -92,3 +92,5 @@ Native director exports workspace-mesh.json per shot, registered in the durable 
 Wave 2 exposes a unified workspace and explicit local execution; later waves deepen editor/runtime capabilities without replacing this foundation. See WAVE2_ACCEPTANCE.md for scope and ownership of deferred work.
 
 Wave 2 is a frozen development baseline at a490d1d. Wave 3 adds an independent asset catalog and immutable provenance/asset records without replacing native source snapshots.
+
+Wave 3 adds AssetLibrary (output/asset-library/index.sqlite and bundles), controlled output/asset-inbox imports, immutable metadata and dependency closure verification, and Assets workspace API/UI. Native source snapshots remain authoritative for rendering. Catalog reuse imports a new native project. Individual asset insertion is future work.
