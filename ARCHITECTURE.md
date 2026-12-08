@@ -104,3 +104,5 @@ Asset and workspace mesh exporters traverse evaluated dependency-graph instances
 Preview-only collection realization supplements dependency graph extraction; logs identify converted collection and preview scene mesh contents. Original immutable bundles remain unchanged.
 
 Conversion validates source mesh polygons immediately after import and again after baking the collection. CI checks source OBJ line records explicitly.
+
+Wave 3 asset library is a verified development baseline at 2ec3f7b. Wave 4 consumes its immutable version references rather than creating a second asset database.

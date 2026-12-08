@@ -664,3 +664,5 @@ Wave 3 native preview acceptance rerun pending after evaluated collection-instan
 Native preview correction: validate converted polygons and realize collection meshes in temporary preview scenes. CI pending.
 
 Wave 3 acceptance follow-up: corrected malformed OBJ smoke fixture; native rerun pending.
+
+Wave 3 development acceptance passed at 2ec3f7b (all five CI jobs); asset library scope frozen. Broader format certification remains deferred.

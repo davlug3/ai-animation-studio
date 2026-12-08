@@ -221,3 +221,5 @@ Mesh snapshot exporters must traverse evaluated dependency-graph object instance
 For isolated asset previews, realize collection instance meshes into temporary ordinary scene objects with world transforms and collection offsets; never save mutations to the source scene. Validate nonempty converted polygons before publication.
 
 Native conversion fixtures must assert real file records before invoking Blender; distinguish malformed test data from importer defects.
+
+Wave 3 development acceptance approved at 2ec3f7b. Preserve deferred format fidelity, untrusted import isolation and advanced runtime orchestration requirements. Main remains unchanged.

@@ -16,3 +16,6 @@ Steps 4–6 initial implementation: catalog entry insertion and material applica
 
 ## Final development acceptance candidate
 Baseline 4b5a52f passed all five CI jobs. Added static format conversion, generated thumbnails, interactive bounded evaluated geometry previews, verified dependency-closure attribution export and runtime acceptance checks. Freeze only after all new CI jobs pass. Supported scope is static OBJ/FBX/glTF/GLB/STL conversion, with actual OBJ runtime smoke; broader format fidelity, rig preservation, untrusted-import isolation and fully durable derivative job orchestration remain release/later-wave requirements. No main merge.
+
+## Frozen development baseline
+Accepted at 2ec3f7b: regression 48116701218 and runtime 48116701605 passed. Deferred requirements remain in WAVE3_ACCEPTANCE.md.

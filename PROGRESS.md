@@ -130,3 +130,6 @@ At 9b89971, regression 48112069562 and browser passed, native runtime 4811206955
 At e2bb3c2, regression and browser passed but native preview reported no geometry. Added conversion polygon validation and explicit realization of collection meshes in isolated preview scenes, with collection/scene diagnostics. Rerun required.
 
 At 984c2f2 native failed conversion polygon validation. Inspection found the CI OBJ fixture encoded literal backslash-n sequences instead of line breaks. Corrected fixture and assert four valid OBJ records before import; added importer mesh-count diagnostics. Prior geometry safeguards retained. Rerun required.
+
+### Wave 3 frozen development baseline
+All five acceptance jobs passed at 2ec3f7b: regression 48116701218 and runtime 48116701605. Native OBJ conversion, preview geometry, reuse and assembly smoke passed. Freeze agreed development scope, not production certification. Start Wave 4 on a dependent branch.
