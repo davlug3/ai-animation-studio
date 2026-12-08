@@ -84,7 +84,105 @@ Every stage can run on its own. Factual claims and third-party rights block publ
 
 ### Assisted external-AI production: explicitly choose no Blender
 
-If Blender isn’t wanted or available, choose **Assisted external AI** instead of silently substituting generated video. Use `/assisted`, `/assist`, `/external-ai`, or `/studio#pipeline` link; `reeler-pipeline assisted`; `python3 -m studio.assisted`; `reeler-assisted`. It now includes a structured interview/brief, stage-by-stage guidance, JSON shotlist contracts, in-chat agent mode vs manual handoff, returned-artifact intake, local FFmpeg assembly, review page, and fail-closed package/release checks. The `/assisted` page is a React + Vite TypeScript app; build it from `frontend/` with `node node_modules/typescript/bin/tsc --noEmit` and `node node_modules/vite/bin/vite.js build`. It includes a Settings panel (gear icon) for pasting API keys from OpenAI, Anthropic, Google, Runway, Kilo Gateway, and Ollama; keys are stored locally in a gitignored file and never committed. `mode="assisted-ai"`, `renderer="external-ai"`, `blender_used=false`. No auto-driving; **Google Flow official API not claimed**. Manual copy-ready handoffs + returned artifacts + source URLs + local checksum + optional FFprobe + explicit human verification. See `docs/assisted-agent.md` and source `SKILL.md`.
+**Assisted production** is Reeler's guided workflow for making videos with external AI tools — without Blender. Use it when you want to produce a reel using ChatGPT, Google Flow, Runway, Google Veo, Kilo Gateway, or another AI app, while Reeler keeps track of your brief, prompts, returned outputs, rights, approvals, and release checks.
+
+Blender is **not** used in assisted mode (`renderer="external-ai"`, `blender_used=false`). Reeler never substitutes generated video for Blender output, and it never auto-drives external apps. You copy prompts into the external app, then paste the results back into Reeler.
+
+#### When to use assisted mode
+- You want to use ChatGPT, Claude, Google Flow, Runway, Google Veo, Kilo Gateway, or another AI app for generation.
+- You don't want to install or run Blender.
+- You want a structured, stage-by-stage workflow with human approvals at every gate.
+- You need to track provenance, rights, consent, and disclosure for each output.
+
+#### What you do (user workflow)
+
+**1. Open `/assisted`**
+```
+python3 -m studio.editor_server
+```
+Then open `http://127.0.0.1:8088/assisted` (canonical) or `/assist` / `/external-ai`. Click **New session**, describe what you want to make, pick an external app (default: ChatGPT), length, aspect ratio, and output type.
+
+**2. Answer the interview**
+Reeler asks a short set of required questions per stage: where it will be published, audience, goal, length, tone, factual vs fiction, references, AI disclosure, voice consent, music license, and more. Answer them in the browser interview form. Later stages reuse your answers.
+
+**3. Work stage by stage**
+Ten guided stages appear in order:
+1. Goal + constraints
+2. Research + fact check
+3. Concept + structure
+4. Script + narration
+5. Storyboard + references
+6. Shotlist + production sheets
+7. Audio + voiceover + music + SFX
+8. Mockups + references
+9. Generate per-shot video + assets
+10. Collect outputs + assemble
+
+For each stage, Reeler shows a copy-ready prompt. Paste it into your external app (or use in-chat mode if your provider supports it), then return the result. Reeler records the output, source, provider, model, rights, and consent.
+
+**4. Set API keys (Settings panel)**
+Click the **Settings** (gear) icon in the topbar. Paste API keys for the providers you plan to use:
+- **Kilo Gateway** — OpenAI-compatible gateway at `ai-gateway.kilo.ai/api/v1`; access to hundreds of models including generous free tiers. Use `KILO_API_KEY` or `KILOCODE_API_KEY`.
+- **OpenAI / ChatGPT** — `OPENAI_API_KEY`
+- **Anthropic / Claude** — `ANTHROPIC_API_KEY`
+- **Google / Gemini / Veo** — `GOOGLE_API_KEY` or `GEMINI_API_KEY`
+- **Runway** — `RUNWAYML_API_SECRET` or `RUNWAY_API_KEY`
+- **Ollama** — local, no key required (`OLLAMA_HOST`)
+
+Keys are stored locally in a gitignored file (`output/secrets.json`), never committed, never shown in full in the UI (only masked last-4 characters). Use **Test connection** to verify a key before relying on it.
+
+**5. Accept or revise outputs**
+Each stage's output stays unapproved until you explicitly accept it. For shots, accept individual shots before treating them as final. Accepted shots are preserved; revisions target only named issues into fresh outputs while keeping the baseline.
+
+**6. Record rights and disclosure**
+Record AI disclosure, disclosure text, voice consent, music/image-video rights, attribution, and third-party sources (`Name | License | Source`). This is a record, not an approval — release approval remains a separate, explicit human decision.
+
+**7. Review, approve, release**
+Review actual outputs (full speed, slow motion, per shot), check facts, safe area, readability, continuity, audio sync, captions, rights, and disclosure. Record explicit approvals with a named reviewer. Only then package; `package --require-release` refuses a bundle whose fail-closed release gate fails.
+
+#### What assisted mode does NOT claim
+- **No auto-driving:** Reeler does not log into ChatGPT, Flow, Runway, Veo, or any other app for you.
+- **No official Flow API:** Google Flow remains manual-only; no third-party auto-driving was added.
+- **No visual/factual/rights approval:** Numeric checks, file existence, and recorded approvals do not verify quality, ownership, consent, or accuracy. Human review remains required.
+- **No Blender output:** assisted mode produces external-AI artifacts only.
+
+#### CLI alternative
+Everything in the browser can also be done from the shell:
+```sh
+# Create a session
+python3 -m studio.pipeline assisted new output/assisted/my-reel \
+  --prompt "A 20s vertical teaser for a reusable water bottle" \
+  --app chatgpt --duration 20 --aspect 9:16 --output-type video
+
+# See interview questions for a stage
+python3 -m studio.pipeline assisted questions output/assisted/my-reel --stage intent
+
+# Record an answer
+python3 -m studio.pipeline assisted answer output/assisted/my-reel \
+  --question platform --value "YouTube Shorts"
+
+# Get a copy-ready stage prompt
+python3 -m studio.pipeline assisted prompt output/assisted/my-reel shotlist --mode handoff
+
+# Import a returned output
+python3 -m studio.pipeline assisted stage-output output/assisted/my-reel shotlist \
+  --json '{"shots":[{"id":"shot_01","title":"Hook","duration_seconds":3,...}]}'
+
+# Record rights and disclosure
+python3 -m studio.pipeline assisted rights output/assisted/my-reel \
+  --json '{"ai_disclosure":true,"disclosure_text":"Made with AI assistance","voice_consent":"approved"}'
+
+# Accept an output with a named reviewer
+python3 -m studio.pipeline assisted approve-output output/assisted/my-reel OUTPUT_ID \
+  --reviewer "Your Name" --note "Visual checked at full speed"
+
+# Assemble and package (fail-closed release gate)
+python3 -m studio.pipeline assisted assemble output/assisted/my-reel
+python3 -m studio.pipeline assisted package output/assisted/my-reel output/packages/my-reel --require-release
+python3 -m studio.pipeline assisted verify output/packages/my-reel --require-release
+```
+
+See `docs/assisted-agent.md` for the full agent workflow, JSON contracts, and safety rules.
 
 ### Creative rendering: no required examples, presets, title-card structure, or shot limits
 
