@@ -16,8 +16,19 @@ FORMATS={".obj",".fbx",".gltf",".glb",".stl"}
 SCRIPT=Path(__file__).with_name("asset_preview_blender.py").resolve()
 
 def _run(args,root,cancel):
-    with (root/"blender.log").open("a") as log:
-        run_bounded(command("blender",args,[root,SCRIPT.parent.parent]),log,cancel,180,max_file_bytes=512*1024**2)
+    import logging
+    logfile=root/"blender.log"
+    try:
+        with logfile.open("a") as log:
+            run_bounded(command("blender",args,[root,SCRIPT.parent.parent]),log,cancel,180,max_file_bytes=512*1024**2)
+    except Exception:
+        # Temporary directories are removed on failure. Keep bounded diagnostics
+        # in local process logs, never return them through the HTTP API.
+        if logfile.is_file():
+            with logfile.open("rb") as stream:
+                stream.seek(max(0,logfile.stat().st_size-8192))
+                logging.getLogger(__name__).error("Blender derivative failed: %s",stream.read().decode("utf-8",errors="replace"))
+        raise
 
 def convert(root,asset,version,path,derived,cancel=None):
     library=AssetLibrary(root);bundle,row=library.resolve(asset,version)

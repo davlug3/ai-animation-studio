@@ -46,16 +46,20 @@ elif mode=="preview":
     scene.frame_set(scene.frame_start)
     deps=bpy.context.evaluated_depsgraph_get()
     parts=[];budget=12000;omitted=0;points=[]
-    for obj in scene.objects:
-        if obj.type!="MESH" or obj.hide_render:continue
-        evaluated=obj.evaluated_get(deps);mesh=evaluated.to_mesh()
+    # Collection instances are evaluated geometry too; scene.objects only
+    # contains the instancing Empty, not its underlying meshes.
+    for item in deps.object_instances:
+        evaluated=item.object
+        if evaluated.type!="MESH" or evaluated.hide_render:continue
+        matrix=item.matrix_world.copy()
+        mesh=evaluated.to_mesh()
         try:
             mesh.calc_loop_triangles()
             total=len(mesh.loop_triangles)
             if not total:continue
             if total>budget:omitted+=total;continue
-            triangles=[[list(evaluated.matrix_world@mesh.vertices[i].co) for i in tri.vertices] for tri in mesh.loop_triangles]
-            parts.append({"name":obj.name,"triangles":triangles})
+            triangles=[[list(matrix@mesh.vertices[i].co) for i in tri.vertices] for tri in mesh.loop_triangles]
+            parts.append({"name":evaluated.name,"triangles":triangles})
             budget-=total
             points.extend(Vector(v) for tri in triangles for v in tri)
         finally:evaluated.to_mesh_clear()

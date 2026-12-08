@@ -658,3 +658,5 @@ Wave 3 asset library: use Assets in the workspace, place files in output/asset-i
 Assets supports inserting catalog models into a native scene, applying a catalog material to a procedural part, previewing verified local media, and importing approved assisted outputs. Reuse requires supported rights and creates a new revision. Model thumbnails and arbitrary file conversion remain pending. CI acceptance pending.
 
 In Assets, select a model bundle and convert a supported static model (OBJ, FBX, GLB, glTF, STL) to a reusable native catalog, or select a catalog entry to generate its thumbnail and interactive orbit preview. Both require local Blender and create new derived versions. Export attribution and licenses as JSON. Use trusted local model files only; conversion does not preserve rigs or animation. New CI pending.
+
+Wave 3 native preview acceptance rerun pending after evaluated collection-instance export correction. Previous regression/browser passed.

@@ -8,9 +8,10 @@ scene.frame_set(scene.frame_start)
 deps=bpy.context.evaluated_depsgraph_get()
 parts=[]
 budget=60000
-for obj in scene.objects:
-    if obj.type!="MESH" or obj.hide_render:continue
-    evaluated=obj.evaluated_get(deps)
+for item in deps.object_instances:
+    evaluated=item.object
+    if evaluated.type!="MESH" or evaluated.hide_render:continue
+    matrix=item.matrix_world.copy()
     mesh=evaluated.to_mesh()
     try:
         mesh.calc_loop_triangles()
@@ -19,9 +20,9 @@ for obj in scene.objects:
             continue
         triangles=[]
         for tri in mesh.loop_triangles:
-            triangles.append([list(evaluated.matrix_world @ mesh.vertices[i].co) for i in tri.vertices])
+            triangles.append([list(matrix @ mesh.vertices[i].co) for i in tri.vertices])
         if triangles:
-            parts.append({"name":obj.name,"triangles":triangles})
+            parts.append({"name":evaluated.name,"triangles":triangles})
             budget-=count
     finally:
         evaluated.to_mesh_clear()

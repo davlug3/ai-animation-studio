@@ -33,6 +33,9 @@ def main():
     for name in ("thumbnail.png","workspace-mesh.json"):
         path,_=preview(root,rendered["asset"],rendered["version"],name)
         assert path.stat().st_size>0
+        if name=="workspace-mesh.json":
+            geometry=json.loads(path.read_text())
+            assert sum(len(p["triangles"]) for p in geometry["parts"])==1,geometry
     report=attribution(root,rendered["asset"],rendered["version"])
     assert len(report["assets"])==3
     revision=reuse(runtime,"ci-native",revision,catalog["asset"],catalog["version"],"bottle",spec["scenes"][0]["id"],"reused_bottle")

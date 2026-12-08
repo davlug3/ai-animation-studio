@@ -123,3 +123,6 @@ Added pinned catalog entry insertion, per-instance procedural material replaceme
 
 ### Wave 3 derivative and attribution acceptance candidate
 Baseline 4b5a52f passed all five CI checks (48110486942, 48110487301). Added explicit local static model conversion (OBJ/FBX/glTF/GLB/STL to native collection catalog), Blender thumbnail and bounded interactive mesh derivatives, and dependency-closure attribution JSON export. Added unit guards and actual OBJ conversion/preview/reuse runtime smoke. New CI pending. Static conversion does not preserve rig animation or guarantee all format/material combinations; only trusted local files should be imported. No production freeze until acceptance passes.
+
+### Wave 3 native preview correction
+At 9b89971, regression 48112069562 and browser passed, native runtime 48112069559 failed during preview subprocess. Corrected evaluated geometry traversal to include Blender collection instances in both asset and workspace exporters; added bounded local subprocess diagnostics and exact triangle assertion for the converted OBJ. Cause is inferred from scene construction; rerun required. No freeze yet.
