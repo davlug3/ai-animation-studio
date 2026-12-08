@@ -8,3 +8,16 @@ FIELDS=[
 ]
 def fields():
     return FIELDS
+
+def validate(spec):
+    import math
+    for field in FIELDS:
+        value=spec
+        try:
+            for key in field["path"]: value=value[key]
+        except (KeyError,IndexError,TypeError):
+            raise ValueError("Missing parameter: "+field["label"])
+        if field.get("type")=="boolean":
+            if type(value) is not bool: raise ValueError("Expected boolean")
+        elif type(value) not in (int,float) or not math.isfinite(value) or not field["min"]<=value<=field["max"] or (value-field["min"])%field["step"]:
+            raise ValueError("Invalid parameter: "+field["label"])

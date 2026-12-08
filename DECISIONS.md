@@ -191,3 +191,6 @@ Use existing React bundle with pathname-selected workspace; retain legacy routes
 
 ## Wave 2 extensions
 Use a lightweight projected position proxy without adding a 3D dependency; do not represent it as native evaluated geometry. Preserve full production spec validation when saving field and shot edits. Store visual decisions append-only against verified manifest and revision, separate from release approval. Hybrid library links pin a native revision but reference a legacy assisted session; they do not imply integrated execution.
+
+## Workspace verification correction
+Explicitly label project/source/revision selectors, propagate failed revision loads to action error handling, clear media selection on project change, validate server-defined fields on revision save and expose persisted visual review history.

@@ -93,3 +93,6 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 ### Wave 2 — integrated extensions
 - Added interactive projected 3D position-proxy layout with orbit/elevation/zoom and object translation, server-defined render control fields, shot reordering and frame-duration edits, comparison pinning and append-only visual review decisions, assisted/hybrid project links with pinned native revision. Added tests for links, review evidence and field definitions. CI pending.
 - Not full evaluated geometry, rotation/scale gizmos, full nonlinear editing, generic legacy parameter integration or unified hybrid execution. Visual review history exists via API; UI records decisions but does not yet display history. Assisted links refer to mutable legacy sessions. No paid calls. Main unchanged.
+
+### Wave 2 verification correction
+- Runtime smoke 48092241484: native passed, browser failed locating exact Source label; frontend build passed in regression 48092241686, Python jobs pending at check. Added explicit accessible labels, stronger browser assertions, visible persisted review history, parameter validation and project-change cleanup. New CI pending.

@@ -33,6 +33,8 @@ def document(runtime, project, revision=None):
 def revise(runtime, project, expected_head, spec):
     if not isinstance(spec,dict):
         raise ValueError("Expected native production specification")
+    from .workspace_parameters import validate
+    validate(spec)
     old=runtime.resolve_native({"project":project,"revision":expected_head})
     if runtime.projects.get(project)["project"]["head"] != expected_head:
         raise ValueError("Revision conflict")

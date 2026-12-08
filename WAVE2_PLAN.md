@@ -24,3 +24,6 @@ Implemented first-pass navigation, native library/import/revision selection, sce
 
 ## Integrated extensions checkpoint
 First implementations added in all five workstreams: projected scene proxies with translation, server-defined render fields, shot reorder/duration, pinned comparison and persisted visual decisions, assisted/hybrid library links. Full evaluated geometry, generic legacy runtime parameters, nonlinear trimming/retiming, visible review history, and unified hybrid editing/execution remain open. CI pending; no production acceptance claim.
+
+## Verification correction
+Native and frontend passed at 04e4dc5; browser failed exact Source selector. Corrected accessible labels and expanded tests; added review history and server field validation. Rerun required. Full evaluated geometry and nonlinear/hybrid editing remain open.

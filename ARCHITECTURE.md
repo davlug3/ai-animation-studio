@@ -78,3 +78,5 @@ ProductionWorkspace provides overview, project library, scene/shot inspector, re
 
 ## Wave 2 extensions
 SceneViewport projects object locations and exposes orbit and translation controls. ParameterFields consumes server-declared render field definitions; native engine validation remains authoritative. Shot sequence edits reorder shots and change frame counts, without full trimming/retiming of animation. visual_review stores append-only decisions bound to verified manifests. Linked assisted/hybrid records share ProjectStore and optionally pin native revisions. Actual geometry viewport, comprehensive generic settings, full nonlinear editing and hybrid execution remain pending.
+
+Workspace revision save now validates declared render field constraints before native inspection. Review UI retrieves append-only decision history. Browser smoke includes proxy viewport and shot reordering; actual mesh viewport and full hybrid editing remain open.
