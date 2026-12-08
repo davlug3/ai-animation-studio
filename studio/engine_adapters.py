@@ -9,7 +9,7 @@ from .media_contracts import identifier
 
 class NativeAdapter:
     safe_diagnostics = True
-    def __init__(self, resolve_source, output_root, execute=None, register_result=False, timeout=1800, cache=None, max_memory_bytes=None, max_file_bytes=None):
+    def __init__(self, resolve_source, output_root, execute=None, register_result=False, timeout=1800, cache=None, max_memory_bytes=None, max_file_bytes=None, aggregate_memory_bytes=None, aggregate_output_bytes=None):
         self.resolve_source = resolve_source
         self.output_root = Path(output_root).resolve()
         self.execute = execute
@@ -17,6 +17,8 @@ class NativeAdapter:
         self.cache = cache
         self.max_memory_bytes = max_memory_bytes
         self.max_file_bytes = max_file_bytes
+        self.aggregate_memory_bytes = aggregate_memory_bytes
+        self.aggregate_output_bytes = aggregate_output_bytes
         self.register_result = register_result
 
     def __call__(self, job, cancel):
@@ -35,6 +37,9 @@ class NativeAdapter:
             key = self.cache.key(inspect_plan(source)['inputs'])
             cached = self.cache.restore(key, output)
             if cached is not None:
+                if self.aggregate_output_bytes is not None:
+                    from .aggregate_limits import directory_bytes
+                    if directory_bytes(output)>self.aggregate_output_bytes: raise ValueError('Cached output exceeds budget')
                 return {'kind':'native','output':output.relative_to(self.output_root).as_posix(),
                         'manifest':cached,'approval':'pending','cache_hit':True} if not cancel.is_set() else False
         if self.execute is not None:
@@ -42,7 +47,7 @@ class NativeAdapter:
         elif os.name == 'posix':
             with (output.parent / (output.name + '.log')).open('w') as log:
                 run_bounded([sys.executable, '-m', 'studio.director', 'execute',
-                             str(source), '--output', str(output)], log, cancel, self.timeout, self.max_memory_bytes, self.max_file_bytes)
+                             str(source), '--output', str(output)], log, cancel, self.timeout, self.max_memory_bytes, self.max_file_bytes, self.aggregate_memory_bytes, output, self.aggregate_output_bytes)
             result = json.loads((output / 'run.json').read_text())
         else:
             raise RuntimeError('Bounded native execution requires POSIX; use legacy director on Windows')

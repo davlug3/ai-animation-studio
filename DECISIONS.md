@@ -179,3 +179,6 @@ Reconcile actual costs only with explicit evidence, preserving immutable reserva
 
 ## Batch 11
 Keep private production storage out of generic static serving for GET and HEAD. Expose only registered, verified passive media from completed jobs via an explicit review endpoint. Do not serve run HTML, provider metadata or database files through that endpoint.
+
+## Batch 12
+Use streaming single byte ranges for passive media and reject directory listing. Aggregate watchdogs are sampled safeguards, not hard quotas. Cancellation of recorded remote operations requires an explicit trusted adapter capability and never implies terminal state or refunded cost. Native project queue submission does not start an implicit worker.

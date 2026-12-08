@@ -18,3 +18,6 @@ Do not merge or claim Wave 1 accepted on this document alone.
 
 ## Batch 11 update
 Batch 10 failed one resource test; explicit buffered flush correction pending CI. Added resolved-path static fallback GET/HEAD guard and checksum-verified passive review endpoint. Remaining: static directory listings, file serving race resistance, media range streaming, full frontend project workflow, aggregate quotas, actual provider cancellation and billing evidence, final hosted acceptance.
+
+## Batch 12 update
+Added media range streaming and HEAD, disabled static directory listing, native project queue control, aggregate watchdogs and explicit remote cancellation capability dispatch. Outstanding: hard aggregate OS quotas, actual built-in provider cancellation and live billing evidence, race-resistant media serving, full project editor integration, and final CI/acceptance. Sampled limits are not hard ceilings. No paid calls made.

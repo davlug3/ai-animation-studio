@@ -74,3 +74,9 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 ### Batch 11 — resource regression and media review
 - Batch 10 regression 48086027626 failed one of 271 tests (buffered file write did not explicitly flush); frontend passed, Python 3.13 canceled by matrix. Corrected test to explicitly flush. Rerun required.
 - Added GET/HEAD static fallback guard using resolved filesystem path, registered checksum-verified passive media route and frontend artifact links; added tests for incomplete, tampered and unregistered artifacts. Browser media playback and full security audit still pending. No remote paid calls. Batch 11 CI pending.
+
+### Batch 12 — streaming, project submission and aggregate monitoring
+- Added single-range passive media streaming and HEAD support, disabled static directory listings, native project listing and queue submission in React monitor. Added range tests.
+- Added optional Linux process-group RSS and output-directory size watchdogs with runtime CLI flags. Sampling can overshoot; hard aggregate quotas still require cgroups/filesystem quotas. Added directory accounting test.
+- Added explicit recorded-operation cancellation service using trusted adapter capability, retaining cost reservations until reconciliation. Built-in provider cancel endpoints are not implemented or verified; mock test only. Live paid testing deferred.
+- Batch 11 workflow status at check: Runtime smoke in_progress/pending; Regression in_progress/pending. Batch 12 CI pending. Full project editing and final acceptance remain open.

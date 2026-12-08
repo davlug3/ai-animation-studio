@@ -84,3 +84,9 @@ class CostLedger:
     def record_operation(self, attempt, provider, operation):
         with self.transaction() as db:
             db.execute("INSERT INTO operations VALUES (?,?,?)",(attempt,provider,operation))
+
+    def operation(self, attempt):
+        with self.transaction() as db:
+            row=db.execute("SELECT provider,operation FROM operations WHERE attempt=?",(attempt,)).fetchone()
+            if row is None: raise ValueError("No recorded operation")
+            return {"provider":row[0],"operation":row[1]}

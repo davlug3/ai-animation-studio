@@ -379,6 +379,28 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kw):super().__init__(*args,directory=str(OUTPUT),**kw)
     def reply(self,data,code=200):
         b=json.dumps(data).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
+    def list_directory(self, path):
+        self.send_error(404)
+        return None
+
+    def do_HEAD(self):
+        if urlsplit(self.path).path == '/api/production/jobs/artifact':
+            return self.production_media(head=True)
+        return super().do_HEAD()
+
+    def production_media(self, head=False):
+        from studio.job_api import resolve_review_artifact
+        from studio.review_stream import serve
+        try:
+            media = resolve_review_artifact(self.path, OUTPUT)
+        except (ValueError, KeyError, OSError, TypeError):
+            self.send_error(404)
+            return
+        try:
+            serve(self, media, head=head)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     def send_head(self):
         # Protect both GET and HEAD, including decoded paths and symlink aliases.
         target = Path(self.translate_path(self.path)).resolve()
@@ -397,11 +419,11 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply({'error':'Private production storage'},404)
         from studio.job_api import dispatch_get, resolve_review_artifact
         if path == '/api/production/jobs/artifact':
-            try:
-                media = resolve_review_artifact(self.path, OUTPUT)
-            except (ValueError, KeyError, OSError, TypeError):
-                return self.reply({'error':'Artifact unavailable'},404)
-            return self.ui_file(media)
+            return self.production_media()
+        if path == '/api/production/projects':
+            from studio.project_store import ProjectStore
+            db = OUTPUT / 'production-projects.sqlite'
+            return self.reply({'projects':ProjectStore(db).list_projects() if db.is_file() else []})
         durable = dispatch_get(self.path, OUTPUT / 'production-jobs.sqlite')
         if durable is not None:
             return self.reply(*durable)

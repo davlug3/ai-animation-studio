@@ -6,8 +6,20 @@ export function JobMonitor() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
+  const [projects,setProjects] = useState<{id:string;mode:string;head:string}[]>([]);
+  const [selected,setSelected] = useState('');
+  async function submit() {
+    const project = projects.find(p=>p.id===selected);
+    if (!project) return;
+    try {
+      const response = await fetch('/api/production/jobs/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project:project.id,revision:project.head})});
+      if (!response.ok) throw new Error('Submission failed or revision already queued.');
+      setError('');
+    } catch(e) {setError(e instanceof Error ? e.message : 'Submission failed.');}
+  }
   useEffect(() => {
     if (!open) return;
+    void fetch('/api/production/projects').then(r=>{if(!r.ok) throw new Error('Projects unavailable');return r.json();}).then(b=>setProjects(b.projects.filter((p:{mode:string})=>p.mode==='native'))).catch(()=>setProjects([]));
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     async function refresh() {
@@ -39,6 +51,7 @@ export function JobMonitor() {
     <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>Production jobs</button>
     {open && <div>
       <p>Durable native jobs. Workers run explicitly from the CLI.</p>
+      <label>Native project <select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Choose imported project</option>{projects.map(p=><option key={p.id} value={p.id}>{p.id}</option>)}</select></label><button disabled={!selected} onClick={()=>void submit()}>Queue render</button>
       {error && <p role="status">{error}</p>}
       {!error && !jobs.length && <p>No jobs yet.</p>}
       {jobs.map(job => <div key={job.id} style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}>

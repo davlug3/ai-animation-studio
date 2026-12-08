@@ -66,3 +66,6 @@ CostLedger adds settlements and remote operation tables. Managed provider callba
 
 ## Batch 11
 Static send_head resolves paths before excluding private production roots, including symlink aliases. Job review endpoint validates completed job, manifest membership and checksum, then serves allowlisted image/video/audio files. JobMonitor links these artifacts. This is basic review, not full editor integration; range streaming and race-resistant file serving remain open.
+
+## Batch 12
+Review streaming supports GET/HEAD, single ranges, 416 and bounded chunks. Native project list feeds a queue control in JobMonitor. POSIX supervisor optionally samples Linux group RSS and output directory bytes. Provider reconciliation service dispatches recorded operation cancellation to a trusted adapter capability, with no automatic release of reserves. Built-in provider cancellation and hard aggregate quota enforcement remain open.
