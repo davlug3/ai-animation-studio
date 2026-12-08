@@ -6,11 +6,12 @@ from .execution_budget import ExecutionBudget
 from .media_contracts import identifier
 
 class ProviderWorker:
-    def __init__(self, resolve_request, output_root, providers, probe=_media_probe):
+    def __init__(self, resolve_request, output_root, providers, probe=_media_probe, ledger=None):
         self.resolve_request = resolve_request
         self.root = Path(output_root).resolve()
         self.providers = dict(providers)
         self.probe = probe
+        self.ledger = ledger
 
     def __call__(self, job, cancel):
         if cancel.is_set():
@@ -33,6 +34,8 @@ class ProviderWorker:
         # Timeout must be enforced by the registered provider transport.
         if getattr(provider, "timeout", None) is None or provider.timeout > budget.max_seconds:
             raise ValueError("Provider timeout exceeds budget")
+        if self.ledger is not None:
+            self.ledger.reserve(job['project'], job['attempt'], request['estimate_microusd'])
         media = output / "clip.mp4"
         response = provider.generate_clip(request["prompt"], media, request.get("settings", {}))
         if cancel.is_set() or response.get("mode") != "api":

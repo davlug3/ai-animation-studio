@@ -1,16 +1,19 @@
 """Trusted native director and returned-artifact adapters."""
 from pathlib import Path
+import json
+import os
+import sys
+from .process_runner import run_bounded
 from .artifact_integrity import verify, artifact
 from .media_contracts import identifier
 
 class NativeAdapter:
     safe_diagnostics = True
-    def __init__(self, resolve_source, output_root, execute=None, register_result=False):
+    def __init__(self, resolve_source, output_root, execute=None, register_result=False, timeout=1800):
         self.resolve_source = resolve_source
         self.output_root = Path(output_root).resolve()
-        if execute is None:
-            from .director import execute
         self.execute = execute
+        self.timeout = timeout
         self.register_result = register_result
 
     def __call__(self, job, cancel):
@@ -23,7 +26,15 @@ class NativeAdapter:
         output.parent.mkdir(parents=True, exist_ok=True)
         if output.exists():
             raise ValueError("Attempt output already exists")
-        result = self.execute(source, output)
+        if self.execute is not None:
+            result = self.execute(source, output)
+        elif os.name == 'posix':
+            with (output.parent / (output.name + '.log')).open('w') as log:
+                run_bounded([sys.executable, '-m', 'studio.director', 'execute',
+                             str(source), '--output', str(output)], log, cancel, self.timeout)
+            result = json.loads((output / 'run.json').read_text())
+        else:
+            raise RuntimeError('Bounded native execution requires POSIX; use legacy director on Windows')
         if cancel.is_set() or result.get("status") != "ready_for_review":
             return False
         verify(output, result.get("render_checkpoint", []))

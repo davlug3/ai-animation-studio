@@ -52,3 +52,7 @@ Job schema v2 adds result JSON, atomically committed only on a valid successful 
 
 ## Batch 7 safeguards
 Artifact integrity compares descriptor and path identity, size, mtime and ctime, ignoring atime. Native callback logs diagnostic exceptions; external callbacks retain exception type only. ExecutionBudget validates per-attempt duration configuration, output size, disk preflight and estimated cost in integer micro-USD. ProviderWorker wraps trusted registered generate_clip providers, validates a returned video via ffprobe and registers sanitized checksum evidence. It is not yet registered in Runtime; actual billing, hard wall-time enforcement, cancellation and streaming download caps are not implemented.
+
+
+## Batch 8 execution controls
+NativeAdapter invokes studio.director in a supervised POSIX process group with deadline and attempt log; worker lease cancellation signals the supervisor. Injected callbacks are not process-supervised. CostLedger stores project estimated-cost caps and attempt reservations in separate SQLite storage. Runtime.submit_external and run_external_once accept external-request revisions and require an independently authorized callback and registered provider; reservation is made before provider execution. This does not enforce actual provider billing, remote operation termination, or hard disk/memory limits. No provider credentials persisted by these services. Automatic cache reuse remains pending.

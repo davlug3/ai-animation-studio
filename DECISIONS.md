@@ -165,3 +165,7 @@ Use GitHub-hosted Actions as a secondary execution environment for bounded CPU r
 
 ## Batch 7
 Ignore access-time changes in artifact verification; retain file identity and mutation checks. Log native diagnostics locally without exposing errors in the job API. Provider execution defaults to zero authorized spend; explicit trusted estimate and approval required. Do not claim estimates as hard billing caps or post-download checks as hard storage limits.
+
+
+## Batch 8
+Use a POSIX process group for bounded native execution; terminate descendants on cancellation/deadline. Unsupported Windows bounded mode fails explicitly rather than silently losing safeguards. Reserve estimated provider cost transactionally before calls, never automatically refund uncertain attempts. Trusted authorization is separate from stored request data; paid calls remain opt-in and no default UI/CLI triggers them.

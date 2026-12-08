@@ -12,6 +12,8 @@ from .job_worker import Worker
 from .production_contracts import Executor
 from .production_service import ProductionService
 from .project_store import ProjectStore
+from .cost_ledger import CostLedger
+from .provider_worker import ProviderWorker
 
 
 class Runtime:
@@ -77,6 +79,33 @@ class Runtime:
     def submit_native(self, project, revision):
         self.resolve_native({"project": project, "revision": revision})
         return self.service.submit(project, revision, [{"id": "render", "executor": "blender"}])
+
+    def submit_external(self, project, revision):
+        data = self.projects.get(project, revision)
+        if data['project']['mode'] not in ('assisted', 'hybrid'):
+            raise ValueError('External jobs require assisted or hybrid mode')
+        if data['revision']['document'].get('kind') != 'external-request':
+            raise ValueError('Expected external request revision')
+        return self.service.submit(project, revision, [{'id':'generate','executor':'external'}])
+
+    def run_external_once(self, providers, authorize_request, probe=None):
+        """Caller supplies trusted provider registry and independent authorization policy."""
+        ledger = CostLedger(self.root / 'production-costs.sqlite')
+        def resolve(job):
+            data = self.projects.get(job['project'], job['revision'])
+            document = data['revision']['document']
+            if document.get('kind') != 'external-request':
+                raise ValueError('Expected external request revision')
+            request = authorize_request(job, document)
+            if not isinstance(request, dict) or request.get('approved') is not True:
+                raise ValueError('External execution not authorized')
+            return request
+        kwargs = {'ledger': ledger}
+        if probe is not None:
+            kwargs['probe'] = probe
+        adapter = ProviderWorker(resolve, self.root / 'production-attempts', providers, **kwargs)
+        self.jobs.recover_expired()
+        return Worker(self.jobs, {Executor.EXTERNAL: adapter}).run_once(Executor.EXTERNAL)
 
     def run_native_once(self, execute=None):
         self.jobs.recover_expired()

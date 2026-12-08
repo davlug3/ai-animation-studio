@@ -619,3 +619,6 @@ The Runtime smoke GitHub Actions workflow runs a small native CPU render and bro
 
 
 Hosted smoke evidence revealed a likely filesystem access-time false positive after successful native rendering; the verifier now ignores atime changes and awaits rerun confirmation. Experimental provider preflight and callback modules require explicit approval and a trusted cost estimate. They are not wired to the default runtime and do not enforce provider billing or hard process limits.
+
+
+Hosted regression and runtime smoke passed for batch 7. Batch 8 introduces bounded POSIX native execution and an experimental external worker API with trusted provider registry, explicit authorization and cumulative estimated-cost reservations. Windows bounded runtime and live provider verification remain pending; existing legacy director can still be used. Estimated cost caps are not guarantees of actual provider billing.
