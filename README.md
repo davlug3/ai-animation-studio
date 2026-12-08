@@ -668,3 +668,5 @@ Wave 3 acceptance follow-up: corrected malformed OBJ smoke fixture; native rerun
 Wave 3 development acceptance passed at 2ec3f7b (all five CI jobs); asset library scope frozen. Broader format certification remains deferred.
 
 Wave 4 begins with the Director workspace: enter a brief, generate a provider-neutral JSON request, paste an agent plan, validate/save an immutable revision and explicitly approve it. No provider call or render is automatic. Native compilation and direct provider integration are next. Wave 3 remains frozen.
+
+Director generation uses REELER_DIRECTOR_PROVIDER (default ollama), REELER_DIRECTOR_MODEL, and optional REELER_DIRECTOR_BASE_URL configured on the server; remote calls may cost money and require explicit confirmation. One validation repair attempt is permitted. Approved plans can produce native authoring contracts and compile agent JSON with explicit catalog bindings; assisted/hybrid handoffs create a linked session with a director-handoff.json sidecar for manual stage review. New CI pending.

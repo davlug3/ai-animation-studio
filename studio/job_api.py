@@ -34,7 +34,7 @@ def dispatch_get(url, database):
         return {"error": str(exc)}, 400
 
 POST_ROUTES = {"/api/production/jobs/submit", "/api/production/jobs/cancel",
-               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted", "/api/production/assets/convert", "/api/production/assets/generate-preview", "/api/production/director/request", "/api/production/director/save", "/api/production/director/approve"}
+               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted", "/api/production/assets/convert", "/api/production/assets/generate-preview", "/api/production/director/request", "/api/production/director/save", "/api/production/director/approve", "/api/production/director/generate", "/api/production/director/native-request", "/api/production/director/compile", "/api/production/director/assisted-handoff"}
 
 def dispatch_post(path, data, root, repository=None):
     if path not in POST_ROUTES:
@@ -46,6 +46,17 @@ def dispatch_post(path, data, root, repository=None):
             raise ValueError("Expected object")
         if path.startswith('/api/production/director/'):
             from . import director_planning as planning
+            from . import director_handoff as handoff
+            from .providers import ProviderError
+            if path.endswith('/generate'):
+                try:return handoff.generate(root,data),200
+                except ProviderError:return {"error":"Configured planning provider unavailable or incomplete"},422
+            if path.endswith('/native-request'):
+                return handoff.native_request(root,data["name"],data["revision"]),200
+            if path.endswith('/compile'):
+                return {"revision":handoff.compile_native(Runtime(root),data["name"],data["revision"],data["project"],data["response"],data.get("bindings",[]))},201
+            if path.endswith('/assisted-handoff'):
+                return handoff.assisted_handoff(Runtime(root),data["name"],data["revision"],data["project"],data["session"],data.get("native_project")),201
             if path.endswith('/request'):
                 return planning.request(root,data["brief"]),200
             if path.endswith('/save'):

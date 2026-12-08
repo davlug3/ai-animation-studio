@@ -136,3 +136,6 @@ All five acceptance jobs passed at 2ec3f7b: regression 48116701218 and runtime 4
 
 ### Wave 4 initial implementation
 Wave 3 frozen at c788080 after all five checks passed on 2ec3f7b. Created wave-4-director. Added provider-neutral brief/plan contract, immutable director plan revisions, explicit approval, frame/continuity/camera/asset validation, factual and rights warnings, manual agent handoff and Director workspace UI. Unit tests and runtime CI branch coverage added. Pending: direct provider integration, native compilation/handoff, deeper feasibility and continuity checks, browser acceptance. CI pending.
+
+### Wave 4 integrated acceptance candidate
+Initial 4ab4c62 passed regression 48164665003 and runtime 48164665007. Added explicitly authorized server-configured provider generation with one repair attempt, relevance-ranked asset candidates, revision-aware generation and history, approved native authoring contract, deterministic compilation checks and staged pinned catalog reuse, assisted/hybrid session handoff, short-shot/jump-cut warnings and browser/native smoke coverage. New CI pending. Assisted handoff is a pinned JSON sidecar requiring manual stage review; no generated media or independent factual verification. Native authoring response still provided by agent; no automatic render.

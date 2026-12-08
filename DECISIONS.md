@@ -226,3 +226,5 @@ Wave 3 development acceptance approved at 2ec3f7b. Preserve deferred format fide
 
 ## Wave 4 director boundary
 Creative plans are immutable reviewed data in director-plans.sqlite, separate from executable native snapshots. Reuse existing provider and native authoring contracts. No automatic paid call or rendering. Exact frame totals, shot continuity links, pinned assets and explicit approvals are validated; factual source claims are not independently verified.
+
+Wave 4 provider calls require explicit authorization, use operator-configured provider/model/endpoint and allow at most two requests per generation. Native compiler checks exact approved shot IDs/order/scenes/frames/lenses/fps/aspect and explicit asset bindings; stage library reuse in temporary runtime before final snapshot. Assisted/hybrid handoff preserves approved shot instructions in session sidecar and retains manual stage gates. No automatic paid execution.

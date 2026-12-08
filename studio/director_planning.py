@@ -29,7 +29,10 @@ def request(root,data):
     b=brief(data)
     library=AssetLibrary(root)
     # Bounded candidate metadata; no file contents, paths, or provider secrets.
-    assets=[{"asset":a["asset"],"version":a["version"],"kind":a["kind"],"title":a["title"],"tags":a["document"]["tags"],"license":a["document"]["provenance"]["license"]} for a in library.list(limit=100)]
+    candidates=library.list(limit=200)
+    terms=set((b["prompt"]+" "+b["tone"]).lower().split())
+    candidates.sort(key=lambda a:len(terms & set((a["title"]+" "+" ".join(a["document"]["tags"])).lower().split())),reverse=True)
+    assets=[{"asset":a["asset"],"version":a["version"],"kind":a["kind"],"title":a["title"],"tags":a["document"]["tags"],"license":a["document"]["provenance"]["license"]} for a in candidates[:100]]
     return {"contract":"reeler.director.plan.v1","brief":b,"asset_candidates":assets,"instructions":["Return a single JSON object with story, characters, shots, claims, limitations.","Story is a nonempty string. Characters: [{id,description}].","Shots: [{id,frames,scene,action,narration,camera:{size,angle,movement,lens_mm},characters:[ids],assets:[{asset,version}],continuity_in,continuity_out,executor}].","Total frames must equal seconds * fps. Explicit continuity between adjacent shots. Executor native or assisted, consistent with mode.","Claims: [{claim,source,status}] where status is unverified or sourced; source is a reference, not verification. Limitations: strings.","Do not invent asset versions. Report missing assets and unsupported capabilities in limitations. Do not execute tools or code."]}
 
 def validate(root,b,plan):
@@ -48,7 +51,7 @@ def validate(root,b,plan):
         chars.add(cid)
     shots=plan["shots"]
     if not isinstance(shots,list) or not 1<=len(shots)<=120:raise ValueError("Invalid shot count")
-    ids=set();total=0;last=None;warnings=[];library=AssetLibrary(root);seen=set()
+    ids=set();total=0;last=None;previous_camera=None;warnings=[];library=AssetLibrary(root);seen=set()
     for shot in shots:
         if not isinstance(shot,dict) or set(shot)!={"id","frames","scene","action","narration","camera","characters","assets","continuity_in","continuity_out","executor"}:raise ValueError("Invalid shot fields")
         sid=identifier(shot["id"])
@@ -63,6 +66,10 @@ def validate(root,b,plan):
         camera=shot["camera"]
         if not isinstance(camera,dict) or set(camera)!={"size","angle","movement","lens_mm"}:raise ValueError("Invalid camera")
         for key in ("size","angle","movement"):string(camera[key],200)
+        signature=(shot["scene"],camera["size"],camera["angle"],camera["movement"])
+        if previous_camera==signature:warnings.append("Potential jump cut: "+sid)
+        previous_camera=signature
+        if shot["frames"]<b["fps"]//2:warnings.append("Very short shot: "+sid)
         lens=camera["lens_mm"]
         if type(lens) not in (int,float) or not 1<=lens<=1000:raise ValueError("Invalid lens")
         if shot["executor"] not in ("native","assisted") or (b["mode"]!="hybrid" and shot["executor"]!=b["mode"]):raise ValueError("Executor mismatch")

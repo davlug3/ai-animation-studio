@@ -453,6 +453,11 @@ class Handler(SimpleHTTPRequestHandler):
                 q=parse_qs(urlsplit(self.path).query)
                 db=store(OUTPUT)
                 if path.endswith('/list'):return self.reply({'plans':db.list_projects()})
+                if path.endswith('/revisions'):
+                    db.get(q['name'][0])
+                    with db.transaction() as conn:
+                        rows=[dict(row) for row in conn.execute('SELECT id,parent FROM revisions WHERE project=? ORDER BY rowid DESC',(q['name'][0],))]
+                    return self.reply({'revisions':rows})
                 if path.endswith('/document'):return self.reply(db.get(q['name'][0],q.get('revision',[None])[0]))
                 return self.reply({'error':'Unknown director endpoint'},404)
             except (ValueError,KeyError,OSError,TypeError):

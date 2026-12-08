@@ -11,3 +11,6 @@ Goal: turn natural-language briefs into reviewed production plans and validated 
 7. Acceptance: malformed plan rejection, frame and continuity checks, pinned asset integrity, stale revisions, no implicit provider calls, native compiled render and browser workflow.
 
 Initial implementation covers foundational contracts, validation, revision/approval store, manual handoff and UI. Remaining steps include direct providers, compilation, richer continuity/feasibility, revision UI and end-to-end acceptance. CI pending. Main unchanged; no production certification.
+
+## Integrated candidate
+Initial baseline 4ab4c62 passed both workflows. Added explicit provider calls, one repair, ranked asset suggestions, revision-aware regeneration/history, approved native compilation, assisted/hybrid handoff and feasibility warnings; browser and native smoke expanded. New CI pending. Manual native authoring response, assisted stage review, human factual verification, actual provider endpoint smoke and broader visual fidelity remain boundaries. No freeze until acceptance passes.

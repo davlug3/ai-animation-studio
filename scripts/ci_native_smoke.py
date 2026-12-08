@@ -41,6 +41,20 @@ def main():
     assert len(report["assets"])==3
     revision=reuse(runtime,"ci-native",revision,catalog["asset"],catalog["version"],"bottle",spec["scenes"][0]["id"],"reused_bottle")
     revision=reuse(runtime,"ci-native",revision,converted["asset"],converted["version"],"ImportedModel",spec["scenes"][0]["id"],"converted_triangle")
+    # Compile an approved director plan through the real native engine.
+    from studio import director_planning as planning
+    from studio.director_handoff import compile_native
+    b={"prompt":"CI director proof","audience":"general","tone":"cinematic","language":"English","seconds":1,"fps":4,"aspect":"16:9","mode":"native","factual_status":"fiction"}
+    authored=json.loads((source/"production.json").read_text())
+    authored["fps"]=4
+    shots=[{"id":x["id"],"frames":x["frames"],"scene":x["scene"],"action":"Show product","narration":"","camera":{"size":"wide" if i==0 else "close","angle":"eye level","movement":"push","lens_mm":x["camera"]["lens_mm"]},"characters":[],"assets":[],"continuity_in":str(i),"continuity_out":str(i+1),"executor":"native"} for i,x in enumerate(authored["shots"])]
+    director=planning.save(root,"ci-director",b,{"story":"Product demonstration","characters":[],"shots":shots,"claims":[],"limitations":[]})
+    director=planning.approve(root,"ci-director",director,"CI reviewed fixture")
+    authored_response={"brief":{"prompt":b["prompt"],"required_capabilities":[],"limitations":[]},"production":authored,"assets":json.loads((source/"assets.json").read_text())}
+    compiled=compile_native(runtime,"ci-director",director,"ci-compiled",authored_response)
+    compiled_job=runtime.submit_native("ci-compiled",compiled)
+    finished=runtime.run_native_once()
+    assert finished["id"]==compiled_job["render"] and finished["state"]=="complete",finished
     ids = runtime.submit_native("ci-native", revision)
     job = runtime.run_native_once()
     evidence = Path("output/ci-evidence")

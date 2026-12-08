@@ -1,4 +1,5 @@
 """Real browser smoke of the existing assisted UI and durable job monitor."""
+import json
 import subprocess
 import sys
 import time
@@ -68,6 +69,21 @@ def main():
                 page.get_by_role("button",name="Reuse catalog as project").click()
                 page.wait_for_function("document.querySelector('select[aria-label=Project]').value === 'ci-reused'")
                 page.screenshot(path=str(out / "asset-reuse.png"))
+                page.get_by_role("button",name="Director",exact=True).click()
+                page.get_by_label("Plan ID",exact=True).fill("ci-director")
+                page.get_by_label("Production brief",exact=True).fill("A product demonstration")
+                page.get_by_role("button",name="Generate planning contract").click()
+                page.get_by_text("Planning contract generated.").wait_for()
+                plan={"story":"Product demonstration","characters":[],"shots":[{"id":"shot1","frames":720,"scene":"studio","action":"Show product","narration":"","camera":{"size":"wide","angle":"eye level","movement":"static","lens_mm":50},"characters":[],"assets":[],"continuity_in":"start","continuity_out":"end","executor":"native"}],"claims":[],"limitations":[]}
+                page.get_by_label("Agent plan JSON",exact=True).fill(json.dumps(plan))
+                page.get_by_role("button",name="Validate and save plan").click()
+                page.get_by_text("Validated plan revision saved.").wait_for()
+                page.get_by_label("Review note",exact=True).fill("Reviewed fixture")
+                page.get_by_role("button",name="Approve plan revision").click()
+                page.get_by_text("Plan approved. Rendering still requires explicit production authoring.").wait_for()
+                page.get_by_role("button",name="Generate native authoring contract").click()
+                page.get_by_label("Native authoring contract",exact=True).wait_for()
+                page.screenshot(path=str(out/"director.png"))
                 assert not errors, errors
                 browser.close()
         finally:
