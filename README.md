@@ -660,3 +660,5 @@ Assets supports inserting catalog models into a native scene, applying a catalog
 In Assets, select a model bundle and convert a supported static model (OBJ, FBX, GLB, glTF, STL) to a reusable native catalog, or select a catalog entry to generate its thumbnail and interactive orbit preview. Both require local Blender and create new derived versions. Export attribution and licenses as JSON. Use trusted local model files only; conversion does not preserve rigs or animation. New CI pending.
 
 Wave 3 native preview acceptance rerun pending after evaluated collection-instance export correction. Previous regression/browser passed.
+
+Native preview correction: validate converted polygons and realize collection meshes in temporary preview scenes. CI pending.

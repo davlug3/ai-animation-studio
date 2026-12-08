@@ -28,12 +28,20 @@ if mode=="convert":
     bpy.context.scene.collection.children.link(collection)
     for obj in meshes:
         evaluated=obj.evaluated_get(deps)
+        matrix=evaluated.matrix_world.copy()
         mesh=bpy.data.meshes.new_from_object(evaluated,depsgraph=deps)
+        if not mesh.polygons:continue
         clone=bpy.data.objects.new(obj.name+"_static",mesh)
         collection.objects.link(clone)
-        clone.matrix_world=evaluated.matrix_world.copy()
+        clone.matrix_world=matrix
+    # Verify the actual output collection, not just the importer return.
+    if not any(o.type=="MESH" and len(o.data.polygons)>0 for o in collection.objects):
+        raise ValueError("Converted collection has no polygon geometry")
+    keep={o.name for o in collection.objects}
     for obj in list(bpy.context.scene.objects):
-        if obj not in collection.objects[:]:bpy.data.objects.remove(obj,do_unlink=True)
+        if obj.name not in keep:bpy.data.objects.remove(obj,do_unlink=True)
+    bpy.context.view_layer.update()
+    print("Converted collection:",[(o.name,len(o.data.polygons)) for o in collection.objects if o.type=="MESH"],flush=True)
     bpy.ops.file.pack_all()
     # Fail closed on missing or unpacked external image resources.
     for image in bpy.data.images:
@@ -44,7 +52,29 @@ elif mode=="preview":
     # Called with a trusted native-built scene or converted blend already loaded.
     scene=bpy.context.scene
     scene.frame_set(scene.frame_start)
+    bpy.context.view_layer.update()
+    # Realize isolated preview collection instances into ordinary scene meshes.
+    # This avoids relying on viewport depsgraph visibility of unlinked collections.
+    # The source scene is never saved after this operation.
+    from mathutils import Matrix
+    for root in list(scene.objects):
+        if root.instance_type!="COLLECTION" or not root.instance_collection:continue
+        coll=root.instance_collection
+        print("Preview collection:",coll.name,[(o.name,o.type) for o in coll.all_objects],flush=True)
+        offset=Matrix.Translation(-coll.instance_offset)
+        for ob in coll.all_objects:
+            if ob.type!="MESH" or ob.hide_render:continue
+            clone=ob.copy()
+            clone.data=ob.data.copy()
+            clone.parent=None
+            scene.collection.objects.link(clone)
+            clone.matrix_world=root.matrix_world @ offset @ ob.matrix_world
+            clone.hide_viewport=False;clone.hide_render=False
+            clone.hide_set(False)
+        root.instance_type="NONE"
+    bpy.context.view_layer.update()
     deps=bpy.context.evaluated_depsgraph_get()
+    print("Preview scene:",[(o.name,o.type,len(o.data.polygons) if o.type=="MESH" else 0) for o in scene.objects],flush=True)
     parts=[];budget=12000;omitted=0;points=[]
     # Collection instances are evaluated geometry too; scene.objects only
     # contains the instancing Empty, not its underlying meshes.

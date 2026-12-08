@@ -100,3 +100,5 @@ Asset reuse copies catalog materials and external files with conflict-safe IDs a
 Asset derivative service invokes trusted Blender scripts to convert static models into packed native collection catalogs, or build a single catalog entry and generate a 256px thumbnail plus bounded evaluated triangle JSON. Outputs publish as immutable dependency-linked bundles. Passive preview routes serve the thumbnail and tagged mesh artifact; workspace reuses EvaluatedMesh. Attribution export traverses verified dependency closure. Derivative requests run synchronously with bounded local process deadlines, not durable background jobs.
 
 Asset and workspace mesh exporters traverse evaluated dependency-graph instances and use the instance world transform, including linked collections. New native CI asserts converted triangle geometry.
+
+Preview-only collection realization supplements dependency graph extraction; logs identify converted collection and preview scene mesh contents. Original immutable bundles remain unchanged.

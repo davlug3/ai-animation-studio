@@ -5,3 +5,5 @@ Required: immutable asset bundles; search, tags, provenance and dependencies; na
 Acceptance candidate pending new CI. Deferred: rig/animation conversion fidelity and advanced interactive viewport (Wave 7), hybrid ingestion orchestration (Wave 8), untrusted importer isolation and broader format certification (Wave 10). Local derivative requests currently synchronous and bounded, not queued. Rights metadata is declared and must be checked before distribution. Main unchanged.
 
 At 9b89971, regression and browser passed; native preview failed. Candidate correction includes evaluated collection instances and improved bounded local diagnostic logging. Rerun required before freeze.
+
+At e2bb3c2, four checks passed; native failed with no geometry within preview budget. Added explicit collection realization and polygon checks. Acceptance remains pending.

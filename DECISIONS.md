@@ -217,3 +217,5 @@ Reuse native catalog entries by cloning into a new validated revision; never mut
 Model conversion and preview generation create new immutable derived versions with pinned source dependency. Use local Blender with autoexec disabled and bounded POSIX process execution. Support static mesh conversion for OBJ, FBX, glTF/GLB and STL; no universal format or rig fidelity claim. Attribution exports declared provenance, not legal clearance. Untrusted model sandboxing remains a release gate.
 
 Mesh snapshot exporters must traverse evaluated dependency-graph object instances rather than just scene.objects, so native linked collection meshes are included. Preserve local bounded derivative error diagnostics for failed CI runs.
+
+For isolated asset previews, realize collection instance meshes into temporary ordinary scene objects with world transforms and collection offsets; never save mutations to the source scene. Validate nonempty converted polygons before publication.
