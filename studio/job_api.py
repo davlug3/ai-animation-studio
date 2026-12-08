@@ -34,7 +34,7 @@ def dispatch_get(url, database):
         return {"error": str(exc)}, 400
 
 POST_ROUTES = {"/api/production/jobs/submit", "/api/production/jobs/cancel",
-               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted", "/api/production/assets/convert", "/api/production/assets/generate-preview", "/api/production/director/request", "/api/production/director/save", "/api/production/director/approve", "/api/production/director/generate", "/api/production/director/native-request", "/api/production/director/compile", "/api/production/director/assisted-handoff", "/api/production/editorial/inspect", "/api/production/editorial/save", "/api/production/editorial/submit"}
+               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted", "/api/production/assets/convert", "/api/production/assets/generate-preview", "/api/production/director/request", "/api/production/director/save", "/api/production/director/approve", "/api/production/director/generate", "/api/production/director/native-request", "/api/production/director/compile", "/api/production/director/assisted-handoff", "/api/production/editorial/inspect", "/api/production/editorial/save", "/api/production/editorial/submit", "/api/production/editorial/waveform"}
 
 def dispatch_post(path, data, root, repository=None):
     if path not in POST_ROUTES:
@@ -68,6 +68,9 @@ def dispatch_post(path, data, root, repository=None):
             from . import editorial
             import subprocess
             try:
+                if path.endswith('/waveform'):
+                    from .editorial_extras import waveform
+                    return waveform(runtime,data["source"],data["start"],data["frames"],data["fps"]),200
                 if path.endswith('/inspect'):return editorial.inspect(runtime,data["source"]),200
                 if path.endswith('/save'):return {"revision":editorial.save(runtime,data["project"],data["timeline"],data.get("expected_head"))},201
                 if path.endswith('/submit'):return {"jobs":editorial.submit(runtime,data["project"],data["revision"])},202

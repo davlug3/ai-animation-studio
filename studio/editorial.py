@@ -66,7 +66,7 @@ def inspect(runtime,source):
     return {"artifact":record,"streams":probe(path)}
 
 def validate(runtime,doc):
-    if not isinstance(doc,dict) or set(doc)!={"fps","resolution","tracks"}:raise ValueError("Invalid timeline fields")
+    if not isinstance(doc,dict) or not {"fps","resolution","tracks"}<=set(doc) or set(doc)-{"fps","resolution","tracks","captions","preset"}:raise ValueError("Invalid timeline fields")
     fps=doc["fps"];res=doc["resolution"]
     if type(fps) is not int or not 1<=fps<=60:raise ValueError("Invalid fps")
     if not isinstance(res,list) or len(res)!=2 or any(type(x) is not int or not 16<=x<=3840 or x%2 for x in res):raise ValueError("Invalid even resolution")
@@ -84,7 +84,8 @@ def validate(runtime,doc):
         for c in sorted(track["clips"],key=lambda c:c["start"]):
             count+=1
             if count>100:raise ValueError("Maximum 100 clips")
-            if set(c)!={"id","source","start","in","frames","fade","gain"}:raise ValueError("Invalid clip")
+            if not {"id","source","start","in","frames","fade","gain"}<=set(c) or set(c)-{"id","source","start","in","frames","fade","gain","transition"}:raise ValueError("Invalid clip")
+            if c.get("transition","fade") not in ("fade","wipeleft","wiperight","slideleft","slideright","dissolve"):raise ValueError("Unsupported transition")
             cid=identifier(c["id"])
             if cid in seen:raise ValueError("Duplicate clip")
             seen.add(cid)
@@ -105,6 +106,8 @@ def validate(runtime,doc):
             duration=max(duration,c["start"]+c["frames"])
     if not video or not duration or duration>fps*600:raise ValueError("Video track and 1–600 seconds required")
     if not any(t["kind"]=="video" and t["clips"] for t in tracks):raise ValueError("Video clips required")
+    from .editorial_extras import validate_extras
+    validate_extras(doc,duration)
     return {"frames":duration,"pins":pins}
 
 def save(runtime,project,doc,expected_head=None):

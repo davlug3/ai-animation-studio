@@ -147,3 +147,5 @@ Accepted at aea363ed660c3943a3f501a4ecd12f513dad909f: regression 48177826501 and
 
 ### Wave 5 editorial acceptance candidate
 Wave 4 frozen at 9e5d814 after all five checks passed. Added editorial timelines with video layers, explicit audio tracks, frame trims/splits/placement, crossfades, gain, local draft recovery and undo/redo, immutable revisions, verified media and shared-worker FFmpeg export with frame-count verification. Added real multitrack media fixture test, native-job editorial export smoke and browser recovery smoke. CI pending. Explicit audio only; no automatic source audio, waveform or interactive composited preview yet.
+
+Wave 5 advanced editorial candidate: frame-snapped HTML drag/drop across same-kind tracks, bounded source waveform analysis, six transition types, caption editor and SRT sidecar, resolution presets, saved-revision render-backed composite playback with native media scrubbing. Added regression and browser coverage. CI pending; live interactive compositing and caption burn-in not implemented.

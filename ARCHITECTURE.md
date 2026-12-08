@@ -117,3 +117,5 @@ Director revision switching clears handoff draft state explicitly. Contract gene
 Accepted at aea363ed660c3943a3f501a4ecd12f513dad909f: regression 48177826501 and runtime 48177826584 passed all five checks. Freeze development scope only; real provider compatibility and creative quality remain uncertified. Wave 5 starts on dependent branch; main unchanged.
 
 EditorialTimeline.tsx edits non-destructive frame-based tracks, local undo/redo and draft recovery. editorial.py resolves and probes media, validates trims and crossfade overlap, pins artifacts and saves immutable revisions. editorial_render.py stages verified media, composites ordered video layers and mixes audio via bounded FFmpeg, verifies output frame count and publishes job manifest. Shared worker dispatches by revision document kind. Existing native and hybrid paths preserved.
+
+editorial_extras.py validates presets/captions, generates SRT and decodes bounded audio waveform peaks. EditorialTimeline adds drag/drop, caption fields, preset selection and polling of verified composite output. Existing editorial timelines remain compatible via optional fields.

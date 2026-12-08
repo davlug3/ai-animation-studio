@@ -41,7 +41,7 @@ def execute(runtime,job,cancel):
                 # represented by separately timed segments composited below.
                 if c["fade"]:
                     merged=f"merge{index}"
-                    filters.append(f"[{last['label']}][{label}]xfade=transition=fade:duration={c['fade']/fps:.9f}:offset={(last['frames']-c['fade'])/fps:.9f}[{merged}]")
+                    filters.append(f"[{last['label']}][{label}]xfade=transition={c.get('transition','fade')}:duration={c['fade']/fps:.9f}:offset={(last['frames']-c['fade'])/fps:.9f}[{merged}]")
                     last["label"]=merged;last["frames"]+=c["frames"]-c["fade"]
                 else:
                     if last is not None:
@@ -79,4 +79,9 @@ def execute(runtime,job,cancel):
     info=json.loads(subprocess.check_output([ffprobe,"-v","error","-select_streams","v:0","-count_frames","-show_entries","stream=nb_read_frames","-of","json",str(target)],timeout=120))
     if int(info["streams"][0]["nb_read_frames"])!=frames:raise ValueError("Export frame count mismatch")
     (out/"timeline.json").write_text(json.dumps(doc,indent=2))
-    return {"kind":"editorial","output":out.relative_to(runtime.root/"production-attempts").as_posix(),"manifest":[artifact(out,"production.mp4"),artifact(out,"timeline.json")],"approval":"pending"}
+    manifest=[artifact(out,"production.mp4"),artifact(out,"timeline.json")]
+    if timeline.get("captions"):
+        from .editorial_extras import srt
+        (out/"captions.srt").write_text(srt(timeline),encoding="utf-8")
+        manifest.append(artifact(out,"captions.srt"))
+    return {"kind":"editorial","output":out.relative_to(runtime.root/"production-attempts").as_posix(),"manifest":manifest,"approval":"pending"}

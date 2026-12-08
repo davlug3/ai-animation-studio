@@ -106,6 +106,28 @@ def main():
                 page.get_by_text("Local draft recovered. Save to validate against sources.").wait_for()
                 assert page.get_by_label("Editorial project ID").input_value()=="ci-draft"
                 page.get_by_text("video track 3",exact=True).wait_for()
+                page.get_by_label("Export preset").select_option("vertical-1080")
+                assert page.get_by_label("Width",exact=True).input_value()=="1080"
+                assert page.get_by_label("Height",exact=True).input_value()=="1920"
+                page.get_by_role("button",name="Undo edit").click()
+                assert page.get_by_label("Width",exact=True).input_value()=="1280"
+                # Exercise drag/drop using a local recovered draft; actual media
+                # rendering and waveform analysis are tested by test_editorial.
+                page.evaluate("""() => {
+                    const key='reeler.editorial.draft.v1';
+                    const draft=JSON.parse(localStorage.getItem(key));
+                    draft.timeline.tracks[0].clips=[{id:'drag-test',source:{kind:'job',job:'fixture',path:'fixture.mp4'},start:0,in:0,frames:24,fade:0,gain:1}];
+                    localStorage.setItem(key,JSON.stringify(draft));
+                }""")
+                page.reload()
+                page.get_by_role("button",name="Editorial",exact=True).click()
+                page.get_by_role("button",name="Add caption").click()
+                page.get_by_label("Caption text",exact=True).fill("CI caption")
+                page.get_by_label("Transition type").select_option("wipeleft")
+                target=page.locator("fieldset").filter(has=page.get_by_text("video track 3",exact=True)).locator("div").first
+                source=page.locator('[draggable="true"]').first
+                source.drag_to(target,target_position={"x":10,"y":10})
+                page.wait_for_function("""() => JSON.parse(localStorage.getItem('reeler.editorial.draft.v1')).timeline.tracks[2].clips.some(c=>c.id==='drag-test')""")
                 page.screenshot(path=str(out/"editorial.png"))
                 assert not errors, errors
                 browser.close()
