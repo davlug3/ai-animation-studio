@@ -85,3 +85,7 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 - Verified batch 12 commit ee9d42e: regression 48087278260 passed Python 3.11 (275 tests), Python 3.13 and frontend; runtime smoke 48087278160 passed native and browser jobs.
 - Final targeted audit improved cancellation polling and verifies the opened review media descriptor before streaming. Batch 13 requires CI. Freeze additional foundation features; Wave 2 can proceed on a dependent branch, not a release certification or merge.
 - Deferred release gates: built-in provider remote cancellation/live billing, hard aggregate OS isolation, GPU/Windows, full visual acceptance, comprehensive security testing. See WAVE1_AUDIT.md and WAVE2_PLAN.md.
+
+### Wave 2 — integrated workspace implementation pass
+- Added unified React workspace at / and /workspace, preserving /studio, /pipeline and /assisted. Native source import, immutable revision browsing, validated scene/camera/light/render edits, queue submission, job monitor, shot sequence and verified media preview are wired to real APIs. Added responsive layout and loading/error/empty states.
+- Added workspace API tests and expanded Chromium smoke to import, edit, save and queue a native project on mobile and desktop. Runtime workflow now runs on wave-2-workspace. CI pending. No live 3D viewport, full timeline editing, generic parameter registry integration, visual approval/comparison or unified hybrid editing yet. No paid requests. Main unchanged.

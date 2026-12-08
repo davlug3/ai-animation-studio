@@ -34,9 +34,9 @@ def dispatch_get(url, database):
         return {"error": str(exc)}, 400
 
 POST_ROUTES = {"/api/production/jobs/submit", "/api/production/jobs/cancel",
-               "/api/production/jobs/retry"}
+               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise"}
 
-def dispatch_post(path, data, root):
+def dispatch_post(path, data, root, repository=None):
     if path not in POST_ROUTES:
         return None
     import sqlite3
@@ -45,6 +45,13 @@ def dispatch_post(path, data, root):
         if not isinstance(data, dict):
             raise ValueError("Expected object")
         runtime = Runtime(root)
+        if path == '/api/production/import':
+            from .workspace_api import import_project
+            if repository is None: raise ValueError('Source root unavailable')
+            return {'revision':import_project(runtime,repository,data['project'],data['source'])},201
+        if path == '/api/production/revise':
+            from .workspace_api import revise
+            return {'revision':revise(runtime,data['project'],data['expected_head'],data['spec'])},201
         if path.endswith("/submit"):
             return {"jobs": runtime.submit_native(data["project"], data["revision"])}, 202
         job = data.get("id", "")

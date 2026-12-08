@@ -72,3 +72,6 @@ Review streaming supports GET/HEAD, single ranges, 416 and bounded chunks. Nativ
 
 ## Wave 1 checkpoint
 Batch 12 hosted regression/native/browser evidence passed. Batch 13 adds opened-descriptor verification and faster cancellation polling; verification pending. Current foundation is an opt-in local execution layer, not a public multi-tenant service. Wave 2 builds a unified React workspace on the existing API/runtime while preserving legacy entry points. See WAVE2_PLAN.md and WAVE1_AUDIT.md.
+
+## Wave 2 workspace
+ProductionWorkspace provides overview, project library, scene/shot inspector, render settings, shot sequence and registered media preview. workspace_api exposes confined source import, revision history and validated native spec revisions through the existing origin-checked server. Existing assisted app and legacy native tools remain available. Runtime workflow includes the dependent branch. Generic runtime registry controls, live scene viewport, full timeline/editor and hybrid integration are still pending.

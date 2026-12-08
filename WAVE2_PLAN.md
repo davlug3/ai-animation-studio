@@ -18,3 +18,6 @@ Goal: one React workspace for native, assisted and hybrid production, from proje
 - Start on dependent branch; do not merge main without explicit approval and green checks.
 
 Status: initialized plan; workspace feature implementation pending.
+
+## Integrated implementation checkpoint
+Implemented first-pass navigation, native library/import/revision selection, scene/shot and render forms, queue and job controls, shot-sequence overview, verified media preview, legacy route links and expanded browser workflow tests. Pending CI and full acceptance. Remaining: actual live viewport, generic parameter-definition-driven editing, timeline editing, approval/comparison workflow, assisted/hybrid shared state and browser coverage for cancellation/retry/completed media. Preserve Wave 1 deferred release gates.

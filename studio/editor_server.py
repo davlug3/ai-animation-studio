@@ -420,6 +420,19 @@ class Handler(SimpleHTTPRequestHandler):
         from studio.job_api import dispatch_get, resolve_review_artifact
         if path == '/api/production/jobs/artifact':
             return self.production_media()
+        if path in ('/api/production/sources','/api/production/document','/api/production/revisions'):
+            from studio import workspace_api
+            from studio.production_runtime import Runtime
+            try:
+                if path.endswith('/sources'):
+                    return self.reply({'sources':workspace_api.sources(ROOT)})
+                q=parse_qs(urlsplit(self.path).query)
+                runtime=Runtime(OUTPUT)
+                if path.endswith('/revisions'):
+                    return self.reply({'revisions':workspace_api.revisions(runtime,q['project'][0])})
+                return self.reply(workspace_api.document(runtime,q['project'][0],q.get('revision',[None])[0]))
+            except (ValueError,KeyError,OSError,TypeError):
+                return self.reply({'error':'Project or revision unavailable'},404)
         if path == '/api/production/projects':
             from studio.project_store import ProjectStore
             db = OUTPUT / 'production-projects.sqlite'
@@ -427,7 +440,9 @@ class Handler(SimpleHTTPRequestHandler):
         durable = dispatch_get(self.path, OUTPUT / 'production-jobs.sqlite')
         if durable is not None:
             return self.reply(*durable)
-        if path in ("/","/studio","/studio/"):
+        if path in ("/","/workspace","/workspace/"):
+            return self.ui_file(ROOT/"review"/"assisted.html")
+        if path in ("/studio","/studio/"):
             return self.ui_file(ROOT/"review"/"studio.html")
         if path in ("/pipeline","/pipeline.html","/reeler"):
             return self.ui_file(ROOT/"review"/"pipeline.html")
@@ -556,7 +571,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
             n=int(self.headers.get('Content-Length','0'))
-            if self.path=="/api/projects/save":limit=16*1024*1024
+            if self.path in ("/api/projects/save","/api/production/revise"):limit=16*1024*1024
             elif self.path in ('/api/assisted/output','/api/assisted/stage-output','/api/assisted/stage-output/validate'):limit=4*1024*1024
             elif self.path in ('/api/assisted/chat','/api/assisted/revise','/api/assisted/revision'):limit=256*1024
             elif self.path=='/api/assisted/suggestions':limit=64*1024
@@ -564,7 +579,7 @@ class Handler(SimpleHTTPRequestHandler):
             if not 0<n<=limit:raise ValueError('Invalid request size')
             data=json.loads(self.rfile.read(n))
             if self.path in POST_ROUTES:
-                return self.reply(*dispatch_post(self.path, data, OUTPUT))
+                return self.reply(*dispatch_post(self.path, data, OUTPUT, repository=ROOT))
             if self.path=="/api/assisted/suggestions":
                 from studio.assisted_suggestions import suggest
                 try:

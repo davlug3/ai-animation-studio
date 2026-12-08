@@ -1,0 +1,48 @@
+"""Confined native workspace revision APIs. Existing engine validation is authoritative."""
+import json
+import shutil
+import tempfile
+from pathlib import Path
+from .production_runtime import Runtime
+from .media_contracts import identifier
+
+def import_project(runtime, repository, project, source):
+    identifier(source)
+    identifier(project)
+    for folder in ("workspace","benchmarks"):
+        root=(Path(repository)/folder).resolve()
+        candidate=(root/source).resolve()
+        if candidate.is_relative_to(root) and (candidate/"production.json").is_file():
+            return runtime.import_native(project,candidate)
+    raise ValueError("Unknown local native source")
+
+def sources(repository):
+    return sorted({p.name for folder in ("workspace","benchmarks")
+                   for p in (Path(repository)/folder).glob("*")
+                   if p.is_dir() and not p.is_symlink() and (p/"production.json").is_file()
+                   and (p/"brief.json").is_file()})
+
+def document(runtime, project, revision=None):
+    data=runtime.projects.get(project,revision)
+    if data["project"]["mode"] != "native":
+        return data
+    source=runtime.resolve_native({"project":project,"revision":data["revision"]["id"]})
+    data["spec"]=json.loads((source/"production.json").read_text())
+    return data
+
+def revise(runtime, project, expected_head, spec):
+    if not isinstance(spec,dict):
+        raise ValueError("Expected native production specification")
+    old=runtime.resolve_native({"project":project,"revision":expected_head})
+    if runtime.projects.get(project)["project"]["head"] != expected_head:
+        raise ValueError("Revision conflict")
+    with tempfile.TemporaryDirectory(dir=runtime.root) as tmp:
+        target=Path(tmp)/"source"
+        shutil.copytree(old,target)
+        (target/"production.json").write_text(json.dumps(spec,allow_nan=False))
+        return runtime.import_native(project,target,expected_head)
+
+def revisions(runtime, project):
+    runtime.projects.get(project)
+    with runtime.projects.transaction() as db:
+        return [dict(row) for row in db.execute("SELECT id,parent,sha256 FROM revisions WHERE project=? ORDER BY rowid DESC",(project,))]

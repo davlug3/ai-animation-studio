@@ -185,3 +185,6 @@ Use streaming single byte ranges for passive media and reject directory listing.
 
 ## Wave 1 checkpoint
 Freeze foundation feature expansion at the verified hosted baseline. Treat production hardening as explicit deferred gates, not completed capabilities. Start Wave 2 in a dependent branch without merging main. Improve cancellation polling to at most one second between checks; verify the same opened media descriptor before serving ranges. Mutable files can still change during transfer; loopback and trusted local filesystem remain assumptions.
+
+## Wave 2 integrated pass
+Use existing React bundle with pathname-selected workspace; retain legacy routes. Native source selection confined to workspace/benchmarks; revision edits copy verified inputs into temporary staging and invoke existing engine validation before immutable import. Queueing remains separate from worker execution. Shot timeline is a read-only sequence, not the editorial engine. Do not equate form-based scene editing with a live 3D viewport.

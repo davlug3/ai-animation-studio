@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import ProductionWorkspace from "./ProductionWorkspace";
 import { WorkspaceShell } from "./WorkspaceShell";
 import "./styles.css";
 
@@ -9,6 +10,6 @@ if (!root) throw new Error("Missing #root element");
 
 createRoot(root).render(
   <StrictMode>
-    <WorkspaceShell><App /></WorkspaceShell>
+    {["/","/workspace","/workspace/"].includes(window.location.pathname) ? <ProductionWorkspace /> : <WorkspaceShell><App /></WorkspaceShell>}
   </StrictMode>,
 );
