@@ -4,11 +4,14 @@ import {
   Loader2,
   type LucideIcon,
   RotateCcw,
+  X,
 } from "lucide-react";
 import {
   type ButtonHTMLAttributes,
   type ReactNode,
   useEffect,
+  useId,
+  useRef,
   useState,
 } from "react";
 import { copyText } from "../lib/clipboard";
@@ -291,5 +294,80 @@ export function ResetNotice({ onReset }: { onReset: () => void }) {
         Reload session
       </Button>
     </div>
+  );
+}
+
+export function Modal({
+  open,
+  title,
+  description,
+  onClose,
+  children,
+  footer,
+  size = "md",
+}: {
+  open: boolean;
+  title: string;
+  description?: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  size?: "md" | "lg";
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      previous?.focus?.();
+    };
+  }, [open]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  if (!open) return null;
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className={`modal modal--${size}`}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div className="modal__surface">
+        <header className="modal__head">
+          <div className="modal__heading">
+            <h2 id={titleId}>{title}</h2>
+            {description ? <p>{description}</p> : null}
+          </div>
+          <button
+            type="button"
+            className="modal__close"
+            onClick={onClose}
+            aria-label="Close dialog"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </header>
+        <div className="modal__body">{children}</div>
+        {footer ? <footer className="modal__foot">{footer}</footer> : null}
+      </div>
+    </dialog>
   );
 }

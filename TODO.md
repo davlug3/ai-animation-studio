@@ -1,14 +1,17 @@
 # Session handoff — 2026-12-03
 
-## Latest checkpoint — 2026-12-08 (assisted JSON contracts + grouped UX)
+## Latest checkpoint — 2026-12-08 (assisted JSON contracts, grouped UX, suggestion library)
 
 - [x] Standardized every assisted stage on versioned pure-JSON input/output contracts (`studio/assisted_contracts.py`, shipped schemas, `contract_version: 1`, session schema v3). Import is strict; validate is a dry run; approval-like fields are rejected and legacy outputs are marked `contract_status: "legacy"`.
 - [x] Added `POST /api/assisted/stage-output/validate`, `GET /api/assisted/schema`, CLI `assisted schema`, structured `errors` (`path`, `code`, `message`), `contract_coverage` reporting, and `docs/assisted-contracts.md`.
 - [x] Grouped `/assisted` steps 2–10 into three collapsible sections (plan 2–4, bring results back 5–6, package/release 7–10); only one opens at a time and jump/next actions open the target group. Step 1 stays visible.
 - [x] Guidance pass: contract terminology across panels, a visible Validate/Import/artifact flow, output `status` meanings, contract error-to-fix hints, outputs legend, group notes, and explicit “valid import ≠ approved ≠ release-ready” wording.
-- [x] Verification: `tsc --noEmit`; Vite build; **236 tests passed**; headless Chromium 16/16 group/guidance checks plus 11/11 validate/import checks; 1440px and 390px with no horizontal overflow or console errors. No human visual approval claimed.
-- [x] Contracts change committed and pushed as `1d152f9` to `origin/main`.
-- [ ] Step-group + guidance changes remain uncommitted in the working tree; commit/push requires explicit authorization.
+- [x] Contracts, grouping, and guidance are committed and pushed as `1d152f9` and `9c04d86` to `origin/main`.
+- [x] Added a reusable accessible native `<dialog>` modal and switched API provider settings to it; Ollama can be tested without an API key, and the test endpoint now supplies a model fallback.
+- [x] Added the **Suggestion library** modal with 58 curated briefs/styles/hooks/audiences/constraints, search, replace/append apply actions, and 3 featured examples plus 8 visible style chips on the form.
+- [x] Added optional AI drafts: `studio.assisted_suggestions`, `GET/POST /api/assisted/suggestions`, provider selection (`kilo`, `openai`, `claude`, `ollama`), normalization/caps, safe failures, and no raw-key leakage. The local library remains the no-key path.
+- [x] Verification: **244 tests passed**; `tsc --noEmit`; Vite build. Headless Chromium checked modal open/close, Escape/backdrop, initial focus inside the dialog, arrow-key tab selection/filtering, style replacement, hook appending, settings modal plus no-key Ollama and stored-key Kilo connection tests, no-provider state, AI drafts against a local fake OpenAI-compatible provider, and 1440px/390px layouts with no horizontal overflow or console errors. This is automated browser evidence, not human visual approval; live external AI remains unverified.
+- [ ] Suggestion library, settings modal, and AI endpoint changes remain uncommitted in the working tree; commit/push requires explicit authorization.
 
 ## Prior checkpoint — 2026-12-08 (React assisted web frontend)
 

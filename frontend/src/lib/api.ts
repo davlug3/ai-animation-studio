@@ -248,3 +248,53 @@ export function testSettingsKey(payload: {
     { model: payload.model, base_url: payload.base_url },
   );
 }
+
+export type SuggestionProviderStatus = {
+  configured: boolean;
+  provider: string | null;
+  name: string;
+  model: string;
+  supported: string[];
+};
+
+export type AiSuggestionItem = {
+  id?: string;
+  label?: string;
+  detail?: string;
+  prompt?: string;
+  style?: string;
+  duration?: number | null;
+  aspect?: string;
+  outputType?: string;
+  mode?: "replace" | "append";
+};
+
+export type AiSuggestionsResult = {
+  ok: boolean;
+  source?: "ai";
+  provider?: string;
+  model?: string;
+  focus?: string;
+  items?: AiSuggestionItem[];
+  warnings?: string[];
+  code?: string;
+  message?: string;
+  supported?: string[];
+};
+
+export function getSuggestionProvider(): Promise<SuggestionProviderStatus> {
+  return request<SuggestionProviderStatus>("/api/assisted/suggestions");
+}
+
+export function getAiSuggestions(payload: {
+  brief: string;
+  focus: string;
+  style?: string;
+  duration_seconds?: number;
+  aspect_ratio?: string;
+  output_type?: string;
+  app?: string;
+  count?: number;
+}): Promise<AiSuggestionsResult> {
+  return request<AiSuggestionsResult>("/api/assisted/suggestions", payload);
+}

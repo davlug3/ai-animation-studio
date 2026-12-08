@@ -25,7 +25,7 @@ import {
   Button,
   Card,
   Field,
-  SectionHeader,
+  Modal,
   Spinner,
 } from "./ui";
 
@@ -156,10 +156,14 @@ export function SettingsPanel({
 
   const handleTestKey = async (provider: string) => {
     const draft = draftsRef.current[provider];
-    if (!draft || !draft.key.trim()) {
+    const providerMeta = providers.find((entry) => entry.provider === provider);
+    const needsDraftKey = providerMeta?.auth !== "none" && !providerMeta?.hasKey;
+    if (!draft || (needsDraftKey && !draft.key.trim())) {
       setErrors((current) => ({
         ...current,
-        [provider]: "Enter an API key before testing",
+        [provider]: needsDraftKey
+          ? "Enter an API key before testing"
+          : "Provider is not ready",
       }));
       return;
     }
@@ -168,7 +172,9 @@ export function SettingsPanel({
     try {
       const result = await testSettingsKey({
         provider,
-        model: "",
+        model:
+          providerMeta?.models[0] ||
+          (provider === "ollama" ? "llama3.2" : ""),
         base_url: draft.baseUrl.trim() || undefined,
       });
       setTestResult(result);
@@ -188,18 +194,22 @@ export function SettingsPanel({
   if (!open) return null;
 
   return (
-    <section className="section settings-panel" id="step-settings" aria-labelledby="step-settings-title">
-      <SectionHeader
-        id="step-settings"
-        step={0}
-        title="API Keys & Provider Settings"
-        description="Store API keys for AI providers locally. Keys never leave this server and are never committed to git. Masked values are shown in the UI."
-        aside={
+    <Modal
+      open={open}
+      onClose={onClose}
+      size="lg"
+      title="API Keys & Provider Settings"
+      description="Store API keys for AI providers locally. Keys stay on this server, are sent only to the provider you configure, and are never committed to git. Masked values are shown in the UI."
+    >
+      <div className="settings-panel" id="step-settings">
+        <div className="settings-panel__status">
           <Badge tone={loading ? "info" : "neutral"} icon={Sliders}>
             Local-first settings
           </Badge>
-        }
-      />
+          <span className="muted-copy">
+            Optional providers only. The manual assisted workflow works without any key.
+          </span>
+        </div>
 
       <Card className="card--notice">
         <p className="muted-copy">
@@ -299,7 +309,7 @@ export function SettingsPanel({
                         icon={Loader2}
                         onClick={() => handleTestKey(provider.provider)}
                         loading={testing === provider.provider}
-                        disabled={!draft.key.trim()}
+                        disabled={!draft.key.trim() && !provider.hasKey}
                       >
                         Test connection
                       </Button>
@@ -330,9 +340,7 @@ export function SettingsPanel({
         </div>
       )}
 
-      <button type="button" className="btn btn--secondary" onClick={onClose}>
-        Close settings
-      </button>
-    </section>
+      </div>
+    </Modal>
   );
 }

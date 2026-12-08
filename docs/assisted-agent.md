@@ -66,6 +66,17 @@ POST /api/settings/keys/:id/delete
 POST /api/settings/keys/:id/test   # body: { model?, base_url? }
 ```
 
+### Optional AI setup suggestions
+
+The setup form's **Suggestion library** modal contains 58 curated briefs, visual styles, opening hooks, audience lines, and production/rights constraints. It also has an optional **AI drafts** tab. The local library works with no key; AI drafts use the first configured text provider in `kilo`, `openai`, `claude`, `ollama` order.
+
+```sh
+GET  /api/assisted/suggestions       # safe provider status; no key is returned
+POST /api/assisted/suggestions       # body: { brief, focus, style?, duration_seconds?, aspect_ratio?, output_type?, app?, count? }
+```
+
+If no provider is configured, the POST returns `ok: false` with `code: "no_provider"` and the UI keeps the local library available. Provider results are normalized and capped at eight items. Suggestions only fill editable form values; they are not factual review, rights clearance, visual/audio approval, or release readiness. A provider response can be wrong or generic and must be reviewed before creating a session.
+
 ## Commands
 
 ```sh
@@ -105,7 +116,7 @@ python3 -m studio.pipeline assisted verify output/assisted-packages/demo --requi
 
 The `/assisted` browser page is organized as ten numbered steps grouped into three collapsible sections: **Steps 2–4 plan**, **Steps 5–6 capture**, and **Steps 7–10 package/release**. Only one section opens at a time; jump links and next-action buttons open the target section automatically. Step 1 stays visible. The page offers example briefs, style chips, duration presets, recommended aspect/output labels, and clickable suggestions for common interview answers. It also includes **Rights + disclosure** controls for AI disclosure, disclosure text, voice consent, music license, image/video rights, attribution, and third-party `Name | License | Source` entries. Saving rights records facts only; release approval remains a separate explicit human decision.
 
-Browser verification (headless Chromium) covered desktop 1440px and mobile 390px: three collapsible step groups opening one at a time, jump-to-step opening the target group, no horizontal overflow, no console errors, stage/prompt/mode/answer/rights/theme interactions, the visible JSON handoff/status guidance, output-form stage sync, and the Rail next-step target mapping. The React build/typecheck commands are documented above; this evidence does not establish factual, rights, visual, listening, or release approval.
+Browser verification (headless Chromium) covered desktop 1440px and mobile 390px: three collapsible step groups opening one at a time, jump-to-step opening the target group, no horizontal overflow, no console errors, stage/prompt/mode/answer/rights/theme interactions, the visible JSON handoff/status guidance, output-form stage sync, and the Rail next-step target mapping. The suggestion-library pass additionally checked modal open/close, Escape/backdrop close, initial focus inside the dialog, arrow-key tab selection and filtering, style replacement, hook appending, the settings modal with no-key Ollama and stored-key Kilo connection tests, a no-provider state, and AI drafts against a local fake OpenAI-compatible provider. The React build/typecheck commands are documented above; this evidence does not establish factual, rights, visual, listening, or release approval. The fake provider was a local fixture, not a live external model test.
 
 ## Output contracts
 

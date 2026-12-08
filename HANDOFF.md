@@ -5,20 +5,22 @@
 - **Product:** Reeler; repo directory + Python package remain `ai-animation-studio` / `studio`.
 - **Branch:** `main`
 - **Remote:** `origin/main`
-- **Implementation baseline:** `f3d5eb8` — `feat: add creative prompt + assisted external-AI production`
+- **Implementation baseline:** `9c04d86` — `feat(assisted): group steps and add contract guidance`
 - **Documentation checkpoint:** this handoff update; commit + push when checks pass. Latest revision at any time: `git rev-parse HEAD`.
-- **Latest work (uncommitted at time of writing):** runtime probe + capability reconciliation, release/rights gate wired through reel/pipeline/package, and D6 greenhouse render proof. Details in `TODO.md` latest checkpoint.
-- **Working tree:** generated test output is not committed; source/test/doc changes from the runtime + release + D6 pass are pending commit.
+- **Latest work (uncommitted at time of writing):** assisted suggestion-library modal, optional AI drafts against configured text providers, reusable native dialog, and settings modal conversion. Details in `TODO.md` latest checkpoint.
+- **Working tree:** generated test output is not committed; source/test/doc changes from the suggestion-library pass are pending commit.
 - **Active execution plan:** `docs/PRODUCTION_PLAN.md`; checkpoint recorded in `TODO.md`.
 - **Handover for next session:** `HANDOVER.md`.
 
 Recent implemented checkpoints on `main`:
 
-1. `f3d5eb8` — Creative Blender + Assisted external-AI modes; `creative`, `creative-prompt`, `assisted`; `/assisted`; shared CLI/API; `reeler-assisted`; docs + tests.
-2. `8dc896b` — `creative` arbitrary supported agent-authored Blender v2 rendering without title-card/style/shot-count/copy-preset restrictions.
-3. `f640623` — optional provider-invented scripts; rendered shotlist timing; captions + voiceover alignment; `audio_sync`; optional lexical transcription; shot-grid + packaging prerequisites + provider adapters.
-4. `900fe07` — Runway + Google Veo; AI mockups; shot grid; atomic portable packages; provider/security.
-5. `d56bc98`, `a88fd0a` — full pipeline workspace; persistent context + approved revision; research + rendered improvement + providers.
+1. `9c04d86` — Grouped assisted steps 2–10 into collapsible sections and added contract/guidance language.
+2. `1d152f9` — Versioned pure-JSON assisted stage contracts, strict import/validate, schema CLI/API, and contract docs.
+3. `f3d5eb8` — Creative Blender + Assisted external-AI modes; `creative`, `creative-prompt`, `assisted`; `/assisted`; shared CLI/API; `reeler-assisted`; docs + tests.
+4. `8dc896b` — `creative` arbitrary supported agent-authored Blender v2 rendering without title-card/style/shot-count/copy-preset restrictions.
+5. `f640623` — optional provider-invented scripts; rendered shotlist timing; captions + voiceover alignment; `audio_sync`; optional lexical transcription; shot-grid + packaging prerequisites + provider adapters.
+6. `900fe07` — Runway + Google Veo; AI mockups; shot grid; atomic portable packages; provider/security.
+7. `d56bc98`, `a88fd0a` — full pipeline workspace; persistent context + approved revision; research + rendered improvement + providers.
 
 ## Choose a mode
 
@@ -59,6 +61,7 @@ python3 -m studio.pipeline assisted new output/assisted/my-project \
 - Conversational `chat`, per-stage `prompt`, per-shot `shots`, `add-output`, targeted `revise`, explicit `approve`, `evaluate`, `show`.
 - Per-stage prompts; per-shot production prompts + references + camera + motion + audio; research + fact check; storyboard/shotlist; audio; review; revision; final.
 - Versioned pure-JSON stage contracts (`reeler.assisted.stage-input` / `reeler.assisted.stage-output`); strict validated imports; `assisted schema --stage ...`; see `docs/assisted-contracts.md`.
+- Suggestion-library modal with 58 curated setup items; optional AI drafts use the first configured text provider and degrade safely to the local library. Suggestions only fill editable forms and are never approval.
 - Outputs + local checksum + optional FFprobe + source + provenance + rights + consent + disclosure; no secrets.
 - **No auto-driving ChatGPT/Google Flow/Runway/Google Veo.**
 - **Google Flow has no verified official API in Reeler.**

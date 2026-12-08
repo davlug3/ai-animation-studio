@@ -100,7 +100,7 @@ Blender is **not** used in assisted mode (`renderer="external-ai"`, `blender_use
 ```
 python3 -m studio.editor_server
 ```
-Then open `http://127.0.0.1:8088/assisted` (canonical) or `/assist` / `/external-ai`. Click **New session**, describe what you want to make, pick an external app (default: ChatGPT), length, aspect ratio, and output type.
+Then open `http://127.0.0.1:8088/assisted` (canonical) or `/assist` / `/external-ai`. Click **New session**, describe what you want to make, pick an external app (default: ChatGPT), length, aspect ratio, and output type. **Browse suggestions** opens a library of 58 curated briefs, styles, hooks, audiences, and constraints; an optional **AI drafts** tab can generate more starting points when a text provider is configured. Suggestions only fill editable form fields and are never approval.
 
 **2. Answer the interview**
 Reeler asks a short set of required questions per stage: where it will be published, audience, goal, length, tone, factual vs fiction, references, AI disclosure, voice consent, music license, and more. Answer them in the browser interview form. Later stages reuse your answers.

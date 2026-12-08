@@ -197,13 +197,31 @@ export const STYLE_SUGGESTIONS = [
   "Cinematic documentary",
   "Playful animation",
   "Calm and minimal",
+  "Editorial fashion",
+  "Retro film",
+  "Futuristic tech",
+  "Soft lifestyle",
+  "Gritty handheld",
+  "Bright stop-motion",
+  "Premium studio",
+  "Paper cut-out",
+  "Natural light",
+  "Graphic motion",
+  "Vintage newsreel",
+  "Cozy home",
+  "Bold typographic",
+  "Quiet observational",
 ];
 
 export const DURATION_PRESETS = [
+  { value: 10, label: "10s", note: "Single idea" },
   { value: 15, label: "15s", note: "Tight social cut" },
+  { value: 20, label: "20s", note: "Quick teaser" },
   { value: 30, label: "30s", note: "Recommended default" },
+  { value: 45, label: "45s", note: "Short explainer" },
   { value: 60, label: "60s", note: "Explainer" },
   { value: 90, label: "90s", note: "Longer story" },
+  { value: 120, label: "2m", note: "Mini documentary" },
 ];
 
 export interface ExampleBrief {
@@ -247,7 +265,218 @@ export const EXAMPLE_BRIEFS: ExampleBrief[] = [
     duration: 30,
     aspect: "9:16",
   },
+  {
+    id: "launch",
+    label: "Quiet launch film",
+    description: "An understated launch piece built around one product detail.",
+    prompt:
+      "A 30-second vertical launch film for a small indie skincare brand. Calm, tactile, and premium. Show texture and packaging only; no before/after or medical claims. Use only cleared visuals and music.",
+    style: "Premium studio",
+    duration: 30,
+    aspect: "9:16",
+  },
+  {
+    id: "tutorial",
+    label: "Practical tutorial",
+    description: "A short horizontal walkthrough with clear on-screen steps.",
+    prompt:
+      "A 45-second horizontal tutorial for a free budgeting app. Show three simple steps with readable on-screen text and a calm voiceover. No financial promises or invented statistics.",
+    style: "Clean product demo",
+    duration: 45,
+    aspect: "16:9",
+  },
+  {
+    id: "nonprofit",
+    label: "Community appeal",
+    description: "A warm local appeal that avoids identifiable faces.",
+    prompt:
+      "A 30-second vertical awareness piece for a neighborhood tool library. Warm, practical, and local. Show hands, tools, and shared workspaces, not identifiable faces. No invented impact numbers.",
+    style: "Quiet observational",
+    duration: 30,
+    aspect: "9:16",
+  },
+  {
+    id: "travel",
+    label: "Travel mood piece",
+    description: "A slow, atmospheric vertical piece with natural sound.",
+    prompt:
+      "A 20-second vertical travel mood piece for a coastal train route. Slow observational pacing, natural light, and ambient sound. No identifiable passengers and no third-party logos.",
+    style: "Natural light",
+    duration: 20,
+    aspect: "9:16",
+  },
+  {
+    id: "food",
+    label: "Recipe teaser",
+    description: "A tight vertical food teaser focused on process and texture.",
+    prompt:
+      "A 30-second vertical recipe teaser for a one-pan dinner. Show ingredients, hands, and texture in natural light. Keep the steps realistic and leave room for a caption-safe area. No health claims.",
+    style: "Cozy home",
+    duration: 30,
+    aspect: "9:16",
+  },
 ];
+
+export type SuggestionMode = "replace" | "append";
+
+export interface Suggestion {
+  id: string;
+  label: string;
+  detail: string;
+  prompt?: string;
+  style?: string;
+  duration?: number;
+  aspect?: string;
+  outputType?: string;
+  mode?: SuggestionMode;
+}
+
+export interface SuggestionGroup {
+  id: string;
+  label: string;
+  description: string;
+  items: Suggestion[];
+}
+
+const HOOK_SUGGESTIONS = [
+  "Opening: start with the result, then show the process.",
+  "Opening: begin on one small, specific detail.",
+  "Opening: use a single continuous camera move.",
+  "Opening: lead with a surprising comparison.",
+  "Opening: open on hands doing the work.",
+  "Opening: start with a quiet ambient moment before the first cut.",
+  "Opening: use one bold on-screen statement.",
+  "Opening: begin with a before/after cut.",
+  "Opening: open on a character entering frame from the side.",
+  "Opening: start with a timer or countdown.",
+  "Opening: lead with a familiar frustration.",
+  "Opening: make the first frame work with the sound off.",
+];
+
+const AUDIENCE_SUGGESTIONS = [
+  "Audience: busy students.",
+  "Audience: first-time buyers.",
+  "Audience: small business owners.",
+  "Audience: new gardeners.",
+  "Audience: remote workers.",
+  "Audience: parents of young children.",
+  "Audience: local community members.",
+  "Audience: hobbyist makers.",
+];
+
+const CONSTRAINT_SUGGESTIONS = [
+  "Constraint: no recognizable faces.",
+  "Constraint: no invented facts or statistics.",
+  "Constraint: no third-party logos without clearance.",
+  "Constraint: keep captions inside the safe area.",
+  "Constraint: use only original or licensed music.",
+  "Constraint: no medical or financial claims.",
+  "Constraint: keep the product label readable.",
+  "Constraint: avoid rapid flashing or strobe.",
+  "Constraint: leave room for a disclosure line.",
+  "Constraint: keep the edit under the requested length.",
+];
+
+export const SUGGESTION_GROUPS: SuggestionGroup[] = [
+  {
+    id: "briefs",
+    label: "Starter briefs",
+    description: "Complete editable briefs that fill the whole setup form.",
+    items: EXAMPLE_BRIEFS.map((example) => ({
+      id: `brief-${example.id}`,
+      label: example.label,
+      detail: example.description,
+      prompt: example.prompt,
+      style: example.style,
+      duration: example.duration,
+      aspect: example.aspect,
+      mode: "replace",
+    })),
+  },
+  {
+    id: "styles",
+    label: "Visual styles",
+    description: "Set the style field, then keep editing the brief.",
+    items: STYLE_SUGGESTIONS.map((style, index) => ({
+      id: `style-${index}`,
+      label: style,
+      detail: "Set the style field.",
+      style,
+      mode: "replace",
+    })),
+  },
+  {
+    id: "hooks",
+    label: "Opening hooks",
+    description: "Append a direction for the first few seconds.",
+    items: HOOK_SUGGESTIONS.map((prompt, index) => ({
+      id: `hook-${index}`,
+      label: prompt.replace(/^Opening: /, ""),
+      detail: "Append an opening direction to the brief.",
+      prompt,
+      mode: "append",
+    })),
+  },
+  {
+    id: "audiences",
+    label: "Audiences",
+    description: "Append a specific audience to the brief.",
+    items: AUDIENCE_SUGGESTIONS.map((prompt, index) => ({
+      id: `audience-${index}`,
+      label: prompt.replace(/^Audience: /, ""),
+      detail: "Append an audience line to the brief.",
+      prompt,
+      mode: "append",
+    })),
+  },
+  {
+    id: "constraints",
+    label: "Constraints",
+    description: "Append a hard production or rights constraint.",
+    items: CONSTRAINT_SUGGESTIONS.map((prompt, index) => ({
+      id: `constraint-${index}`,
+      label: prompt.replace(/^Constraint: /, ""),
+      detail: "Append a constraint line to the brief.",
+      prompt,
+      mode: "append",
+    })),
+  },
+];
+
+export type SuggestionFocus = "briefs" | "styles" | "hooks" | "audiences" | "constraints";
+
+export const SUGGESTION_FOCUSES: Array<{
+  value: SuggestionFocus;
+  label: string;
+  hint: string;
+}> = [
+  {
+    value: "briefs",
+    label: "Full briefs",
+    hint: "Complete editable briefs with prompt, style, length, and aspect.",
+  },
+  {
+    value: "styles",
+    label: "Styles",
+    hint: "Short visual-style names for the style field.",
+  },
+  {
+    value: "hooks",
+    label: "Opening hooks",
+    hint: "Opening directions to append to the brief.",
+  },
+  {
+    value: "audiences",
+    label: "Audiences",
+    hint: "Specific audience lines to append.",
+  },
+  {
+    value: "constraints",
+    label: "Constraints",
+    hint: "Rights, safety, or production limits to append.",
+  },
+];
+
 
 export const OUTPUT_KINDS = [
   "text",

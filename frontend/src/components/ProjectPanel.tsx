@@ -11,6 +11,7 @@ import {
   type ChangeEvent,
   type FormEvent,
   type RefObject,
+  useState,
 } from "react";
 import {
   APP_BY_VALUE,
@@ -21,6 +22,7 @@ import {
   OUTPUT_TYPE_OPTIONS,
   STYLE_SUGGESTIONS,
   type CreateForm,
+  type Suggestion,
 } from "../lib/data";
 import {
   Badge,
@@ -31,6 +33,7 @@ import {
   SectionHeader,
   Spinner,
 } from "./ui";
+import { SuggestionModal } from "./SuggestionModal";
 
 const EXAMPLE_ICONS = {
   product: Package,
@@ -53,6 +56,8 @@ export function ProjectPanel({
   errors,
   promptRef,
   durationRef,
+  onAnnounce,
+  onOpenSettings,
 }: {
   projects: string[];
   selectedId: string;
@@ -68,10 +73,41 @@ export function ProjectPanel({
   errors: { prompt?: string; duration?: string };
   promptRef: RefObject<HTMLTextAreaElement | null>;
   durationRef: RefObject<HTMLInputElement | null>;
+  onAnnounce?: (
+    text: string,
+    kind?: "info" | "success" | "error" | "loading",
+  ) => void;
+  onOpenSettings?: () => void;
 }) {
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const selectedApp = APP_BY_VALUE[form.app] || APP_OPTIONS[0];
   const promptErrorId = errors.prompt ? "newPrompt-error" : undefined;
   const durationErrorId = errors.duration ? "duration-error" : undefined;
+
+  function handleApplySuggestion(suggestion: Suggestion) {
+    const patch: Partial<CreateForm> = {};
+    if (suggestion.mode === "append" && suggestion.prompt) {
+      const current = form.prompt.trim();
+      if (!current.toLowerCase().includes(suggestion.prompt.toLowerCase())) {
+        patch.prompt = current
+          ? `${current} ${suggestion.prompt}`
+          : suggestion.prompt;
+      }
+    } else {
+      if (suggestion.prompt !== undefined) patch.prompt = suggestion.prompt;
+      if (suggestion.style !== undefined) patch.style = suggestion.style;
+      if (suggestion.duration) patch.duration = suggestion.duration;
+      if (suggestion.aspect) patch.aspect = suggestion.aspect;
+      if (suggestion.outputType) patch.outputType = suggestion.outputType;
+    }
+    if (Object.keys(patch).length) onFormChange(patch);
+    if (suggestion.mode === "append") return;
+    setSuggestionsOpen(false);
+    onAnnounce?.(
+      `Applied “${suggestion.label}”. Review and edit before creating.`,
+      "success",
+    );
+  }
 
   return (
     <section
@@ -157,9 +193,19 @@ export function ProjectPanel({
               Describe the piece, pick a starting point, then refine it in the interview. Suggestions only fill editable values.
             </p>
           </div>
-          <Badge tone="accent" icon={Sparkles}>
-            Guided setup
-          </Badge>
+          <div className="create-form__intro-actions">
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={Sparkles}
+              onClick={() => setSuggestionsOpen(true)}
+            >
+              Browse suggestions
+            </Button>
+            <Badge tone="accent" icon={Sparkles}>
+              Guided setup
+            </Badge>
+          </div>
         </div>
 
         <Field
@@ -185,7 +231,7 @@ export function ProjectPanel({
         </Field>
 
         <div className="example-grid" aria-label="Example briefs">
-          {EXAMPLE_BRIEFS.map((example) => {
+          {EXAMPLE_BRIEFS.slice(0, 3).map((example) => {
             const Icon = EXAMPLE_ICONS[example.id as keyof typeof EXAMPLE_ICONS] || Sparkles;
             const active = form.prompt === example.prompt;
             return (
@@ -208,9 +254,19 @@ export function ProjectPanel({
             );
           })}
         </div>
-        <p className="field__hint">
-          Pick an example to fill the form, then edit it before creating.
-        </p>
+        <div className="suggestion-inline-actions">
+          <p className="field__hint">
+            Pick an example to fill the form, then edit it before creating.
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={Sparkles}
+            onClick={() => setSuggestionsOpen(true)}
+          >
+            Browse all {EXAMPLE_BRIEFS.length} briefs
+          </Button>
+        </div>
 
         <div className="form-grid form-grid--two">
           <Field
@@ -253,7 +309,7 @@ export function ProjectPanel({
         </div>
 
         <div className="choice-row" aria-label="Style suggestions">
-          {STYLE_SUGGESTIONS.map((style) => (
+          {STYLE_SUGGESTIONS.slice(0, 8).map((style) => (
             <button
               key={style}
               type="button"
@@ -264,6 +320,20 @@ export function ProjectPanel({
               {style}
             </button>
           ))}
+        </div>
+        <div className="suggestion-inline-actions">
+          <p className="field__hint">
+            Showing 8 of {STYLE_SUGGESTIONS.length} styles. The full library also includes
+            hooks, audiences, and constraints.
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={Sparkles}
+            onClick={() => setSuggestionsOpen(true)}
+          >
+            More styles
+          </Button>
         </div>
 
         <div className="form-grid form-grid--three">
@@ -365,6 +435,15 @@ export function ProjectPanel({
           </Button>
         </div>
       </form>
+
+      <SuggestionModal
+        open={suggestionsOpen}
+        onClose={() => setSuggestionsOpen(false)}
+        form={form}
+        onApply={handleApplySuggestion}
+        onOpenSettings={onOpenSettings}
+        onAnnounce={onAnnounce}
+      />
     </section>
   );
 }

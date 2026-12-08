@@ -136,7 +136,8 @@ def list_status() -> dict:
     for pid in ORDER:
         meta = PROVIDERS[pid]
         entry = data.get(pid, {})
-        key = entry.get("key") or os.getenv(meta["env"][0], "") if meta["env"] else ""
+        env_key = next((os.getenv(name, "") for name in meta["env"] if os.getenv(name)), "")
+        key = entry.get("key") or env_key
         out[pid] = {
             "name": meta["name"],
             "hasKey": bool(key),

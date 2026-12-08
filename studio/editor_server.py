@@ -427,6 +427,9 @@ class Handler(SimpleHTTPRequestHandler):
             if kind=="input":return self.reply(stage_input_schema(stage))
             if kind=="data":return self.reply(stage_output_schema(stage)["properties"]["data"])
             return self.reply(stage_output_schema(stage))
+        if path=="/api/assisted/suggestions":
+            from studio.assisted_suggestions import provider_status
+            return self.reply(provider_status())
         if path=="/api/projects":return self.reply(PROJECTS.list())
         if path=="/api/projects/templates":return self.reply(PROJECTS.templates_list())
         if path=="/api/projects/template-status":return self.reply(PROJECTS.template_status())
@@ -501,7 +504,7 @@ class Handler(SimpleHTTPRequestHandler):
         b=path.read_bytes();self.send_response(200);self.send_header("Content-Type",mimetypes.guess_type(str(path))[0] or "application/octet-stream");self.send_header("Content-Length",str(len(b)));self.send_header("Cache-Control","no-cache");self.end_headers();self.wfile.write(b)
 
     def do_POST(self):
-        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export','/api/pipeline/chat','/api/pipeline/chat-apply','/api/pipeline/stage','/api/pipeline/mockups','/api/pipeline/approve','/api/providers','/api/assisted/new','/api/assisted/chat','/api/assisted/output','/api/assisted/stage-output','/api/assisted/stage-output/validate','/api/assisted/answer','/api/assisted/rights','/api/assisted/advance','/api/assisted/approve-output','/api/assisted/assemble','/api/assisted/package','/api/assisted/revise','/api/assisted/approve','/api/assisted/revision','/api/settings/keys') and not self.path.startswith('/api/settings/keys/'):return self.reply({'error':'Unknown endpoint'},404)
+        if self.path not in ('/api/jobs','/api/jobs/cancel','/api/timeline','/api/physics/jobs','/api/projects/create','/api/projects/save','/api/projects/render','/api/assembly/export','/api/pipeline/chat','/api/pipeline/chat-apply','/api/pipeline/stage','/api/pipeline/mockups','/api/pipeline/approve','/api/providers','/api/assisted/new','/api/assisted/chat','/api/assisted/output','/api/assisted/stage-output','/api/assisted/stage-output/validate','/api/assisted/suggestions','/api/assisted/answer','/api/assisted/rights','/api/assisted/advance','/api/assisted/approve-output','/api/assisted/assemble','/api/assisted/package','/api/assisted/revise','/api/assisted/approve','/api/assisted/revision','/api/settings/keys') and not self.path.startswith('/api/settings/keys/'):return self.reply({'error':'Unknown endpoint'},404)
         if self.headers.get('Origin') not in tuple(f'http://{host}:{self.server.server_port}' for host in ('localhost','127.0.0.1')) or self.headers.get('Content-Type')!='application/json':
             return self.reply({'error':'Invalid origin or content type'},403)
         try:
@@ -509,9 +512,16 @@ class Handler(SimpleHTTPRequestHandler):
             if self.path=="/api/projects/save":limit=16*1024*1024
             elif self.path in ('/api/assisted/output','/api/assisted/stage-output','/api/assisted/stage-output/validate'):limit=4*1024*1024
             elif self.path in ('/api/assisted/chat','/api/assisted/revise','/api/assisted/revision'):limit=256*1024
+            elif self.path=='/api/assisted/suggestions':limit=64*1024
             else:limit=16384
             if not 0<n<=limit:raise ValueError('Invalid request size')
             data=json.loads(self.rfile.read(n))
+            if self.path=="/api/assisted/suggestions":
+                from studio.assisted_suggestions import suggest
+                try:
+                    return self.reply(suggest(data))
+                except ValueError as exc:
+                    return self.reply({"ok":False,"code":"invalid","message":str(exc)},400)
             if self.path=="/api/assisted/new":
                 name=data.get("id") or data.get("name") or uuid.uuid4().hex
                 session_path=assisted_path(name,create_root=True);session_path.parent.mkdir(parents=True,exist_ok=True)
@@ -651,7 +661,8 @@ class Handler(SimpleHTTPRequestHandler):
                     if not provider:return self.reply({"error":"Provider required"},400)
                     key=get_key(provider)
                     base=data.get("base_url") or PROVIDERS[provider]["base_url"]
-                    model=data.get("model") or PROVIDERS[provider]["models"][0] if PROVIDERS[provider]["models"] else ""
+                    default_models=PROVIDERS[provider]["models"]
+                    model=data.get("model") or (default_models[0] if default_models else ("llama3.2" if provider=="ollama" else ""))
                     result=test_provider(provider,model=model,base_url=base)
                     result["keyConfigured"]=bool(key)
                     return self.reply(result)

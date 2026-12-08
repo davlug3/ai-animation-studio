@@ -1157,6 +1157,8 @@ export default function App() {
               errors={createErrors}
               promptRef={promptRef}
               durationRef={durationRef}
+              onAnnounce={announce}
+              onOpenSettings={() => setSettingsOpen(true)}
             />
 
             {showSessionLoading ? (

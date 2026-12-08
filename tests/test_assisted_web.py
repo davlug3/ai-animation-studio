@@ -44,12 +44,19 @@ class AssistedWebTests(unittest.TestCase):
         rights=(source/"components/RightsPanel.tsx").read_text()
         approvals=(source/"components/ApprovalsPanel.tsx").read_text()
         package=(source/"components/PackagePanel.tsx").read_text()
+        project=(source/"components/ProjectPanel.tsx").read_text()
+        suggestion_modal=(source/"components/SuggestionModal.tsx").read_text()
         for anchor in ("step-project","step-workflow","step-prompt","step-chat","step-output","step-shots","step-package","step-rights","step-approvals","step-outputs"):
             self.assertIn(f'id="{anchor}"',app+"".join(p.read_text() for p in source.glob("components/*.tsx")))
-        for endpoint in ("/api/assisted/projects","/api/assisted/document","/api/assisted/questions","/api/assisted/prompt","/api/assisted/shots","/api/assisted/new","/api/assisted/answer","/api/assisted/chat","/api/assisted/revise","/api/assisted/output","/api/assisted/stage-output","/api/assisted/approve-output","/api/assisted/rights","/api/assisted/advance","/api/assisted/approve","/api/assisted/assemble","/api/assisted/package"):
+        for endpoint in ("/api/assisted/projects","/api/assisted/document","/api/assisted/questions","/api/assisted/prompt","/api/assisted/shots","/api/assisted/new","/api/assisted/answer","/api/assisted/chat","/api/assisted/revise","/api/assisted/output","/api/assisted/stage-output","/api/assisted/suggestions","/api/assisted/approve-output","/api/assisted/rights","/api/assisted/advance","/api/assisted/approve","/api/assisted/assemble","/api/assisted/package"):
             self.assertIn(endpoint,api)
         for marker in ("EXAMPLE_BRIEFS","STYLE_SUGGESTIONS","DURATION_PRESETS","APP_OPTIONS"):
             self.assertIn(marker,data)
+        for marker in ("Suggestion library","AI drafts","Optional AI drafts","not visual, factual, rights, audio"):
+            self.assertIn(marker,suggestion_modal)
+        self.assertIn("Browse suggestions",project)
+        self.assertIn("SuggestionModal",project)
+        self.assertIn("showModal",(source/"components/ui.tsx").read_text())
         for field in ("aiDisclosure","disclosureText","voiceConsent","musicLicense","imageVideoRights","attribution","thirdParty"):
             self.assertIn(field,rights)
         self.assertIn("Human approvals",approvals)
@@ -82,6 +89,17 @@ class AssistedWebTests(unittest.TestCase):
                     status,doc=call("/api/assisted/document?id="+name)
                     self.assertEqual(status,200);self.assertEqual(doc["id"],name)
                     self.assertFalse(doc["questions"]["complete"])
+                    with patch("studio.assisted_suggestions._choice", return_value=None):
+                        status,suggestion_status=call("/api/assisted/suggestions")
+                        self.assertEqual(status,200);self.assertFalse(suggestion_status["configured"])
+                        status,suggestion_result=call("/api/assisted/suggestions",{"brief":"A short fixture reel","focus":"briefs"})
+                        self.assertEqual(status,200);self.assertFalse(suggestion_result["ok"]);self.assertEqual(suggestion_result["code"],"no_provider")
+                    with self.assertRaises(HTTPError) as caught:
+                        call("/api/assisted/suggestions",["not","an","object"])
+                    self.assertEqual(caught.exception.code,400)
+                    caught.exception.close()
+                    status,ollama_test=call("/api/settings/keys/ollama/test",{"model":""})
+                    self.assertEqual(status,200);self.assertTrue(ollama_test["ok"]);self.assertEqual(ollama_test["provider"],"ollama")
                     status,result=call("/api/assisted/answer",{"id":name,"question_id":"platform","value":"YouTube Shorts"})
                     self.assertEqual(status,200);self.assertEqual(result["brief"]["platform"],"YouTube Shorts")
                     status,questions_payload=call("/api/assisted/questions?id="+name+"&stage=intent")
