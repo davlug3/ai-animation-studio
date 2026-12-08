@@ -82,3 +82,5 @@ SceneViewport projects object locations and exposes orbit and translation contro
 Workspace revision save now validates declared render field constraints before native inspection. Review UI retrieves append-only decision history. Browser smoke includes proxy viewport and shot reordering; actual mesh viewport and full hybrid editing remain open.
 
 Workspace proxy controls now edit native location, rotation_deg and scale fields. Existing evaluated mesh viewport is linked for legacy builds. Camera-only retime utility is a standalone tested-by-design helper, not yet exposed through the workspace API. Browser and regression rerun pending.
+
+Workspace retiming endpoint uses camera-only shot helper; UI updates draft then saves through validated immutable revisions. Hybrid links can explicitly queue their pinned native component and display associated jobs. This does not execute external stages or assemble hybrid media.

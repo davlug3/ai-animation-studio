@@ -30,3 +30,6 @@ Native and frontend passed at 04e4dc5; browser failed exact Source selector. Cor
 
 ## Acceptance follow-up
 Regression passed at 3f8bc93. Browser failed ambiguous Project ID locator; correction and transform controls added, legacy mesh/module tools linked, standalone camera retime helper added. Rerun required. Native evaluated geometry integration, retime UI and comprehensive animation support, generic parameter integration, hybrid execution and final browser acceptance remain open. Do not freeze Wave 2 yet.
+
+## Retiming and hybrid component queue
+Previous regression and native smoke passed. Added camera-only retiming UI/API and explicit pinned-native component queue for hybrid links; tests extended. Full evaluated mesh integration, comprehensive parameter registry, channel-aware trim/retiming and integrated hybrid assembly remain open; latest CI pending.

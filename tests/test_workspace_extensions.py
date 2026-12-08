@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from studio.production_runtime import Runtime
-from studio.workspace_api import create_linked,import_project
+from studio.workspace_api import create_linked,import_project,queue_linked_native
 from studio.workspace_parameters import fields
 from studio.visual_review import record,history
 from studio.artifact_integrity import artifact
@@ -20,6 +20,8 @@ class WorkspaceExtensionsTests(unittest.TestCase):
             native=import_project(runtime,Path(__file__).resolve().parents[1],"native-a","d1-two-shot")
             revision=create_linked(runtime,"hybrid-a","hybrid","session-a","native-a")
             self.assertEqual(runtime.projects.get("hybrid-a",revision)["revision"]["document"]["native"]["revision"],native)
+            jobs=queue_linked_native(runtime,"hybrid-a",revision)
+            self.assertEqual(runtime.jobs.get(jobs["render"])["revision"],native)
             with self.assertRaises(ValueError): create_linked(runtime,"bad","assisted","missing")
     def test_review_history(self):
         with tempfile.TemporaryDirectory() as tmp:

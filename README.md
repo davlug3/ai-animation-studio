@@ -642,3 +642,5 @@ Wave 2 workspace extensions add position-proxy scene interaction, server-defined
 Workspace review now displays recorded visual decisions. Render settings are validated against server-defined field constraints and the native engine. Browser acceptance rerun remains pending.
 
 Scene controls include location, rotation and scale; use the linked legacy evaluated mesh viewer for supported existing geometry builds. Full workspace mesh integration remains pending.
+
+Timeline camera-only retiming is available in the workspace; unsupported animated channels require separate editing. Hybrid links can queue the pinned native component without any paid request. Assisted stages and final hybrid assembly remain manual.

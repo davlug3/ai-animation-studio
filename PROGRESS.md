@@ -99,3 +99,6 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 
 ### Wave 2 acceptance follow-up
 - Regression 48092958098 passed. Browser 147571276421 failed ambiguous Project ID selector (matched linked project too). Added explicit labels and exact test selector. Added rotation/scale native spec controls, links to existing evaluated geometry and module parameter tools, and a conservative camera-only retime helper with tests. Helper not yet wired into UI. New CI pending; full acceptance remains open.
+
+### Wave 2 retiming and hybrid component queue
+- Regression 48093750311 passed all jobs; native job 147574127365 passed; browser still running at check. Added camera-only retiming API and timeline control, explicit pinned-native queue from hybrid projects and related job filtering/test. No automatic external generation or billing. New CI pending. Full evaluated mesh integration and channel-aware nonlinear editing remain open.

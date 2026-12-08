@@ -65,3 +65,11 @@ def create_linked(runtime, project, mode, session, native_project=None):
             raise ValueError("Expected native project")
         link["native"]={"project":native_project,"revision":data["revision"]["id"]}
     return runtime.projects.create(project,mode,link)
+
+def queue_linked_native(runtime, project, revision):
+    data=runtime.projects.get(project,revision)
+    link=data["revision"]["document"]
+    if data["project"]["mode"]!="hybrid" or link.get("kind")!="linked-session":
+        raise ValueError("Expected hybrid project")
+    native=link["native"]
+    return runtime.submit_native(native["project"],native["revision"])

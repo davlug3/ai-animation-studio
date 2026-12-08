@@ -34,7 +34,7 @@ def dispatch_get(url, database):
         return {"error": str(exc)}, 400
 
 POST_ROUTES = {"/api/production/jobs/submit", "/api/production/jobs/cancel",
-               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review"}
+               "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native"}
 
 def dispatch_post(path, data, root, repository=None):
     if path not in POST_ROUTES:
@@ -45,6 +45,12 @@ def dispatch_post(path, data, root, repository=None):
         if not isinstance(data, dict):
             raise ValueError("Expected object")
         runtime = Runtime(root)
+        if path == '/api/production/retime':
+            from .shot_edit import retime_camera_shot
+            return {"shot":retime_camera_shot(data["shot"],data["frames"])},200
+        if path == '/api/production/hybrid/native':
+            from .workspace_api import queue_linked_native
+            return {"jobs":queue_linked_native(runtime,data["project"],data["revision"])},202
         if path == '/api/production/link':
             from .workspace_api import create_linked
             return {'revision':create_linked(runtime,data['project'],data['mode'],data['session'],data.get('native_project'))},201
