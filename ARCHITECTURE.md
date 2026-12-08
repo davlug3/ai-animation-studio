@@ -88,3 +88,5 @@ Workspace retiming endpoint uses camera-only shot helper; UI updates draft then 
 The workspace retime API now supports explicit camera and object keyframe tracks. Full rig-motion, physics and audio retiming remain outside this operation.
 
 Native director exports workspace-mesh.json per shot, registered in the durable artifact manifest. Workspace exposes a projected evaluated mesh viewer. Module registry uses existing parameter JSON and legacy validated build API. Hybrid assembly saves a revision referencing verified clips and dispatches a shared executor; worker rechecks hashes, copies inputs, normalizes and concatenates video with FFmpeg, and registers output. No live mesh editing, full animation playback or audio mixing in this integration.
+
+Wave 2 exposes a unified workspace and explicit local execution; later waves deepen editor/runtime capabilities without replacing this foundation. See WAVE2_ACCEPTANCE.md for scope and ownership of deferred work.

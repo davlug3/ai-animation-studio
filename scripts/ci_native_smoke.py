@@ -27,6 +27,26 @@ def main():
     result = job["result"]
     assert result["approval"] == "pending"
     assert verify(root / "production-attempts" / result["output"], result["manifest"])
+    base=root/"production-attempts"/result["output"]
+    meshes=[a for a in result["manifest"] if a["path"].endswith("/workspace-mesh.json")]
+    assert len(meshes)==len(spec["shots"])
+    for entry in meshes:
+        mesh=json.loads((base/entry["path"]).read_text())
+        assert mesh["parts"] and 0<sum(len(p["triangles"]) for p in mesh["parts"])<=60000
+    from studio.workspace_api import create_linked
+    from studio.hybrid_assembly import create_assembly,submit
+    session=root/"assisted"/"ci-session"/"session.json"
+    session.parent.mkdir(parents=True)
+    session.write_text("{}")
+    hybrid=create_linked(runtime,"ci-hybrid","hybrid","ci-session","ci-native")
+    clips=[{"job":job["id"],"path":a["path"]} for a in result["manifest"] if a["path"].endswith(".mp4")]
+    assert len(clips)==2,clips
+    assembly=create_assembly(runtime,"ci-hybrid",hybrid,clips)
+    queued=submit(runtime,"ci-hybrid",assembly)
+    exported=runtime.run_shared_once()
+    assert exported["id"]==queued["assemble"] and exported["state"]=="complete",exported
+    assert verify(root/"production-attempts"/exported["result"]["output"],exported["result"]["manifest"])
+    (evidence/"assembly-job.json").write_text(json.dumps(exported,indent=2))
 
 if __name__ == "__main__":
     main()

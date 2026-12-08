@@ -202,3 +202,6 @@ Hybrid workspace queue explicitly submits the pinned native component to the exi
 Explicit keyed tracks may be retimed proportionally with strictly ordered frame indices. Reject unsupported implicit timing sources rather than silently modifying them.
 
 Export bounded first-frame evaluated mesh snapshots as verified artifacts; do not claim live Blender synchronization. Reuse actual production schema and legacy module definitions rather than duplicating ranges. Hybrid assembly is explicit, revision-pinned, local and silent at 720p/24fps; paid provider generation is never automatic. Shared worker requires explicit CLI execution.
+
+## Wave 2 scope boundary
+Freeze the development workspace only after essential acceptance checks pass. Advanced editorial, live geometry/physics and external/hybrid orchestration belong to Waves 5, 7 and 8 respectively. Deferral does not waive requirements. No merge to main or release certification implied.

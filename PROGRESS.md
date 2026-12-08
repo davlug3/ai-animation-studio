@@ -108,3 +108,6 @@ Implemented studio/job_store.py and tests/test_job_store.py. Tests cover restart
 
 ### Wave 2 integrated mesh, module registry and shared assembly
 - Regression passed at 8bbab83; runtime pending at initial check. Added bounded evaluated first-frame Blender geometry export and workspace viewer, schema-derived render controls and generic legacy module registry editor, and immutable hybrid clip assembly configuration with shared-worker FFmpeg export and integrity checks. Added hybrid source/queue tests. New CI pending. Mesh is a bounded snapshot, not live evaluated editing; hybrid assembly is silent 720p/24fps and consumes verified job clips, not arbitrary assisted session files. Rig-motion/physics/audio retiming and full nonlinear editing remain open.
+
+### Wave 2 scope freeze candidate
+User-approved scope boundary: essential workspace stays in Wave 2; advanced nonlinear/audio work moves to Wave 5, live geometry/rig/physics to Wave 7, assisted ingestion and full hybrid orchestration to Wave 8. See WAVE2_ACCEPTANCE.md. At 4449865 frontend/browser passed; regression failed on stale subprocess mocks for mesh export. Updated mocks and extended actual CPU runtime smoke to verify evaluated mesh and execute shared FFmpeg assembly. CI pending; not frozen yet.

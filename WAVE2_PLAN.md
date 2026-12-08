@@ -38,3 +38,6 @@ Previous baseline 14998a6 passed all CI. Keyed retiming extended; new CI pending
 
 ## Integrated extensions checkpoint
 Added bounded evaluated mesh snapshots, schema-driven native settings and generic runnable legacy module controls, revision-pinned hybrid video assembly and shared worker. Acceptance pending. Remaining: live geometry editing/playback, verified assisted-session media ingestion, audio and complete nonlinear/rig/physics timing, shared export end-to-end test and release acceptance. Do not freeze yet.
+
+## Approved scope boundary
+Use WAVE2_ACCEPTANCE.md as the current acceptance gate, superseding broader historical checkpoints. Advanced nonlinear/audio editing → Wave 5; live mesh/gizmos/rig/physics → Wave 7; assisted ingestion/full hybrid orchestration → Wave 8. Regression mock correction and native+shared assembly smoke assertions added. Freeze only after green checks; no merge to main.

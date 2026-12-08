@@ -95,12 +95,15 @@ class DirectorTests(unittest.TestCase):
         saved=dict(plan,status="failed",device="CPU",visual_approval="pending",resume_stage="post_render",render_checkpoint=checkpoint)
         manifest.write_text(json.dumps(saved))
         def inspect(args,**kwargs):
+            if "export_workspace_mesh.py" in " ".join(args):
+                Path(args[-1]).write_text(json.dumps({"frame":1,"parts":[]}))
+                return
             self.assertIn("scene_inspector.py", " ".join(args))
             Path(args[-1]).write_text(json.dumps(dict(structural_pass=True,issues=[])))
         with patch("studio.director.subprocess.run",side_effect=inspect) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
             result=execute(self.project,resume=out)
             self.assertEqual(result["status"],"ready_for_review")
-            self.assertEqual(run.call_count,len(plan["shots"]))
+            self.assertEqual(run.call_count,2*len(plan["shots"]))
 
     def test_resume_interrupted_render_stage(self):
         from unittest.mock import patch
@@ -124,6 +127,9 @@ class DirectorTests(unittest.TestCase):
                     for f in range(1,shot["frames"]+1):
                         (out/shot["id"]/f"{f:06d}.png").write_bytes(png())
                 return type("R",(),{"returncode":0})()
+            if "export_workspace_mesh.py" in cmd:
+                Path(args[-1]).write_text(json.dumps({"frame":1,"parts":[]}))
+                return type("R",(),{"returncode":0})()
             if "scene_inspector.py" in cmd:
                 Path(args[-1]).write_text(json.dumps(dict(structural_pass=True,issues=[])))
                 return type("R",(),{"returncode":0})()
@@ -131,7 +137,7 @@ class DirectorTests(unittest.TestCase):
         with patch("studio.director.subprocess.run",side_effect=fake_run) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
             result=execute(self.project,resume=out)
             self.assertEqual(result["status"],"ready_for_review")
-            self.assertEqual(run.call_count,1+len(plan["shots"]))
+            self.assertEqual(run.call_count,1+2*len(plan["shots"]))
 
     def test_resume_rejects_input_drift(self):
         from unittest.mock import patch
@@ -148,7 +154,7 @@ class DirectorTests(unittest.TestCase):
             manifest.write_text(json.dumps(saved))
             (out/checkpoint[0]["path"]).write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError,"artifacts changed"):execute(self.project,resume=out)
-            self.assertEqual(run.call_count,len(plan["shots"]))
+            self.assertEqual(run.call_count,2*len(plan["shots"]))
 
     def test_resume_interrupted_render_stage(self):
         from unittest.mock import patch
@@ -172,6 +178,9 @@ class DirectorTests(unittest.TestCase):
                     for f in range(1,shot["frames"]+1):
                         (out/shot["id"]/f"{f:06d}.png").write_bytes(png())
                 return type("R",(),{"returncode":0})()
+            if "export_workspace_mesh.py" in cmd:
+                Path(args[-1]).write_text(json.dumps({"frame":1,"parts":[]}))
+                return type("R",(),{"returncode":0})()
             if "scene_inspector.py" in cmd:
                 Path(args[-1]).write_text(json.dumps(dict(structural_pass=True,issues=[])))
                 return type("R",(),{"returncode":0})()
@@ -179,7 +188,7 @@ class DirectorTests(unittest.TestCase):
         with patch("studio.director.subprocess.run",side_effect=fake_run) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
             result=execute(self.project,resume=out)
             self.assertEqual(result["status"],"ready_for_review")
-            self.assertEqual(run.call_count,1+len(plan["shots"]))
+            self.assertEqual(run.call_count,1+2*len(plan["shots"]))
 
     def test_resume_rejects_input_drift(self):
         from unittest.mock import patch
