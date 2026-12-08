@@ -127,7 +127,11 @@ def main():
                 page.get_by_label("Transition type").select_option("wipeleft")
                 target=page.get_by_test_id("editorial-track-2")
                 source=page.get_by_test_id("editorial-clip-drag-test")
-                source.drag_to(target,target_position={"x":10,"y":10})
+                source.wait_for(state="visible")
+                target.wait_for(state="visible")
+                for lane in (page.get_by_test_id("editorial-track-0"),target):
+                    assert lane.bounding_box()["width"]>100, lane.bounding_box()
+                source.drag_to(target,source_position={"x":10,"y":10},target_position={"x":10,"y":10})
                 page.wait_for_function("""() => JSON.parse(localStorage.getItem('reeler.editorial.draft.v1')).timeline.tracks[2].clips.some(c=>c.id==='drag-test')""")
                 page.screenshot(path=str(out/"editorial.png"))
                 assert not errors, errors
