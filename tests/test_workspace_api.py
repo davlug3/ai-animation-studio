@@ -1,3 +1,5 @@
+import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,3 +22,34 @@ class WorkspaceTests(unittest.TestCase):
             self.assertEqual(len(revisions(runtime,"test")),2)
             with self.assertRaises(ValueError): revise(runtime,"test",first,spec)
             with self.assertRaises(ValueError): import_project(runtime,repository,"other","../outside")
+
+    def test_rig_clips_are_immutable_and_validated(self):
+        repository=Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            source=root/"source"
+            shutil.copytree(repository/"benchmarks"/"d1-two-shot",source)
+            spec=json.loads((source/"production.json").read_text())
+            path=source/spec["asset_catalog"]
+            catalog=json.loads(path.read_text())
+            asset=next(a for a in catalog["assets"] if a["kind"]=="procedural")
+            asset["rig"]={"bones":[{"id":"root","head":[0,0,0],"tail":[0,0,1]}],"clips":[{"id":"pose","frames":2,"tracks":[{"bone":"root","keys":[{"frame":1,"rotation_deg":[0,0,0]}]}]}]}
+            path.write_text(json.dumps(catalog))
+            runtime=Runtime(root/"runtime")
+            first=runtime.import_native("rigtest",source)
+            before=document(runtime,"rigtest",first)
+            clips=next(a["clips"] for a in before["editing_assets"] if a["id"]==asset["id"])
+            clips[0]["tracks"][0]["keys"][0]["rotation_deg"]=[10,0,0]
+            second=revise(runtime,"rigtest",first,before["spec"],{asset["id"]:clips})
+            def rotation(revision):
+                data=document(runtime,"rigtest",revision)
+                return next(a["clips"] for a in data["editing_assets"] if a["id"]==asset["id"])[0]["tracks"][0]["keys"][0]["rotation_deg"]
+            self.assertEqual(rotation(first),[0,0,0])
+            self.assertEqual(rotation(second),[10,0,0])
+            clips[0]["tracks"][0]["bone"]="missing"
+            with self.assertRaises(ValueError):
+                revise(runtime,"rigtest",second,before["spec"],{asset["id"]:clips})
+            self.assertEqual(runtime.projects.get("rigtest")["project"]["head"],second)
+            self.assertEqual(rotation(second),[10,0,0])
+            with self.assertRaises(ValueError):
+                revise(runtime,"rigtest",first,before["spec"],{})

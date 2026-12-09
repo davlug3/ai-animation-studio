@@ -54,7 +54,7 @@ function RigEditor({asset,onChange}:{asset:EditingAsset;onChange:(clips:RigClip[
  const clip=asset.clips.find(c=>c.id===id);
  const change=(fn:(c:RigClip)=>void)=>{const clips=structuredClone(asset.clips),c=clips.find(c=>c.id===id);if(c){fn(c);onChange(clips)}};
  const max=clip?.frames??1,f=Math.min(frame,max);
- return <details><summary>Rig pose and IK keyframes</summary><p>FK tracks rotate bones in degrees. IK tracks move authored control targets. Conflicting FK/IK chains are rejected at save. This edits shared asset clips, not live mesh deformation. Scene undo does not undo clip edits; reopen the revision to discard them.</p>
+ return <details><summary>Rig pose and IK keyframes</summary><p>FK tracks rotate bones in degrees. IK tracks move authored control targets. Conflicting FK/IK chains are rejected at save. This edits shared asset clips, not live mesh deformation. Scene undo and redo include clip edits.</p>
  <label>Rig clip<select value={id} onChange={e=>setId(e.target.value)}><option value="">Choose clip</option>{asset.clips.map(c=><option key={c.id}>{c.id}</option>)}</select></label>
  <label>New clip ID<input value={name} onChange={e=>setName(e.target.value)}/></label><button disabled={!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(name)||asset.clips.some(c=>c.id===name)} onClick={()=>{onChange([...asset.clips,{id:name,frames:24,tracks:[]}]);setId(name);setName("")}}>Create pose clip</button>
  {clip&&<><label>Clip frames<input type="number" min={Math.max(1,...clip.tracks.flatMap(t=>t.keys.map(k=>k.frame)))} max={1000000} value={clip.frames} onChange={e=>{const v=e.target.valueAsNumber;if(Number.isInteger(v)&&v>=Math.max(1,...clip.tracks.flatMap(t=>t.keys.map(k=>k.frame)))&&v<=1000000)change(c=>{c.frames=v})}}/></label>
