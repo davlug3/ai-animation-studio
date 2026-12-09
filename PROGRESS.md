@@ -160,3 +160,6 @@ At a77bf72 the lane size checks and drag hit-testing passed, but destination per
 
 ## Wave 5 development freeze
 Accepted development baseline d2a33ab4a6824ba54e581bd4beb34e839bf89e60: Regression 48194134357 and Runtime smoke 48194134356 passed all five checks, including native browser drag and destination persistence. Freeze verified scope only. Composite preview is render-backed, captions export as SRT sidecar, and direct browser playback/scrubbing, broader real-media cases and target-device certification remain deferred. No Wave 6 branch or implementation authorized; main unchanged. Revisit deferred work from Waves 1–5 when a local execution host becomes available.
+
+## Deferred local validation
+Frozen Wave 5 baseline 142b1d6 remains unchanged. Local Python 3.12 regression (292 tests), CPU native and Chromium smoke passed on JBL-IHO-PC014. Official Blender 5.0.1 with WSL CUDA library path enumerated RTX 3060; direct two-shot CUDA render and durable worker job 013e6dbbc6cb496f97b8466e18e9b4c4 completed, with 10 verified artifacts. OptiX initialization 7805 and native Windows bounded execution remain unresolved. Added explicit worker device/executable selection and cache separation. Other deferred gates remain open.

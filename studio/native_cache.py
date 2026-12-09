@@ -7,15 +7,16 @@ from pathlib import Path
 from .artifact_integrity import artifact, fingerprint, verify
 
 class NativeCache:
-    def __init__(self, root, runtime_identity):
+    def __init__(self, root, runtime_identity, device="CPU"):
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         if not isinstance(runtime_identity, str) or not runtime_identity.strip():
             raise ValueError("Explicit trusted runtime identity required")
         self.runtime_identity = runtime_identity
+        self.device = device
 
     def key(self, inputs):
-        return fingerprint(inputs, {"identity":self.runtime_identity}, {"device":"CPU","cache_schema":1})
+        return fingerprint(inputs, {"identity":self.runtime_identity}, {"device":self.device,"cache_schema":1})
 
     def restore(self, key, output):
         entry = self.root / key

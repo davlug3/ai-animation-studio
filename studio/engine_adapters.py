@@ -9,7 +9,10 @@ from .media_contracts import identifier
 
 class NativeAdapter:
     safe_diagnostics = True
-    def __init__(self, resolve_source, output_root, execute=None, register_result=False, timeout=1800, cache=None, max_memory_bytes=None, max_file_bytes=None, aggregate_memory_bytes=None, aggregate_output_bytes=None):
+    def __init__(self, resolve_source, output_root, execute=None, register_result=False, timeout=1800, cache=None, max_memory_bytes=None, max_file_bytes=None, aggregate_memory_bytes=None, aggregate_output_bytes=None, blender="blender", device="CPU"):
+        if device not in ("CPU", "CUDA", "OPTIX"):
+            raise ValueError("Unsupported native render device")
+        self.blender, self.device = blender, device
         self.resolve_source = resolve_source
         self.output_root = Path(output_root).resolve()
         self.execute = execute
@@ -47,7 +50,7 @@ class NativeAdapter:
         elif os.name == 'posix':
             with (output.parent / (output.name + '.log')).open('w') as log:
                 run_bounded([sys.executable, '-m', 'studio.director', 'execute',
-                             str(source), '--output', str(output)], log, cancel, self.timeout, self.max_memory_bytes, self.max_file_bytes, self.aggregate_memory_bytes, output, self.aggregate_output_bytes)
+                             str(source), '--output', str(output), "--blender", self.blender, "--device", self.device], log, cancel, self.timeout, self.max_memory_bytes, self.max_file_bytes, self.aggregate_memory_bytes, output, self.aggregate_output_bytes)
             result = json.loads((output / 'run.json').read_text())
         else:
             raise RuntimeError('Bounded native execution requires POSIX; use legacy director on Windows')

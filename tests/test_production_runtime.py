@@ -33,3 +33,18 @@ class RuntimeTests(unittest.TestCase):
                 (snapshot / "production.json").write_text("corrupt")
                 with self.assertRaises(ValueError):
                     runtime.resolve_native({"project":"project","revision":revision})
+
+    def test_worker_device_configuration(self):
+        from studio.engine_adapters import NativeAdapter
+        from studio.native_cache import NativeCache
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaises(ValueError):
+                NativeAdapter(None, root, device="invalid")
+            self.assertNotEqual(NativeCache(root, "same", "CPU").key({}),
+                                NativeCache(root, "same", "CUDA").key({}))
+            runtime = Runtime(root)
+            with patch("studio.production_runtime.NativeAdapter") as adapter:
+                runtime.run_native_once(blender="/opt/blender", device="CUDA")
+                self.assertEqual(adapter.call_args.kwargs["device"], "CUDA")
+                self.assertEqual(adapter.call_args.kwargs["blender"], "/opt/blender")

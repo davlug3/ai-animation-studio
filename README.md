@@ -688,3 +688,7 @@ At 4a56360 regression and native passed; browser progressed past caption editing
 
 ## Wave 5 development freeze
 Accepted development baseline d2a33ab4a6824ba54e581bd4beb34e839bf89e60: Regression 48194134357 and Runtime smoke 48194134356 passed all five checks, including native browser drag and destination persistence. Freeze verified scope only. Composite preview is render-backed, captions export as SRT sidecar, and direct browser playback/scrubbing, broader real-media cases and target-device certification remain deferred. No Wave 6 branch or implementation authorized; main unchanged. Revisit deferred work from Waves 1–5 when a local execution host becomes available.
+
+### Local native GPU worker
+
+On POSIX hosts use `python -m studio.production_runtime run-native-once --blender /path/to/blender --device CUDA`. CPU remains the default. The requested GPU must be available; no silent fallback. Select the appropriate renderer build and driver first. Cache identity includes the selected executable and device.
