@@ -29,3 +29,31 @@ class ProviderTests(unittest.TestCase):
         with patch.object(p,"post",return_value={"done":True,"message":{"content":"not JSON"}}):
             with self.assertRaises(ProviderError):
                 p.generate({})
+
+
+class KiloStructuredTests(unittest.TestCase):
+    def test_native_contract_schema(self):
+        from studio.providers import KiloProvider
+        from studio.planner import planning_request
+        p=KiloProvider("test",api_key="test")
+        req=planning_request("A cube")
+        with patch.object(p,"post",return_value={"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}) as post:
+            p.generate(req)
+        schema=post.call_args.args[1]["response_format"]["json_schema"]["schema"]
+        b=schema["properties"]["brief"]
+        self.assertIn("required_capabilities",b["required"])
+        self.assertEqual(b["properties"]["prompt"]["enum"],["A cube"])
+        self.assertNotIn("director.prompt_compiler",b["properties"]["required_capabilities"]["items"]["enum"])
+        self.assertEqual(schema["properties"]["production"]["required"],req["registry"]["schemas"]["production"]["required"])
+
+    def test_native_schema_rejection_uses_envelope(self):
+        from studio.providers import KiloProvider
+        from studio.planner import planning_request
+        p=KiloProvider("test",api_key="test")
+        req=planning_request("A cube")
+        with patch.object(p,"post",side_effect=[ProviderError("Provider returned HTTP 400"),{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}]) as post:
+            p.generate(req)
+        self.assertEqual(post.call_count,2)
+        schema=post.call_args.args[1]["response_format"]["json_schema"]["schema"]
+        self.assertEqual(schema["properties"]["production"],{"type":"object"})
+        self.assertIn("required_capabilities",schema["properties"]["brief"]["required"])

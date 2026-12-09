@@ -118,6 +118,38 @@ class KiloProvider(OpenAICompatibleProvider):
         )
 
 
+    def generate(self, request):
+        if request.get("contract") == "reeler.director.plan.v1":
+            from .director_planning import response_schema
+            schema=response_schema(request["brief"]["mode"])
+            name="director_plan"
+        elif request.get("task") == "author_production":
+            from .planner import response_schema
+            schema=response_schema(request)
+            name="native_production"
+        else:
+            return super().generate(request)
+        messages=self.messages(request)
+        payload={"model":self.model,"messages":messages,"stream":False,
+            "max_tokens":8192 if name=="native_production" else 4096,"response_format":{"type":"json_schema","json_schema":{"name":name,"strict":True,"schema":schema}}}
+        try:
+            result=self.post("/chat/completions",payload)
+        except ProviderError as exc:
+            if name!="native_production" or str(exc)!="Provider returned HTTP 400":
+                raise
+            # Some gateways reject the complete engine schema. Keep the
+            # strict native envelope and validate the full engine schemas locally.
+            import logging
+            logging.getLogger(__name__).warning("Gateway rejected full native schema; trying bounded envelope")
+            envelope={"type":"object","properties":{"brief":schema["properties"]["brief"],"production":{"type":"object"},"assets":{"type":"object"}},"required":["brief","production","assets"],"additionalProperties":False}
+            payload["response_format"]["json_schema"]["schema"]=envelope
+            result=self.post("/chat/completions",payload)
+        choices=result.get("choices",[])
+        if not choices or choices[0].get("finish_reason")!="stop":
+            raise ProviderError("Chat completion incomplete or refused")
+        return self.decode(choices[0].get("message",{}).get("content"))
+
+
 def generate_json(kind, model, system, user, base_url=None, api_key=None, timeout=60, max_tokens=2048):
     """Generate one JSON object from a provider using custom system/user text.
 

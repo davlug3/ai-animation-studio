@@ -31,7 +31,11 @@ def generate(root,data,provider=None):
             report=planning.validate(root,req["brief"],result)
             return {"plan":result,"report":report,"attempts":attempt+1}
         except (ValueError,KeyError,TypeError) as exc:
-            if attempt:raise ValueError("Provider plan failed validation twice") from exc
+            if attempt:
+                # Diagnostic detail remains in local server logs; do not echo provider content.
+                import logging
+                logging.getLogger(__name__).warning("Director validation failed: %s; %s",req["repair"]["error"],str(exc)[:1000])
+                raise ValueError("Provider plan failed validation twice") from exc
             req["repair"]={"invalid_plan":result,"error":str(exc)[:1000],"instruction":"Correct the contract violation; preserve brief."}
 
 def approved(root,name,revision):

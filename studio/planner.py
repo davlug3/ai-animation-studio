@@ -9,6 +9,19 @@ from .capabilities import describe, require_capabilities
 from .spec import load_v2
 
 
+def response_schema(request):
+    """Native authoring envelope with the engine's canonical v2 schemas."""
+    registry=request["registry"]
+    supported=[name for name,value in registry["capabilities"].items() if value["status"]=="supported"]
+    brief={"type":"object","properties":{
+        "prompt":{"type":"string","enum":[request["prompt"]]},
+        "required_capabilities":{"type":"array","items":{"type":"string","enum":supported}},
+        "limitations":{"type":"array","items":{"type":"string"}}},
+        "required":["prompt","required_capabilities","limitations"],"additionalProperties":False}
+    return {"type":"object","properties":{"brief":brief,
+        **{key:{k:v for k,v in registry["schemas"][key].items() if k!="$schema"} for key in ("production","assets")}},
+        "required":["brief","production","assets"],"additionalProperties":False}
+
 def planning_request(prompt):
     if not isinstance(prompt,str) or not prompt.strip():
         raise ValueError("A nonempty production prompt is required")
@@ -18,10 +31,11 @@ def planning_request(prompt):
         "prompt":prompt,
         "instructions":[
             "Return one JSON object containing brief, production and assets.",
+            "The native brief is NOT the director brief. It must contain prompt (verbatim), required_capabilities (array of supported registry capability names), and limitations (array of strings).",
             "Use only supported capabilities and the supplied v2 schemas.",
             "Use stable IDs, metres, Z-up and degrees.",
             "Report approximations and unsupported requirements in brief.limitations.",
-            "Use original procedural assets only; do not reference external files.",
+            "Every assets.assets entry must have kind exactly procedural, and no source property. Do not reference external files.",
             "Set production.asset_catalog to assets.json.",
             "Do not emit executable code or Markdown."
         ],

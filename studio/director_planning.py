@@ -25,6 +25,25 @@ def brief(data):
         result[key]=value
     return result
 
+def response_schema(mode="hybrid"):
+    """Provider-facing structural contract; semantic validation remains authoritative."""
+    def obj(fields):
+        return {"type":"object","properties":fields,"required":list(fields),"additionalProperties":False}
+    def arr(items):
+        return {"type":"array","items":items}
+    text={"type":"string"}
+    nonempty={"type":"string","minLength":1}
+    ident={"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}$"}
+    shot=obj({"id":ident,"frames":{"type":"integer","minimum":1},"scene":nonempty,"action":nonempty,
+              "narration":text,"camera":obj({"size":nonempty,"angle":nonempty,"movement":nonempty,"lens_mm":{"type":"number","minimum":1,"maximum":1000}}),
+              "characters":arr(ident),"assets":arr(obj({"asset":ident,"version":ident})),
+              "continuity_in":nonempty,"continuity_out":nonempty,
+              "executor":{"type":"string","enum":["native","assisted"] if mode=="hybrid" else [mode]}})
+    return obj({"story":nonempty,"characters":arr(obj({"id":ident,"description":nonempty})),
+                "shots":{"type":"array","items":shot,"minItems":1,"maxItems":120},
+                "claims":arr(obj({"claim":nonempty,"source":text,"status":{"type":"string","enum":["unverified","sourced"]}})),
+                "limitations":arr(nonempty)})
+
 def request(root,data):
     b=brief(data)
     library=AssetLibrary(root)
@@ -33,7 +52,7 @@ def request(root,data):
     terms=set((b["prompt"]+" "+b["tone"]).lower().split())
     candidates.sort(key=lambda a:len(terms & set((a["title"]+" "+" ".join(a["document"]["tags"])).lower().split())),reverse=True)
     assets=[{"asset":a["asset"],"version":a["version"],"kind":a["kind"],"title":a["title"],"tags":a["document"]["tags"],"license":a["document"]["provenance"]["license"]} for a in candidates[:100]]
-    return {"contract":"reeler.director.plan.v1","brief":b,"asset_candidates":assets,"instructions":["Return a single JSON object with story, characters, shots, claims, limitations.","Story is a nonempty string. Characters: [{id,description}].","Shots: [{id,frames,scene,action,narration,camera:{size,angle,movement,lens_mm},characters:[ids],assets:[{asset,version}],continuity_in,continuity_out,executor}].","Total frames must equal seconds * fps. Explicit continuity between adjacent shots. Executor native or assisted, consistent with mode.","Claims: [{claim,source,status}] where status is unverified or sourced; source is a reference, not verification. Limitations: strings.","Do not invent asset versions. Report missing assets and unsupported capabilities in limitations. Do not execute tools or code."]}
+    return {"contract":"reeler.director.plan.v1","brief":b,"asset_candidates":assets,"instructions":["Return a single JSON object with story, characters, shots, claims, limitations.","Story is a nonempty string. Characters: [{id,description}].","Shots: [{id,frames,scene,action,narration,camera:{size,angle,movement,lens_mm},characters:[ids],assets:[{asset,version}],continuity_in,continuity_out,executor}].","Total frames must equal seconds * fps. Each continuity_in must exactly equal the preceding continuity_out string, character for character. Executor native or assisted, consistent with mode. Use empty arrays for absent characters, assets, claims and limitations. Use an empty string for silent narration.","Claims: [{claim,source,status}] where status is unverified or sourced; source is a reference, not verification. Limitations: strings.","Do not invent asset versions. Report missing assets and unsupported capabilities in limitations. Do not execute tools or code."]}
 
 def validate(root,b,plan):
     b=brief(b)
