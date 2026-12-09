@@ -33,7 +33,7 @@ def dispatch_get(url, database):
     except ValueError as exc:
         return {"error": str(exc)}, 400
 
-POST_ROUTES = {"/api/production/quality/vision", "/api/production/render-settings", "/api/production/render-settings/probe", "/api/production/jobs/submit", "/api/production/jobs/cancel",
+POST_ROUTES = {"/api/production/quality/propose", "/api/production/quality/apply", "/api/production/quality/compare", "/api/production/quality/vision", "/api/production/render-settings", "/api/production/render-settings/probe", "/api/production/jobs/submit", "/api/production/jobs/cancel",
                "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted", "/api/production/assets/convert", "/api/production/assets/generate-preview", "/api/production/director/request", "/api/production/director/save", "/api/production/director/approve", "/api/production/director/generate", "/api/production/director/native-request", "/api/production/director/compile", "/api/production/director/assisted-handoff", "/api/production/editorial/inspect", "/api/production/editorial/save", "/api/production/editorial/submit", "/api/production/editorial/waveform"}
 
 def dispatch_post(path, data, root, repository=None):
@@ -73,6 +73,12 @@ def dispatch_post(path, data, root, repository=None):
             try:return review(root,data["job"],data["frames"]),200
             except ProviderError:return {"error":"Vision provider unavailable or incomplete"},422
         runtime = Runtime(root)
+        if path.startswith("/api/production/quality/"):
+            from . import quality_repair
+            if path.endswith("/propose"):return quality_repair.propose(runtime,data["job"],data["shot"]),200
+            if path.endswith("/apply"):return {"revision":quality_repair.apply(runtime,data["job"],data["shot"],data["token"])},201
+            if path.endswith("/compare"):return quality_repair.compare(runtime,data["baseline"],data["candidate"],data["shot"]),200
+
         if path.startswith('/api/production/editorial/'):
             from . import editorial
             import subprocess
