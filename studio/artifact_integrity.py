@@ -26,10 +26,15 @@ def artifact(root, relative):
         before = os.fstat(stream.fileno())
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
         after = os.fstat(stream.fileno())
+        # Windows fstat and path.stat can report different identity fields.
+        # Reopen the path while the original handle is still live, comparing
+        # equivalent handle metadata rather than weakening the identity check.
+        with path.open("rb") as current:
+            path_after = os.fstat(current.fileno())
     # Reading changes atime on some filesystems; it is not a content change.
     def signature(stat):
         return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
-    if signature(before) != signature(after) or signature(after) != signature(path.stat()) or not after.st_size:
+    if signature(before) != signature(after) or signature(after) != signature(path_after) or not after.st_size:
         raise ValueError("Empty or changed artifact")
     return {"path": rel.as_posix(), "bytes": after.st_size, "sha256": digest}
 

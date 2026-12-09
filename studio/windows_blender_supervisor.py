@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import os
+import time
 
 class BasicLimits(c.Structure):
     _fields_ = [("per_process_time", c.c_int64), ("per_job_time", c.c_int64),
@@ -18,10 +20,9 @@ class ExtendedLimits(c.Structure):
                 ("process_memory", c.c_size_t), ("job_memory", c.c_size_t),
                 ("peak_process_memory", c.c_size_t), ("peak_job_memory", c.c_size_t)]
 
-def main():
-    config = json.loads(base64.b64decode(sys.argv[1]))
-    marker = Path(config["cancel"])
-    if marker.exists():
+def supervise(config):
+    marker = Path(config["cancel"]) if config.get("cancel") else None
+    if marker is not None and marker.exists():
         return 125
     k = c.WinDLL("kernel32", use_last_error=True)
     k.CreateJobObjectW.argtypes = [c.c_void_p, w.LPCWSTR]
@@ -34,30 +35,51 @@ def main():
     if not job:
         raise c.WinError(c.get_last_error())
     p = None
+    thread = None
     try:
         limits = ExtendedLimits()
         limits.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        if config.get("process_memory"):
+            limits.basic.flags |= 0x100
+            limits.process_memory = config["process_memory"]
+        if config.get("job_memory"):
+            limits.basic.flags |= 0x200
+            limits.job_memory = config["job_memory"]
         if not k.SetInformationJobObject(job, 9, c.byref(limits), c.sizeof(limits)):
             raise c.WinError(c.get_last_error())
-        p = subprocess.Popen([config["exe"], *config["args"]])
-        if not k.AssignProcessToJobObject(job, int(p._handle)):
-            p.kill()
-            p.wait()
+        # Create suspended so no unassigned process can spawn descendants.
+        import _winapi
+        startup = subprocess.STARTUPINFO()
+        command = subprocess.list2cmdline([config["exe"], *config["args"]])
+        process, thread, pid, tid = _winapi.CreateProcess(
+            None, command, None, None, True, 0x4, None, None, startup)
+        p = process
+        if not k.AssignProcessToJobObject(job, int(p)):
+            _winapi.TerminateProcess(p, 125)
             raise c.WinError(c.get_last_error())
+        k.ResumeThread.argtypes = [w.HANDLE]
+        k.ResumeThread.restype = w.DWORD
+        if k.ResumeThread(int(thread)) == 0xffffffff:
+            raise c.WinError(c.get_last_error())
+        deadline = time.monotonic() + config.get("timeout", 86400)
         while True:
-            if marker.exists():
+            if (marker is not None and marker.exists()) or time.monotonic() >= deadline:
                 if not k.TerminateJobObject(job, 125):
                     raise c.WinError(c.get_last_error())
-                p.wait(timeout=5)
+                _winapi.WaitForSingleObject(p, 5000)
                 return 125
-            try:
-                return p.wait(timeout=0.1)
-            except subprocess.TimeoutExpired:
-                pass
+            if _winapi.WaitForSingleObject(p, 100) == 0:
+                return _winapi.GetExitCodeProcess(p)
     finally:
         k.CloseHandle(job)
-        if p is not None and p.poll() is None:
-            p.wait(timeout=5)
+        if p is not None:
+            _winapi.WaitForSingleObject(p, 5000)
+            _winapi.CloseHandle(p)
+        if thread is not None:
+            _winapi.CloseHandle(thread)
+
+def main():
+    return supervise(json.loads(base64.b64decode(sys.argv[1])))
 
 if __name__ == "__main__":
     sys.exit(main())

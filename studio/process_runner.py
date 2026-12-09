@@ -8,6 +8,8 @@ import tempfile
 def run_bounded(args, log, cancel, timeout, max_memory_bytes=None, max_file_bytes=None, aggregate_memory_bytes=None, output_root=None, aggregate_output_bytes=None, windows_child=False):
     if type(timeout) is not int or not 1 <= timeout <= 86400:
         raise ValueError("Invalid execution deadline")
+    if os.name == "nt":
+        return _run_windows(args, log, cancel, timeout, max_memory_bytes, max_file_bytes, aggregate_memory_bytes, output_root, aggregate_output_bytes)
     if os.name != "posix":
         raise RuntimeError("Bounded native runner requires POSIX process groups")
     if cancel.is_set():
@@ -76,3 +78,43 @@ def run_bounded(args, log, cancel, timeout, max_memory_bytes=None, max_file_byte
         if marker is not None and process.returncode == 0:
             marker.unlink()
             marker.parent.rmdir()
+
+
+def _run_windows(args, log, cancel, timeout, process_memory, max_file, job_memory, output_root, output_budget):
+    """Windows process tree with hard job memory and sampled output limits."""
+    import base64
+    import json
+    import sys
+    from pathlib import Path
+    from .aggregate_limits import directory_bytes
+    for limit in (process_memory, max_file, job_memory, output_budget):
+        if limit is not None and (type(limit) is not int or limit <= 0):
+            raise ValueError("Invalid resource limit")
+    if (output_budget or max_file) and output_root is None:
+        raise ValueError("Output root required for Windows disk watchdog")
+    if cancel.is_set():
+        raise RuntimeError("Canceled before launch")
+    with tempfile.TemporaryDirectory(prefix="reeler-native-windows-") as tmp:
+        marker = Path(tmp)/"cancel"
+        config = {"exe":str(args[0]),"args":list(map(str,args[1:])), "cancel":str(marker),
+                  "timeout":timeout,"process_memory":process_memory,"job_memory":job_memory}
+        payload=base64.b64encode(json.dumps(config).encode()).decode()
+        p=subprocess.Popen([sys.executable,"-m","studio.windows_blender_supervisor",payload],stdout=log,stderr=subprocess.STDOUT)
+        deadline=time.monotonic()+timeout
+        def check_disk():
+            if output_budget and directory_bytes(output_root)>output_budget:
+                raise RuntimeError("Aggregate output watchdog exceeded")
+            if max_file and any(f.is_file() and not f.is_symlink() and f.stat().st_size>max_file for f in Path(output_root).rglob("*")):
+                raise RuntimeError("Per-file output watchdog exceeded")
+        try:
+            while p.poll() is None:
+                if cancel.wait(0.1): raise RuntimeError("Execution canceled")
+                check_disk()
+                if time.monotonic()>=deadline: raise TimeoutError("Execution deadline exceeded")
+            check_disk()
+            if p.returncode: raise subprocess.CalledProcessError(p.returncode,args)
+        finally:
+            if p.poll() is None:
+                marker.touch()
+                try: p.wait(timeout=5)
+                except subprocess.TimeoutExpired: p.kill();p.wait()

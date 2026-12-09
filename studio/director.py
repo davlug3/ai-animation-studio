@@ -41,7 +41,7 @@ def inspect_plan(project):
         paths.update(Path(p) for p in material.get("_map_paths",{}).values())
     paths.update(Path(s["_hdri_path"]) for s in spec["scenes"] if "_hdri_path" in s)
     from .asset_provenance import verify_manifest
-    external=[str(p.relative_to(project)) for p in paths if p not in {project/"brief.json",production,asset_catalog}]
+    external=[p.relative_to(project).as_posix() for p in paths if p not in {project/"brief.json",production,asset_catalog}]
     provenance=verify_manifest(project,external)
     paths.update(safe_path(project,item["path"]) for item in provenance["files"])
     if (project/"provenance.json").is_file():paths.add(project/"provenance.json")
@@ -51,7 +51,7 @@ def inspect_plan(project):
         "contract_version":1,
         "authoring_mode":"external_agent",
         "brief":brief,
-        "inputs":{str(p.relative_to(project)):digest(p) for p in sorted(paths)},
+        "inputs":{p.relative_to(project).as_posix():digest(p) for p in sorted(paths)},
         "scenes":[{"id":s["id"],"instances":len(s["instances"]),"lights":len(s["lights"])} for s in spec["scenes"]],
         "shots":[{"id":s["id"],"scene":s["scene"],"frames":s["frames"]} for s in spec["shots"]],
         "assets":[{"id":a["id"],"kind":a["kind"],"license":a["license"]} for a in catalog["assets"]],
@@ -141,7 +141,7 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
                     raise ValueError(f"missing or empty artifact: {path}")
                 if path.suffix==".png" and not complete_png(path):
                     raise ValueError(f"Invalid rendered PNG: {path}")
-                artifacts.append({"path":str(path.relative_to(output)),"bytes":path.stat().st_size})
+                artifacts.append({"path":path.relative_to(output).as_posix(),"bytes":path.stat().st_size})
         checkpoint=[dict(a,sha256=digest(output/a["path"])) for a in artifacts]
         if resume is not None and saved["resume_stage"]=="post_render" and checkpoint!=saved.get("render_checkpoint"):
             raise ValueError("Rendered artifacts changed since checkpoint")
@@ -153,7 +153,7 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
         for shot in plan["shots"]:
             if shot["frames"]>1:
                 video=encode_preview(output/shot["id"],fps,shot["frames"],ffmpeg)
-                artifacts.append({"path":str(video.relative_to(output)),"bytes":video.stat().st_size})
+                artifacts.append({"path":video.relative_to(output).as_posix(),"bytes":video.stat().st_size})
         plan["status"]="inspection"
         save()
         inspections=[]
@@ -164,9 +164,9 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
             subprocess.run(command(blender,["-b","--disable-autoexec",str(folder/"scene.blend"),"--python-exit-code","1","--python",str(inspector),"--",str(report)],[inspector.parent.parent,output]),check=True)
             mesh=folder/"workspace-mesh.json"
             subprocess.run(command(blender,["-b","--disable-autoexec",str(folder/"scene.blend"),"--python-exit-code","1","--python",str(Path(__file__).with_name("export_workspace_mesh.py").resolve()),"--",str(mesh)],[inspector.parent.parent,output]),check=True,timeout=120)
-            artifacts.append({"path":str(mesh.relative_to(output)),"bytes":mesh.stat().st_size})
+            artifacts.append({"path":mesh.relative_to(output).as_posix(),"bytes":mesh.stat().st_size})
             result=json.loads(report.read_text())
-            inspections.append({"shot":shot["id"],"path":str(report.relative_to(output)),"structural_pass":result["structural_pass"],"issues":result["issues"]})
+            inspections.append({"shot":shot["id"],"path":report.relative_to(output).as_posix(),"structural_pass":result["structural_pass"],"issues":result["issues"]})
         plan["inspections"]=inspections
         if not all(item["structural_pass"] for item in inspections):
             raise ValueError("structural scene inspection failed; see inspection reports")
@@ -188,7 +188,7 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
                 report=folder/"quality.json"
                 subprocess.run(command(blender,["-b","--disable-autoexec",str(folder/"scene.blend"),"--python-exit-code","1","--python",str(Path(__file__).with_name("native_quality.py").resolve()),"--",str(local),str(report)],[inspector.parent.parent,output]),check=True)
                 result=json.loads(report.read_text())
-                plan["quality"].append({"shot":sid,"path":str(report.relative_to(output)),"passed":result["passed"],"frames":result["frames"],"collision_candidates":len(result["collision_candidates"])})
+                plan["quality"].append({"shot":sid,"path":report.relative_to(output).as_posix(),"passed":result["passed"],"frames":result["frames"],"collision_candidates":len(result["collision_candidates"])})
             if not all(r["passed"] for r in plan["quality"]):
                 raise ValueError("Production quality gate failed")
         plan.update(status="ready_for_review",artifacts=artifacts)

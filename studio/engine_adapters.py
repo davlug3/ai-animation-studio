@@ -47,14 +47,14 @@ class NativeAdapter:
                         'manifest':cached,'approval':'pending','cache_hit':True} if not cancel.is_set() else False
         if self.execute is not None:
             result = self.execute(source, output)
-        elif os.name == 'posix':
+        elif os.name in ('posix', 'nt'):
             from .blender_runtime import windows_interop
             with (output.parent / (output.name + '.log')).open('w') as log:
                 run_bounded([sys.executable, '-m', 'studio.director', 'execute',
                              str(source), '--output', str(output), "--blender", self.blender, "--device", self.device], log, cancel, self.timeout, self.max_memory_bytes, self.max_file_bytes, self.aggregate_memory_bytes, output, self.aggregate_output_bytes, windows_child=windows_interop(self.blender))
             result = json.loads((output / 'run.json').read_text())
         else:
-            raise RuntimeError('Bounded native execution requires POSIX; use legacy director on Windows')
+            raise RuntimeError('Unsupported host operating system')
         if cancel.is_set() or result.get("status") != "ready_for_review":
             return False
         verify(output, result.get("render_checkpoint", []))
