@@ -1,0 +1,46 @@
+import {useState} from "react";
+type Vec=number[];
+type Transform={location?:Vec;rotation_deg?:Vec;scale?:Vec};
+type Key={frame:number}&Transform;
+type CameraKey={frame:number;location:Vec;target:Vec};
+type Track={instance:string;part?:string;keys:Key[]};
+type Motion={instance:string;clip:string;start_frame:number};
+export type EditableShot={id:string;scene:string;frames:number;camera:{lens_mm:number;keys:CameraKey[]};animation:Track[];motions?:Motion[]};
+export type EditingAsset={id:string;parts:string[];bones:string[];clips:{id:string;frames:number}[]};
+type Instance={id:string;asset:string;transform?:Transform};
+export type PhysicsSchema={type?:string;enum?:string[];properties?:Record<string,PhysicsSchema>;items?:PhysicsSchema;required?:string[];minimum?:number;maximum?:number;minItems?:number;maxItems?:number};
+function VectorField({label,value,onChange,min}:{label:string;value:Vec;onChange:(v:Vec)=>void;min?:number}){return <div className="rw-context">{value.map((v,i)=><label key={i}>{label} {["X","Y","Z"][i]}<input type="number" step=".01" min={min} value={v} onChange={e=>{const n=e.target.valueAsNumber;if(Number.isFinite(n)&&(min===undefined||n>=min)){const a=value.slice();a[i]=n;onChange(a);}}}/></label>)}</div>}
+export function AnimationEditor({shot,instances,assets,onChange}:{shot:EditableShot;instances:Instance[];assets:EditingAsset[];onChange:(s:EditableShot)=>void}){
+ const [cursor,setCursor]=useState(1),[instance,setInstance]=useState(""),[part,setPart]=useState(""),[clip,setClip]=useState("");
+ const frame=Math.min(cursor,shot.frames);
+ const object=instances.find(i=>i.id===instance),asset=assets.find(a=>a.id===object?.asset);
+ const update=(fn:(s:EditableShot)=>void)=>{const s=structuredClone(shot);fn(s);onChange(s)};
+ const sort=<T extends {frame:number},>(keys:T[])=>keys.sort((a,b)=>a.frame-b.frame);
+ const available=(keys:{frame:number}[])=>!keys.some(k=>k.frame===frame);
+ return <section><h3>Animation and camera keyframes</h3><p>Scrub authored keyframe positions; evaluated playback requires a native render.</p><label>Animation frame<input aria-label="Animation frame" type="range" min={1} max={shot.frames} value={frame} onChange={e=>setCursor(+e.target.value)}/></label><p>Frame {frame} / {shot.frames}</p>
+ <div className="rw-timeline">{shot.camera.keys.map(k=><button key={k.frame} onClick={()=>setCursor(k.frame)}>Camera {k.frame}</button>)}</div>
+ <button disabled={!available(shot.camera.keys)} onClick={()=>update(s=>{const old=s.camera.keys.filter(k=>k.frame<=frame).at(-1)??s.camera.keys[0];s.camera.keys=sort([...s.camera.keys,{...structuredClone(old),frame}]);})}>Add camera keyframe</button>
+ {shot.camera.keys.map((k,i)=><details key={k.frame} open={k.frame===frame}><summary>Camera key {k.frame}</summary><VectorField label="Camera position" value={k.location} onChange={v=>update(s=>{s.camera.keys[i].location=v;})}/><VectorField label="Camera target" value={k.target} onChange={v=>update(s=>{s.camera.keys[i].target=v;})}/><button disabled={shot.camera.keys.length===1} onClick={()=>update(s=>{s.camera.keys.splice(i,1)})}>Delete camera key</button></details>)}
+ <h3>Object animation tracks</h3><label>Animated instance<select aria-label="Animated instance" value={instance} onChange={e=>{setInstance(e.target.value);setPart("");setClip("")}}><option value="">Select object</option>{instances.map(i=><option key={i.id}>{i.id}</option>)}</select></label>
+ <label>Animated part<select value={part} onChange={e=>setPart(e.target.value)}><option value="">Entire object</option>{asset?.parts.map(p=><option key={p}>{p}</option>)}</select></label>
+ <button disabled={!object||shot.animation.some(t=>t.instance===instance&&(t.part??"")===part)} onClick={()=>update(s=>{s.animation.push({instance,...(part?{part}:{}),keys:[{frame,location:part?[0,0,0]:object?.transform?.location??[0,0,0],rotation_deg:part?[0,0,0]:object?.transform?.rotation_deg??[0,0,0],scale:part?[1,1,1]:object?.transform?.scale??[1,1,1]}]})})}>Add animation track</button>
+ {shot.animation.map((t,i)=><fieldset key={t.instance+":"+t.part}><legend>{t.instance} {t.part??""}</legend><div className="rw-timeline">{t.keys.map(k=><button key={k.frame} onClick={()=>setCursor(k.frame)}>Key {k.frame}</button>)}</div><button disabled={!available(t.keys)} onClick={()=>update(s=>{const track=s.animation[i],old=track.keys.filter(k=>k.frame<=frame).at(-1)??track.keys[0];track.keys=sort([...track.keys,{...structuredClone(old),frame}]);})}>Add transform key</button><button onClick={()=>update(s=>{s.animation.splice(i,1)})}>Remove track</button>{t.keys.map((k,j)=><details key={k.frame} open={k.frame===frame}><summary>Transform key {k.frame}</summary>{(["location","rotation_deg","scale"] as const).filter(p=>k[p]).map(p=><VectorField key={p} label={p} value={k[p]!} min={p==="scale"?.000001:undefined} onChange={v=>update(s=>{s.animation[i].keys[j][p]=v;})}/>)}<button disabled={t.keys.length===1} onClick={()=>update(s=>{s.animation[i].keys.splice(j,1)})}>Delete transform key</button></details>)}</fieldset>)}
+ <h3>Character rig motions</h3><p>Schedule existing validated skeletal clips; direct bone posing and IK editing are not provided by this control.</p>{asset?.bones.length?<p>Bones: {asset.bones.join(", ")}</p>:<p>Select a rigged instance to schedule a motion.</p>}<label>Motion clip<select value={clip} onChange={e=>setClip(e.target.value)}><option value="">Choose clip</option>{asset?.clips.map(c=><option key={c.id} value={c.id}>{c.id} ({c.frames} frames)</option>)}</select></label><button disabled={!object||!asset?.clips.some(c=>c.id===clip&&frame+c.frames-1<=shot.frames)} onClick={()=>update(s=>{s.motions=[...(s.motions??[]),{instance,clip,start_frame:frame}];})}>Schedule motion</button>{shot.motions?.map((m,i)=><div key={i}>{m.instance} · {m.clip}<label>Motion start frame<input type="number" min={1} max={shot.frames} value={m.start_frame} onChange={e=>{if(Number.isInteger(e.target.valueAsNumber)&&e.target.valueAsNumber>=1&&e.target.valueAsNumber<=shot.frames)update(s=>{s.motions![i].start_frame=+e.target.value;})}}/></label><button onClick={()=>update(s=>{s.motions!.splice(i,1)})}>Remove motion</button></div>)}</section>;
+}
+function initial(s:PhysicsSchema):unknown{
+ if(s.enum)return s.enum[0];if(s.type==="boolean")return false;
+ if(s.type==="number"||s.type==="integer")return Math.max(s.minimum??0,Math.min(s.maximum??0,0));
+ if(s.type==="string")return "";if(s.type==="array")return Array.from({length:s.minItems??0},()=>initial(s.items??{}));
+ return Object.fromEntries((s.required??[]).map(k=>[k,initial(s.properties?.[k]??{})]));
+}
+function SchemaField({schema,value,onChange,label}:{schema:PhysicsSchema;value:unknown;onChange:(v:unknown)=>void;label:string}){
+ if(schema.enum)return <label>{label}<select value={String(value)} onChange={e=>onChange(e.target.value)}>{schema.enum.map(x=><option key={x}>{x}</option>)}</select></label>;
+ if(schema.type==="boolean")return <label>{label}<input type="checkbox" checked={Boolean(value)} onChange={e=>onChange(e.target.checked)}/></label>;
+ if(schema.type==="number"||schema.type==="integer")return <label>{label}<input type="number" min={schema.minimum} max={schema.maximum} step={schema.type==="integer"?1:"any"} value={Number(value)} onChange={e=>{const n=e.target.valueAsNumber;if(Number.isFinite(n)&&(schema.type!=="integer"||Number.isInteger(n))&&n>=(schema.minimum??-Infinity)&&n<=(schema.maximum??Infinity))onChange(n)}}/></label>;
+ if(schema.type==="string")return <label>{label}<input value={String(value)} onChange={e=>onChange(e.target.value)}/></label>;
+ if(schema.type==="array"){const a=Array.isArray(value)?value:[];return <fieldset><legend>{label}</legend>{a.map((v,i)=><div key={i}><SchemaField label={label+" "+(i+1)} schema={schema.items??{}} value={v} onChange={n=>onChange(a.map((x,j)=>i===j?n:x))}/><button disabled={a.length<=(schema.minItems??0)} onClick={()=>onChange(a.filter((_,j)=>j!==i))}>Remove {label} {i+1}</button></div>)}<button disabled={a.length>=(schema.maxItems??1000)} onClick={()=>onChange([...a,initial(schema.items??{})])}>Add {label}</button></fieldset>}
+ const o=(value??{}) as Record<string,unknown>;return <fieldset><legend>{label}</legend>{Object.entries(schema.properties??{}).map(([k,s])=>k in o?<div key={k}><SchemaField label={k} schema={s} value={o[k]} onChange={v=>onChange({...o,[k]:v})}/>{!schema.required?.includes(k)&&<button onClick={()=>{const n={...o};delete n[k];onChange(n)}}>Unset {k}</button>}</div>:<button key={k} onClick={()=>onChange({...o,[k]:initial(s)})}>Set {k}</button>)}</fieldset>
+}
+export function PhysicsEditor({value,schema,onChange}:{value?:Record<string,unknown>;schema:PhysicsSchema;onChange:(v?:Record<string,unknown>)=>void}){
+ return <details><summary>Physics configuration</summary><p>Controls are generated from the native production schema. Instance and part references must match the scene. Save validates combinations; simulation is not live. Fluid remains experimental.</p>{value?<><SchemaField label="Physics" schema={schema} value={value} onChange={v=>onChange(v as Record<string,unknown>)}/><button onClick={()=>onChange(undefined)}>Remove physics configuration</button></>:<button onClick={()=>onChange({})}>Configure physics</button>}</details>;
+}

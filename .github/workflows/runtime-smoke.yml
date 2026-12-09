@@ -2,7 +2,7 @@ name: Runtime smoke
 on:
   workflow_dispatch:
   push:
-    branches: [main, validation-completion, wave-1-foundation, wave-2-workspace, wave-3-assets, wave-4-director, wave-5-editorial, wave-6-visual-qa, deferred-local-validation]
+    branches: [main, validation-completion, wave-1-foundation, wave-2-workspace, wave-3-assets, wave-4-director, wave-5-editorial, wave-6-visual-qa, wave-7-interactive-editing, deferred-local-validation]
 permissions:
   contents: read
 jobs:

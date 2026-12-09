@@ -28,6 +28,11 @@ def document(runtime, project, revision=None):
         return data
     source=runtime.resolve_native({"project":project,"revision":data["revision"]["id"]})
     data["spec"]=json.loads((source/"production.json").read_text())
+    from .spec import load_v2
+    _,catalog=load_v2(source/"production.json")
+    data["editing_assets"]=[{"id":a["id"],"parts":[p["id"] for p in a.get("parts",[]) if not p.get("bone")],"bones":[b["id"] for b in a.get("rig",{}).get("bones",[])],"clips":[{"id":c["id"],"frames":c["frames"]} for c in a.get("rig",{}).get("clips",[])]} for a in catalog["assets"]]
+    schema=json.loads((Path(__file__).parent/"schemas"/"production.schema.json").read_text())
+    data["physics_schema"]=schema["properties"]["scenes"]["items"]["properties"]["physics"]
     return data
 
 def revise(runtime, project, expected_head, spec):
