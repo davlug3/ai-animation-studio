@@ -176,3 +176,7 @@ Live Kilo Gateway NVIDIA Nemotron 3.5 Super VL free model passed JSON generation
 
 ## Wave 6 incremental merge
 Visual QA, bounded geometry and occlusion diagnostics, verified QA artifact workspace and opt-in vision review implemented. Local regression 303/303 passed. Native inspection smoke passed using an older Blender version; matching-version full production, browser QA interaction, live vision provider and automated corrective proposals remain open. User requested incremental merge before final acceptance.
+
+## Wave 6 corrective acceptance deferral
+
+User explicitly deferred the dedicated corrective QA browser acceptance. CI run 48308026801 passed native runtime and reached the real CPU baseline render and exposure report; the dedicated QA test timed out locating the Severity control. The existing browser smoke completed before that failure. Keep scripts/ci_quality_smoke.py intact and runnable via manual Runtime smoke workflow dispatch; exclude only that dedicated test from automatic push checks. Corrective browser interaction, corrected render comparison and local GPU-specific acceptance remain unverified. Do not treat this deferral as acceptance. Local Commander is currently unavailable.

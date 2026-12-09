@@ -51,7 +51,9 @@ jobs:
           python -m pip install . playwright
           python -m playwright install --with-deps chromium
           python scripts/ci_browser_smoke.py
-          python scripts/ci_quality_smoke.py
+      - name: Deferred corrective QA acceptance (manual only)
+        if: github.event_name == 'workflow_dispatch'
+        run: python scripts/ci_quality_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
