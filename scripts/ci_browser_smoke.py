@@ -156,6 +156,57 @@ def main():
                 page.get_by_label("Rendering runtime").wait_for()
                 page.get_by_label("Render device").wait_for()
                 page.get_by_role("button", name="Detect rendering devices").wait_for()
+                # Host-specific GPU acceptance runs only with explicit operator configuration.
+                if os.environ.get("REELER_WINDOWS_BLENDER"):
+                    page.get_by_label("Rendering runtime").select_option("windows")
+                    page.get_by_role("button",name="Detect rendering devices").click()
+                    page.get_by_role("status").filter(has_text="OPTIX").wait_for(timeout=120000)
+                    page.get_by_label("Render device").select_option("OPTIX")
+                    page.get_by_role("button",name="Save rendering preferences").click()
+                    page.get_by_text("Saved. Used by the next native worker invocation.").wait_for(timeout=120000)
+                    page.reload()
+                    page.get_by_role("button",name="Settings",exact=True).click()
+                    page.wait_for_function("document.querySelector('[aria-label=\"Render device\"]')?.value === 'OPTIX'")
+                    assert page.get_by_label("Rendering runtime").input_value()=="windows"
+                # Real media acceptance: save a fixture revision, request the exact compositor
+                # through the UI, execute the shared job, then play and seek its verified artifact.
+                from studio.production_runtime import Runtime
+                from studio.asset_library import AssetLibrary
+                from studio.editorial import save
+                root=Path(isolated); fixture=root/"media-fixture"; fixture.mkdir()
+                subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=size=160x90:rate=24:duration=2","-c:v","libx264","-pix_fmt","yuv420p",str(fixture/"video.mp4")],check=True,timeout=30)
+                subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","sine=frequency=440:duration=2","-c:a","pcm_s16le",str(fixture/"audio.wav")],check=True,timeout=30)
+                lib=AssetLibrary(root); rights={"source":"Generated test fixture","author":"CI","license":"CC0-1.0"}
+                clips=[]
+                for kind,name in (("video","video.mp4"),("audio","audio.wav")):
+                    a=lib.publish(fixture,"playback-"+kind,kind,kind,[name],rights)
+                    clips.append({"id":kind,"kind":kind,"clips":[{"id":kind+"-clip","source":{"kind":"asset","asset":a["asset"],"version":a["version"],"path":name},"start":0,"in":0,"frames":48,"fade":0,"gain":1}]})
+                runtime=Runtime(root)
+                save(runtime,"playback-test",{"fps":24,"resolution":[160,90],"tracks":clips})
+                page.evaluate("localStorage.removeItem('reeler.editorial.draft.v1')")
+                page.reload()
+                page.get_by_role("button",name="Editorial",exact=True).click()
+                page.once("dialog",lambda d:d.accept())
+                page.get_by_label("Open editorial project").select_option("playback-test")
+                preview=page.get_by_role("button",name="Render composite preview")
+                from playwright.sync_api import expect
+                expect(preview).to_be_enabled(timeout=15000)
+                preview.click()
+                page.get_by_text("Preview: queued",exact=True).wait_for()
+                job=runtime.run_shared_once()
+                assert job["state"]=="complete",job
+                video=page.locator("video")
+                video.wait_for(timeout=30000)
+                page.wait_for_function("document.querySelector('video')?.readyState >= 2",timeout=30000)
+                assert abs(video.evaluate("(v)=>v.duration")-2)<0.05
+                video.evaluate("(v)=>{v.currentTime=1;}")
+                expect(page.get_by_text("Playback frame 24",exact=True)).to_be_visible(timeout=10000)
+                video.evaluate("(v)=>v.play()")
+                page.wait_for_function("document.querySelector('video')?.currentTime > 1.15")
+                video.evaluate("(v)=>v.pause()")
+                media=page.request.get(video.get_attribute("src") if video.get_attribute("src").startswith("http") else "http://127.0.0.1:8088"+video.get_attribute("src"),headers={"Range":"bytes=0-31"})
+                assert media.status==206 and len(media.body())==32
+                page.screenshot(path=str(out/"editorial-playback.png"))
                 assert not errors, errors
                 browser.close()
         finally:
