@@ -155,3 +155,5 @@ Advanced candidate e85d649 passed both Python jobs and native runtime; frontend 
 At bb75659 both Python checks, frontend build and native runtime passed. Browser timed out locating caption text. Added explicit accessible name and stable drag/drop test identifiers; retained actual caption editing and cross-track drag assertions. CI rerun pending.
 
 At 4a56360 regression and native passed; browser progressed past caption editing but drag hit-testing failed (fieldset intercepted pointer events). Editorial lanes are flex children containing absolute-positioned clips, so explicitly assign full-width flex basis and minimum sizing. Browser asserts lane width before real drag/drop. Rerun pending; freeze not yet approved.
+
+At a77bf72 the lane size checks and drag hit-testing passed, but destination persistence timed out. Added local drag identity, explicit move effects and native drag-enter handling. Browser drives stepped pointer movement with both lanes visible and checks DOM relocation plus persisted state. CI pending.

@@ -131,7 +131,21 @@ def main():
                 target.wait_for(state="visible")
                 for lane in (page.get_by_test_id("editorial-track-0"),target):
                     assert lane.bounding_box()["width"]>100, lane.bounding_box()
-                source.drag_to(target,source_position={"x":10,"y":10},target_position={"x":10,"y":10})
+                # Keep both lanes visible during the native HTML5 drag. Moving
+                # to an offscreen target can end Chromium's drag prematurely.
+                page.set_viewport_size({"width":1440,"height":2200})
+                source.scroll_into_view_if_needed()
+                target.scroll_into_view_if_needed()
+                sb=source.bounding_box();tb=target.bounding_box()
+                assert sb and tb and sb["y"]>=0 and tb["y"]>=0 and tb["y"]+tb["height"]<=2200,(sb,tb)
+                page.mouse.move(sb["x"]+10,sb["y"]+10)
+                page.mouse.down()
+                page.mouse.move(sb["x"]+35,sb["y"]+10,steps=8)
+                page.mouse.move(tb["x"]+35,tb["y"]+10,steps=20)
+                page.mouse.move(tb["x"]+40,tb["y"]+11,steps=3)
+                page.mouse.up()
+                target.get_by_test_id("editorial-clip-drag-test").wait_for()
+                assert page.get_by_test_id("editorial-track-0").get_by_test_id("editorial-clip-drag-test").count()==0
                 page.wait_for_function("""() => JSON.parse(localStorage.getItem('reeler.editorial.draft.v1')).timeline.tracks[2].clips.some(c=>c.id==='drag-test')""")
                 page.screenshot(path=str(out/"editorial.png"))
                 assert not errors, errors
