@@ -33,7 +33,7 @@ def dispatch_get(url, database):
     except ValueError as exc:
         return {"error": str(exc)}, 400
 
-POST_ROUTES = {"/api/production/render-settings", "/api/production/render-settings/probe", "/api/production/jobs/submit", "/api/production/jobs/cancel",
+POST_ROUTES = {"/api/production/quality/vision", "/api/production/render-settings", "/api/production/render-settings/probe", "/api/production/jobs/submit", "/api/production/jobs/cancel",
                "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted", "/api/production/assets/convert", "/api/production/assets/generate-preview", "/api/production/director/request", "/api/production/director/save", "/api/production/director/approve", "/api/production/director/generate", "/api/production/director/native-request", "/api/production/director/compile", "/api/production/director/assisted-handoff", "/api/production/editorial/inspect", "/api/production/editorial/save", "/api/production/editorial/submit", "/api/production/editorial/waveform"}
 
 def dispatch_post(path, data, root, repository=None):
@@ -67,6 +67,11 @@ def dispatch_post(path, data, root, repository=None):
                 return {"revision":planning.save(root,data["name"],data["brief"],data["plan"],data.get("expected_head"))},201
             if path.endswith('/approve'):
                 return {"revision":planning.approve(root,data["name"],data["revision"],data["note"])},201
+        if path == "/api/production/quality/vision":
+            from .vision_quality import review
+            from .providers import ProviderError
+            try:return review(root,data["job"],data["frames"]),200
+            except ProviderError:return {"error":"Vision provider unavailable or incomplete"},422
         runtime = Runtime(root)
         if path.startswith('/api/production/editorial/'):
             from . import editorial
@@ -163,7 +168,7 @@ def resolve_review_artifact(url, root, with_record=False):
     base = (root / "production-attempts" / result["output"]).resolve()
     if not base.is_relative_to(root / "production-attempts"):
         raise ValueError("Unconfined result")
-    if Path(relative).suffix.lower() not in (".png",".jpg",".jpeg",".webp",".mp4",".wav") and Path(relative).name!="workspace-mesh.json":
+    if Path(relative).suffix.lower() not in (".png",".jpg",".jpeg",".webp",".mp4",".wav") and Path(relative).name not in ("workspace-mesh.json","visual-quality.json"):
         raise ValueError("Unsupported review type")
     expected = next((item for item in result["manifest"] if item["path"] == relative),None)
     if expected is None or artifact(base,relative) != expected:

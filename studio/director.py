@@ -191,6 +191,18 @@ def execute(project, output=None, blender="blender", device="CPU", root="output"
                 plan["quality"].append({"shot":sid,"path":report.relative_to(output).as_posix(),"passed":result["passed"],"frames":result["frames"],"collision_candidates":len(result["collision_candidates"])})
             if not all(r["passed"] for r in plan["quality"]):
                 raise ValueError("Production quality gate failed")
+        from .visual_quality import inspect_frames, inspect_geometry
+        plan["visual_quality"]=[]
+        for shot in plan["shots"]:
+            folder=output/shot["id"]
+            qa=inspect_frames(folder,shot["frames"],ffmpeg)
+            qa["issues"].extend(inspect_geometry(json.loads((folder/"inspection.json").read_text())))
+            report=folder/"visual-quality.json"
+            report.write_text(json.dumps(qa,indent=2,allow_nan=False)+"\n")
+            artifacts.append({"path":report.relative_to(output).as_posix(),"bytes":report.stat().st_size})
+            plan["visual_quality"].append({"shot":shot["id"],"path":report.relative_to(output).as_posix(),"passed":qa["passed"],"issues":len(qa["issues"])})
+        if not all(r["passed"] for r in plan["visual_quality"]):
+            raise ValueError("Render integrity QA failed")
         plan.update(status="ready_for_review",artifacts=artifacts)
         if comparison is not None:
             from .production_review import attach_comparison

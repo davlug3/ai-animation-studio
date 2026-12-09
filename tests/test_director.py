@@ -100,7 +100,7 @@ class DirectorTests(unittest.TestCase):
                 return
             self.assertIn("scene_inspector.py", " ".join(args))
             Path(args[-1]).write_text(json.dumps(dict(structural_pass=True,issues=[])))
-        with patch("studio.director.subprocess.run",side_effect=inspect) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
+        with patch("studio.visual_quality.decode",return_value=bytes(64*64*3)),patch("studio.director.subprocess.run",side_effect=inspect) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
             result=execute(self.project,resume=out)
             self.assertEqual(result["status"],"ready_for_review")
             self.assertEqual(run.call_count,2*len(plan["shots"]))
@@ -134,7 +134,7 @@ class DirectorTests(unittest.TestCase):
                 Path(args[-1]).write_text(json.dumps(dict(structural_pass=True,issues=[])))
                 return type("R",(),{"returncode":0})()
             raise AssertionError(args)
-        with patch("studio.director.subprocess.run",side_effect=fake_run) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
+        with patch("studio.visual_quality.decode",return_value=bytes(64*64*3)),patch("studio.director.subprocess.run",side_effect=fake_run) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
             result=execute(self.project,resume=out)
             self.assertEqual(result["status"],"ready_for_review")
             self.assertEqual(run.call_count,1+2*len(plan["shots"]))
@@ -185,7 +185,7 @@ class DirectorTests(unittest.TestCase):
                 Path(args[-1]).write_text(json.dumps(dict(structural_pass=True,issues=[])))
                 return type("R",(),{"returncode":0})()
             raise AssertionError(args)
-        with patch("studio.director.subprocess.run",side_effect=fake_run) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
+        with patch("studio.visual_quality.decode",return_value=bytes(64*64*3)),patch("studio.director.subprocess.run",side_effect=fake_run) as run,patch("studio.director.command",side_effect=lambda b,a,m:[b,*a]):
             result=execute(self.project,resume=out)
             self.assertEqual(result["status"],"ready_for_review")
             self.assertEqual(run.call_count,1+2*len(plan["shots"]))
