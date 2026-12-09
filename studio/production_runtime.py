@@ -136,8 +136,8 @@ def main():
     submit.add_argument("project")
     submit.add_argument("revision")
     native = sub.add_parser("run-native-once")
-    native.add_argument("--blender", default="blender")
-    native.add_argument("--device", choices=["CPU", "CUDA", "OPTIX"], default="CPU")
+    native.add_argument("--blender")
+    native.add_argument("--device", choices=["CPU", "CUDA", "OPTIX"])
     native.add_argument("--aggregate-memory-bytes",type=int)
     native.add_argument("--aggregate-output-bytes",type=int)
     native.add_argument("--max-memory-bytes", type=int)
@@ -160,7 +160,11 @@ def main():
     elif args.command == "submit-native":
         result = runtime.submit_native(args.project, args.revision)
     elif args.command == "run-native-once":
-        result = runtime.run_native_once(cache_identity=args.cache_identity, max_memory_bytes=args.max_memory_bytes, max_file_bytes=args.max_file_bytes, aggregate_memory_bytes=args.aggregate_memory_bytes, aggregate_output_bytes=args.aggregate_output_bytes, blender=args.blender, device=args.device)
+        from .render_preferences import load
+        preferences = load(runtime.root)
+        if not (args.blender or preferences["blender"]):
+            parser.error("Saved renderer unavailable; configure host runtime or override --blender")
+        result = runtime.run_native_once(cache_identity=args.cache_identity, max_memory_bytes=args.max_memory_bytes, max_file_bytes=args.max_file_bytes, aggregate_memory_bytes=args.aggregate_memory_bytes, aggregate_output_bytes=args.aggregate_output_bytes, blender=args.blender or preferences["blender"], device=args.device or preferences["device"])
     elif args.command == "projects":
         result = runtime.projects.list_projects()
     elif args.command == "status":

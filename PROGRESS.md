@@ -163,3 +163,7 @@ Accepted development baseline d2a33ab4a6824ba54e581bd4beb34e839bf89e60: Regressi
 
 ## Deferred local validation
 Frozen Wave 5 baseline 142b1d6 remains unchanged. Local Python 3.12 regression (292 tests), CPU native and Chromium smoke passed on JBL-IHO-PC014. Official Blender 5.0.1 with WSL CUDA library path enumerated RTX 3060; direct two-shot CUDA render and durable worker job 013e6dbbc6cb496f97b8466e18e9b4c4 completed, with 10 verified artifacts. OptiX initialization 7805 and native Windows bounded execution remain unresolved. Added explicit worker device/executable selection and cache separation. Other deferred gates remain open.
+
+## Windows Blender via WSL2
+
+Local acceptance: Blender 5.3.1 Windows OptiX on RTX 3060, durable job 7ca54f8951de410cbb5bbb1566784f60, 10 verified artifacts. Cancellation test confirmed Windows PID 26500 stopped. Python regression 294/294, frontend build and isolated browser smoke passed. Browser settings controls loaded; interactive selection/save acceptance remains open. Native Windows host execution outside WSL, hard resource isolation and process-tree race/host-crash certification remain open. No security policy changed.

@@ -692,3 +692,15 @@ Accepted development baseline d2a33ab4a6824ba54e581bd4beb34e839bf89e60: Regressi
 ### Local native GPU worker
 
 On POSIX hosts use `python -m studio.production_runtime run-native-once --blender /path/to/blender --device CUDA`. CPU remains the default. The requested GPU must be available; no silent fallback. Select the appropriate renderer build and driver first. Cache identity includes the selected executable and device.
+
+### Windows Blender through WSL2
+
+Set host environment variables before starting the editor server and native worker:
+
+```bash
+export REELER_BLENDER="$HOME/.local/opt/blender-5.0.1-linux-x64/blender"
+export REELER_WINDOWS_BLENDER=/mnt/d/blender-5.3.1-windows-x64/blender.exe
+export LD_LIBRARY_PATH=/usr/lib/wsl/lib:${LD_LIBRARY_PATH:-}
+```
+
+Select the runtime and device under Workspace → Settings → Host rendering device. The native worker reads saved preferences; CLI overrides take precedence. Windows Blender uses translated paths and a Windows Job Object supervisor with bundled Python. Linux memory/per-file limits are rejected for Windows processes. Native Windows execution outside WSL is not certified.

@@ -33,7 +33,7 @@ def dispatch_get(url, database):
     except ValueError as exc:
         return {"error": str(exc)}, 400
 
-POST_ROUTES = {"/api/production/jobs/submit", "/api/production/jobs/cancel",
+POST_ROUTES = {"/api/production/render-settings", "/api/production/render-settings/probe", "/api/production/jobs/submit", "/api/production/jobs/cancel",
                "/api/production/jobs/retry", "/api/production/import", "/api/production/revise", "/api/production/link", "/api/production/review", "/api/production/retime", "/api/production/hybrid/native", "/api/production/hybrid/assemble", "/api/production/assets/publish", "/api/production/assets/publish-native", "/api/production/assets/import-native", "/api/production/assets/reuse", "/api/production/assets/import-assisted", "/api/production/assets/convert", "/api/production/assets/generate-preview", "/api/production/director/request", "/api/production/director/save", "/api/production/director/approve", "/api/production/director/generate", "/api/production/director/native-request", "/api/production/director/compile", "/api/production/director/assisted-handoff", "/api/production/editorial/inspect", "/api/production/editorial/save", "/api/production/editorial/submit", "/api/production/editorial/waveform"}
 
 def dispatch_post(path, data, root, repository=None):
@@ -44,6 +44,10 @@ def dispatch_post(path, data, root, repository=None):
     try:
         if not isinstance(data, dict):
             raise ValueError("Expected object")
+        if path.startswith("/api/production/render-settings"):
+            from .render_preferences import save, discover
+            if path.endswith("/probe"): return discover(data.get("runtime","linux")), 200
+            return save(root, data["device"], data.get("runtime","linux")), 200
         if path.startswith('/api/production/director/'):
             from . import director_planning as planning
             from . import director_handoff as handoff

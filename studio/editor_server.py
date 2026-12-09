@@ -1,6 +1,7 @@
 """Loopback-only runtime editor with registered pipelines and immutable run snapshots."""
 import json
 import mimetypes
+import os
 import re
 import shutil
 import subprocess
@@ -19,7 +20,7 @@ from studio.render_progress import progress
 from studio.timeline import validate_timeline
 
 ROOT=Path(__file__).resolve().parents[1]
-OUTPUT=ROOT/'output'
+OUTPUT=Path(os.environ.get('REELER_OUTPUT_ROOT',str(ROOT/'output'))).resolve()
 RUNS=OUTPUT/'runs'
 REGISTRY=ROOT/'studio'/'parameters'
 LOCK=threading.Lock()
@@ -417,7 +418,7 @@ class Handler(SimpleHTTPRequestHandler):
         # Protect both GET and HEAD, including decoded paths and symlink aliases.
         target = Path(self.translate_path(self.path)).resolve()
         root = OUTPUT.resolve()
-        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache','asset-library','asset-inbox','director-plans.sqlite'}
+        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache','asset-library','asset-inbox','director-plans.sqlite','render-preferences.sqlite'}
         if not target.is_relative_to(root) or any(part == name or part.startswith(name+'-') for part in target.relative_to(root).parts for name in private):
             self.send_error(404)
             return None
@@ -426,13 +427,16 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         from urllib.parse import unquote
-        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache','asset-library','asset-inbox','director-plans.sqlite'}
+        private = {'production-jobs.sqlite','production-projects.sqlite','production-costs.sqlite','production-reviews.sqlite','production-snapshots','production-attempts','native-cache','asset-library','asset-inbox','director-plans.sqlite','render-preferences.sqlite'}
         if any(part.split('-sqlite')[0] in private or any(part.startswith(name + '-') for name in private) for part in unquote(path).split('/')):
             return self.reply({'error':'Private production storage'},404)
         from studio.job_api import dispatch_get, resolve_review_artifact
         if path == '/api/production/jobs/artifact':
             return self.production_media()
-        if path in ('/api/production/sources','/api/production/document','/api/production/revisions'):
+        if path == '/api/production/render-settings':
+            from .render_preferences import load
+            return self.reply(load(OUTPUT))
+        if path in ('/api/production/sources' ,'/api/production/document','/api/production/revisions'):
             from studio import workspace_api
             from studio.production_runtime import Runtime
             try:

@@ -1,5 +1,7 @@
 """Real browser smoke of the existing assisted UI and durable job monitor."""
 import json
+import os
+import tempfile
 import subprocess
 import sys
 import time
@@ -10,8 +12,8 @@ from playwright.sync_api import sync_playwright
 def main():
     out = Path("output/ci-browser")
     out.mkdir(parents=True, exist_ok=True)
-    with (out / "server.log").open("w") as log:
-        server = subprocess.Popen([sys.executable, "-m", "studio.editor_server", "--port", "8088"], stdout=log, stderr=log)
+    with tempfile.TemporaryDirectory(prefix="reeler-browser-") as isolated, (out / "server.log").open("w") as log:
+        server = subprocess.Popen([sys.executable, "-m", "studio.editor_server", "--port", "8088"], stdout=log, stderr=log, env={**os.environ,"REELER_OUTPUT_ROOT":isolated})
         try:
             for _ in range(60):
                 try:
@@ -148,6 +150,12 @@ def main():
                 assert page.get_by_test_id("editorial-track-0").get_by_test_id("editorial-clip-drag-test").count()==0
                 page.wait_for_function("""() => JSON.parse(localStorage.getItem('reeler.editorial.draft.v1')).timeline.tracks[2].clips.some(c=>c.id==='drag-test')""")
                 page.screenshot(path=str(out/"editorial.png"))
+                page.goto("http://127.0.0.1:8088/workspace")
+                page.get_by_role("button", name="Settings", exact=True).click()
+                page.get_by_role("heading", name="Host rendering device").wait_for()
+                page.get_by_label("Rendering runtime").wait_for()
+                page.get_by_label("Render device").wait_for()
+                page.get_by_role("button", name="Detect rendering devices").wait_for()
                 assert not errors, errors
                 browser.close()
         finally:

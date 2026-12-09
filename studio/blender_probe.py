@@ -52,21 +52,26 @@ def _cycles_devices():
     addon = bpy.context.preferences.addons.get("cycles")
     if addon is None:
         return {"available": False, "reason": "cycles addon not loaded"}
+    prefs = addon.preferences
+    original = prefs.compute_device_type
+    devices, backends = {}, {}
     try:
-        prefs = addon.preferences
-        prefs.refresh_devices()
-        devices = [
-            {"type": device.type, "name": device.name, "use": bool(device.use)}
-            for device in prefs.devices
-        ]
-    except Exception as exc:
-        return {"available": False, "error": str(exc)}
-    return {
-        "available": True,
-        "compute_device_types": ["CPU", "CUDA", "OPTIX", "HIP", "METAL", "ONEAPI"],
-        "devices": devices,
-        "gpu_devices": [d for d in devices if d["type"] != "CPU"],
-    }
+        for backend in ("CUDA", "OPTIX", "HIP", "METAL", "ONEAPI"):
+            try:
+                prefs.compute_device_type = backend
+                prefs.refresh_devices()
+                found = [{"type": d.type, "name": d.name, "use": bool(d.use)}
+                         for d in prefs.devices if d.type == backend]
+                backends[backend] = {"available": bool(found), "devices": found}
+                for d in found:
+                    devices[(d["type"], d["name"])] = d
+            except Exception as exc:
+                backends[backend] = {"available": False, "error": str(exc)}
+    finally:
+        prefs.compute_device_type = original
+    return {"available": True, "compute_device_types": ["CPU"] + list(backends),
+            "devices": list(devices.values()), "gpu_devices": list(devices.values()),
+            "backends": backends}
 
 
 def probe():
