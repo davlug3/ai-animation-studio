@@ -138,7 +138,7 @@ def dispatch_post(path, data, root, repository=None):
             return {'revision':import_project(runtime,repository,data['project'],data['source'])},201
         if path == '/api/production/revise':
             from .workspace_api import revise
-            return {'revision':revise(runtime,data['project'],data['expected_head'],data['spec'])},201
+            return {'revision':revise(runtime,data['project'],data['expected_head'],data['spec'],data.get('rig_clips'))},201
         if path.endswith("/submit"):
             return {"jobs": runtime.submit_native(data["project"], data["revision"])}, 202
         job = data.get("id", "")

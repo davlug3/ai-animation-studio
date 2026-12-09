@@ -30,12 +30,12 @@ def document(runtime, project, revision=None):
     data["spec"]=json.loads((source/"production.json").read_text())
     from .spec import load_v2
     _,catalog=load_v2(source/"production.json")
-    data["editing_assets"]=[{"id":a["id"],"parts":[p["id"] for p in a.get("parts",[]) if not p.get("bone")],"bones":[b["id"] for b in a.get("rig",{}).get("bones",[])],"clips":[{"id":c["id"],"frames":c["frames"]} for c in a.get("rig",{}).get("clips",[])]} for a in catalog["assets"]]
+    data["editing_assets"]=[{"id":a["id"],"parts":[p["id"] for p in a.get("parts",[]) if not p.get("bone")],"bones":[b["id"] for b in a.get("rig",{}).get("bones",[])],"clips":a.get("rig",{}).get("clips",[]),"controls":a.get("rig",{}).get("ik",[])} for a in catalog["assets"]]
     schema=json.loads((Path(__file__).parent/"schemas"/"production.schema.json").read_text())
     data["physics_schema"]=schema["properties"]["scenes"]["items"]["properties"]["physics"]
     return data
 
-def revise(runtime, project, expected_head, spec):
+def revise(runtime, project, expected_head, spec, rig_clips=None):
     if not isinstance(spec,dict):
         raise ValueError("Expected native production specification")
     from .workspace_parameters import validate
@@ -47,6 +47,22 @@ def revise(runtime, project, expected_head, spec):
         target=Path(tmp)/"source"
         shutil.copytree(old,target)
         (target/"production.json").write_text(json.dumps(spec,allow_nan=False))
+        if rig_clips is not None:
+            if not isinstance(rig_clips,dict) or len(rig_clips)>256:
+                raise ValueError("Expected bounded rig clip map")
+            from .spec import safe_path
+            original=json.loads((old/"production.json").read_text())
+            if original["asset_catalog"]!=spec["asset_catalog"]:
+                raise ValueError("Cannot redirect catalog during rig editing")
+            catalog_path=safe_path(target,spec["asset_catalog"])
+            catalog=json.loads(catalog_path.read_text())
+            assets={a["id"]:a for a in catalog["assets"]}
+            for asset_id,clips in rig_clips.items():
+                asset=assets.get(asset_id)
+                if not asset or not asset.get("rig") or not isinstance(clips,list) or len(clips)>256:
+                    raise ValueError("Invalid rig clip edit")
+                asset["rig"]["clips"]=clips
+            catalog_path.write_text(json.dumps(catalog,allow_nan=False))
         return runtime.import_native(project,target,expected_head)
 
 def revisions(runtime, project):
