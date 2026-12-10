@@ -102,7 +102,7 @@ def build(d, catalog, shot, path):
     for inst in resolved_instances():
         aid=inst["id"]; a=assets[inst["asset"]]
         root=bpy.data.objects.new(aid,None); scene.collection.objects.link(root)
-        root["asset_id"]=a["id"]; root["asset_license"]=a["license"]
+        root["workspace_instance_id"]=aid; root["asset_id"]=a["id"]; root["asset_license"]=a["license"]
         transform(root,inst["transform"]); objects[(aid,None)]=root
         if a["kind"]=="blend_collection":
             key=(a["_source_path"],a["collection"])

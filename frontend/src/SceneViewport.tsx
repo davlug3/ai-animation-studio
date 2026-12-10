@@ -1,7 +1,10 @@
 import {useRef,useState} from "react";
 type ObjectProxy={id:string;asset:string;transform?:{location?:number[];rotation_deg?:number[];scale?:number[]}};
-export function SceneViewport({objects,onTransform}:{objects:ObjectProxy[];onTransform:(i:number,property:"location"|"rotation_deg"|"scale",value:number[])=>void}){
- const [selected,setSelected]=useState(0),[yaw,setYaw]=useState(35),[pitch,setPitch]=useState(25),[zoom,setZoom]=useState(75);
+export function SceneViewport({objects,onTransform,selectedInstance,onSelect}:{objects:ObjectProxy[];selectedInstance?:string;onSelect?:(id:string)=>void;onTransform:(i:number,property:"location"|"rotation_deg"|"scale",value:number[])=>void}){
+ const [localSelected,setLocalSelected]=useState(0),[yaw,setYaw]=useState(35),[pitch,setPitch]=useState(25),[zoom,setZoom]=useState(75);
+ const chosen=objects.findIndex(o=>o.id===selectedInstance);
+ const selected=chosen>=0?chosen:Math.min(localSelected,Math.max(0,objects.length-1));
+ const setSelected=(i:number)=>{setLocalSelected(i);if(objects[i])onSelect?.(objects[i].id);};
  const [pan,setPan]=useState([0,0]),[mode,setMode]=useState<"location"|"rotation_deg"|"scale">("location");
  const drag=useRef<{axis:number;start:number;value:number[];index:number;property:"location"|"rotation_deg"|"scale"}|null>(null);
  const [preview,setPreview]=useState<number[]|null>(null);
